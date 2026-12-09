@@ -1,0 +1,19 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eduardovfaleiro/sia.git"
+  },
+  "author": "Eduardo Vinícius Faleiro",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/eduardovfaleiro/sia/issues"
+  },
+  "homepage": "https://github.com/eduardovfaleiro/sia#readme"
+}
