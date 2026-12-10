@@ -1,7 +1,9 @@
 projeto em node.js e next.js.
 claude p/ testes e como mentor de arquitetura, tecnolgias, etc. terá um AGENTS.md.
-cliente será eu
-sprint de 2 semanas 
+
+cliente será eu.
+
+sprint de 2 semanas.
 
 vou fazer desta página aqui: https://oportunidadesinternacionais.ufsc.br/tag/graduacao/
 
