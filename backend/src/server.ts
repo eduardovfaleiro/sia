@@ -1,6 +1,6 @@
 import { app } from './app.ts';
 import { config } from './shared/config.ts';
-import { fecharConexao } from './shared/db.ts';
+import { closeConnection } from './shared/db.ts';
 
 const server = app.listen(config.port, (error) => {
   if (error) throw error;
@@ -8,12 +8,12 @@ const server = app.listen(config.port, (error) => {
 });
 
 // Ao encerrar (Ctrl+C ou parada do container), termina as requisições e fecha o pool do banco.
-function encerrar() {
+function shutdown() {
   server.close(async () => {
-    await fecharConexao();
+    await closeConnection();
     process.exit(0);
   });
 }
 
-process.on('SIGINT', encerrar);
-process.on('SIGTERM', encerrar);
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

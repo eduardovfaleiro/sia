@@ -13,8 +13,12 @@ também o cliente, trabalha em sprints de 2 semanas e está aprendendo backend, 
 - **Escopo: "uma parede por vez".** Trabalhe só no módulo `oportunidades`. Não crie estrutura para outros módulos ou
   fontes (Outgoing, editais, site principal da SINTER) nem para IA antes de ela ser pedida.
 - **Planejamento:** issues no GitHub, uma por área (Backend #1, Data Engineering #2, IA #3, Frontend #4).
-- **Idioma:** código de domínio, comentários e mensagens de commit em português.
-  Commits no padrão Conventional Commits (`feat(backend): ...`, `chore(frontend): ...`).
+- **Idioma do código:** identificadores em **inglês** (funções, variáveis, tipos, propriedades: `fetchTagPosts`,
+  `publishedAt`), exceto termos do domínio da SINTER, que ficam em português (`Oportunidade`, `listOportunidades`).
+  Comentários e mensagens para humanos (erros, logs) em português. O **banco é todo em português** (tabelas, colunas,
+  valores de enum): o esquema mapeia cada propriedade para a coluna, como `title: text('titulo')`.
+- **Commits:** o dono do repositório faz os próprios commits. Não rode `git commit`; ao terminar uma tarefa, sugira a
+  mensagem no padrão Conventional Commits em português (`feat(backend): ...`, `chore(frontend): ...`).
 
 ## Estrutura
 
@@ -64,7 +68,7 @@ O código é organizado por assunto em `src/modules/<modulo>/`, não por camada 
 - **service:** regra de negócio.
 - **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
   (`WordPressPost`) e o total informado pela API, sem transformar nada.
-- **transform (o T):** funções puras que convertem um post cru em `OportunidadeLimpa`. Junto com o source, são os
+- **transform (o T):** funções puras que convertem um post cru em `CleanOportunidade`. Junto com o source, são os
   únicos arquivos que conhecem o formato do WordPress.
 
 ### Em andamento: pipeline ETL (issue #2)
@@ -86,10 +90,11 @@ ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justa
 - **O backend roda `.ts` direto no Node (type stripping), sem compilar.** Imports relativos levam a extensão `.ts`, e
   `erasableSyntaxOnly` proíbe sintaxe que precisa de transformação: `enum` do TypeScript, decorators, namespaces e
   parameter properties. Por isso o TypeORM não serve aqui.
-- **Drizzle 0.45 (pré-1.0):** a conversão camelCase → snake_case é a opção `casing: 'snake_case'`, que vai **tanto** no
-  `drizzle()` (`src/shared/db.ts`) **quanto** no `drizzle.config.ts`. A API `snakeCase.table` que aparece na
-  documentação é da 1.0. Fluxo de migration: `db:generate`, revisar o SQL em `backend/drizzle/`, `db:migrate`.
-  O `db:migrate` falha sem mensagem enquanto não existir nenhuma migration gerada.
+- **Drizzle 0.45 (pré-1.0):** toda coluna declara o nome do banco explicitamente, então não se usa a opção `casing`.
+  Ao montar SQL cru, `coluna.name` devolve o nome do **TypeScript**, não o do banco: em `excluded.<coluna>` de um
+  upsert, escreva o nome do banco. A API `snakeCase.table` que aparece na documentação é da 1.0.
+  Fluxo de migration: `db:generate`, revisar o SQL em `backend/drizzle/`, `db:migrate`. Depois de mudar só nomes no
+  TypeScript, o `db:generate` deve responder "No schema changes".
 - **Postgres na porta 5433 do host.** A 5432 da máquina de desenvolvimento é usada por outro container que não pertence
   a este projeto: não mexa nele. Na imagem do Postgres 18+, o volume é montado em `/var/lib/postgresql`.
 - **`DATABASE_URL` é obrigatória:** o backend não sobe sem ela (`src/shared/config.ts`). `/health` responde 503 se o

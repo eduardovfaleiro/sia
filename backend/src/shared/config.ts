@@ -1,10 +1,10 @@
-function obrigatoria(nome: string): string {
-  const valor = process.env[nome];
-  if (!valor) throw new Error(`Variável de ambiente ${nome} não definida (veja backend/.env.example)`);
-  return valor;
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Variável de ambiente ${name} não definida (veja backend/.env.example)`);
+  return value;
 }
 
 export const config = {
   port: Number(process.env.PORT ?? 3333),
-  databaseUrl: obrigatoria('DATABASE_URL'),
+  databaseUrl: required('DATABASE_URL'),
 };

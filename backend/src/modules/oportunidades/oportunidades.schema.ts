@@ -1,47 +1,47 @@
 import { sql } from 'drizzle-orm';
 import { check, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
-// Os nomes das colunas ficam em camelCase aqui e viram snake_case no banco
-// (opção `casing: 'snake_case'` em src/shared/db.ts e drizzle.config.ts).
+// O código usa nomes em inglês; o banco usa nomes em português. Cada coluna declara o nome
+// que tem no banco (ex.: `title: text('titulo')`).
 
-const timestamptz = () => timestamp({ withTimezone: true });
+const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
-export const statusIngestao = pgEnum('status_ingestao', ['em_andamento', 'sucesso', 'falha']);
+export const ingestionStatus = pgEnum('status_ingestao', ['em_andamento', 'sucesso', 'falha']);
 
 /** Uma linha por execução do job de ingestão: serve para monitorar o pipeline. */
-export const oportunidadesIngestoes = pgTable(
+export const oportunidadesIngestions = pgTable(
   'oportunidades_ingestoes',
   {
-    id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    iniciadaEm: timestamptz().notNull().defaultNow(),
-    finalizadaEm: timestamptz(),
-    status: statusIngestao().notNull().default('em_andamento'),
-    recebidas: integer().notNull().default(0),
-    novas: integer().notNull().default(0),
-    atualizadas: integer().notNull().default(0),
-    inalteradas: integer().notNull().default(0),
-    removidas: integer().notNull().default(0),
-    erro: text(),
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    startedAt: timestamptz('iniciada_em').notNull().defaultNow(),
+    finishedAt: timestamptz('finalizada_em'),
+    status: ingestionStatus('status').notNull().default('em_andamento'),
+    received: integer('recebidas').notNull().default(0),
+    inserted: integer('novas').notNull().default(0),
+    updated: integer('atualizadas').notNull().default(0),
+    unchanged: integer('inalteradas').notNull().default(0),
+    removed: integer('removidas').notNull().default(0),
+    error: text('erro'),
   },
   (t) => [
     // Execução em andamento não tem fim; execução terminada (sucesso ou falha) tem.
-    check('finalizada_em_conforme_status', sql`(${t.status} = 'em_andamento') = (${t.finalizadaEm} is null)`),
-    check('finalizada_apos_inicio', sql`${t.finalizadaEm} >= ${t.iniciadaEm}`),
-    check('erro_somente_em_falha', sql`(${t.status} = 'falha') = (${t.erro} is not null)`),
+    check('finalizada_em_conforme_status', sql`(${t.status} = 'em_andamento') = (${t.finishedAt} is null)`),
+    check('finalizada_apos_inicio', sql`${t.finishedAt} >= ${t.startedAt}`),
+    check('erro_somente_em_falha', sql`(${t.status} = 'falha') = (${t.error} is not null)`),
   ],
 );
 
 /** Camada bruta: o último JSON de cada post, exatamente como veio do WordPress. */
-export const oportunidadesBruto = pgTable('oportunidades_bruto', {
-  wpId: integer().primaryKey(),
-  payload: jsonb().notNull(),
+export const oportunidadesRaw = pgTable('oportunidades_bruto', {
+  wpId: integer('wp_id').primaryKey(),
+  payload: jsonb('payload').notNull(),
   /** Hash do payload: se não mudou, a ingestão não regrava nada. */
-  hash: text().notNull(),
-  coletadoEm: timestamptz().notNull().defaultNow(),
+  hash: text('hash').notNull(),
+  collectedAt: timestamptz('coletado_em').notNull().defaultNow(),
   /** Qual execução gravou este payload (linhagem). */
-  ingestaoId: integer()
+  ingestionId: integer('ingestao_id')
     .notNull()
-    .references(() => oportunidadesIngestoes.id, { onDelete: 'restrict' }),
+    .references(() => oportunidadesIngestions.id, { onDelete: 'restrict' }),
 });
 
 /** Camada limpa: o que a API e a interface leem. */
@@ -49,21 +49,21 @@ export const oportunidades = pgTable(
   'oportunidades',
   {
     /** Mesmo ID do WordPress e do bruto. */
-    id: integer()
+    id: integer('id')
       .primaryKey()
-      .references(() => oportunidadesBruto.wpId, { onDelete: 'cascade' }),
-    titulo: text().notNull(),
-    link: text().notNull(),
+      .references(() => oportunidadesRaw.wpId, { onDelete: 'cascade' }),
+    title: text('titulo').notNull(),
+    link: text('link').notNull(),
     /** Quando a UFSC publicou. */
-    publicadaEm: timestamptz().notNull(),
+    publishedAt: timestamptz('publicada_em').notNull(),
     /** Quando a UFSC editou o post pela última vez. */
-    modificadaEm: timestamptz().notNull(),
-    conteudoHtml: text().notNull(),
+    modifiedAt: timestamptz('modificada_em').notNull(),
+    contentHtml: text('conteudo_html').notNull(),
     /** Quando a oportunidade apareceu neste banco pela primeira vez. */
-    criadoEm: timestamptz().notNull().defaultNow(),
-    atualizadoEm: timestamptz().notNull().defaultNow(),
+    createdAt: timestamptz('criado_em').notNull().defaultNow(),
+    updatedAt: timestamptz('atualizado_em').notNull().defaultNow(),
     /** Soft delete: preenchido quando o post some do WordPress; volta a nulo se ele reaparecer. */
-    removidaEm: timestamptz(),
+    removedAt: timestamptz('removida_em'),
   },
-  (t) => [check('atualizado_apos_criado', sql`${t.atualizadoEm} >= ${t.criadoEm}`)],
+  (t) => [check('atualizado_apos_criado', sql`${t.updatedAt} >= ${t.createdAt}`)],
 );

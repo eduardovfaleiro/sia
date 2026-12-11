@@ -6,32 +6,32 @@ import type { WordPressPost } from './oportunidades.source.ts';
  */
 
 /** Uma oportunidade já limpa, no formato da tabela `oportunidades`. */
-export type OportunidadeLimpa = {
+export type CleanOportunidade = {
   id: number;
-  titulo: string;
+  title: string;
   link: string;
-  publicadaEm: Date;
-  modificadaEm: Date;
-  conteudoHtml: string;
+  publishedAt: Date;
+  modifiedAt: Date;
+  contentHtml: string;
 };
 
-export function paraOportunidadeLimpa(post: WordPressPost): OportunidadeLimpa {
+export function toCleanOportunidade(post: WordPressPost): CleanOportunidade {
   return {
     id: post.id,
-    titulo: decodificarEntidades(post.title.rendered),
+    title: decodeHtmlEntities(post.title.rendered),
     link: post.link,
-    publicadaEm: dataUtc(post.date_gmt),
-    modificadaEm: dataUtc(post.modified_gmt),
-    conteudoHtml: post.content.rendered,
+    publishedAt: parseGmtDate(post.date_gmt),
+    modifiedAt: parseGmtDate(post.modified_gmt),
+    contentHtml: post.content.rendered,
   };
 }
 
 /** O WordPress manda "2026-11-23T14:27:11" em UTC, mas sem o "Z" que diz isso. */
-function dataUtc(dataGmt: string): Date {
-  return new Date(`${dataGmt}Z`);
+function parseGmtDate(gmtDate: string): Date {
+  return new Date(`${gmtDate}Z`);
 }
 
-const ENTIDADES_NOMEADAS: Record<string, string> = {
+const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
   quot: '"',
   apos: "'",
@@ -41,12 +41,12 @@ const ENTIDADES_NOMEADAS: Record<string, string> = {
 };
 
 /** Converte entidades HTML ("&#8211;", "&#x2013;", "&amp;") nos caracteres reais. */
-function decodificarEntidades(texto: string): string {
-  return texto.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (original, codigo: string) => {
-    if (codigo[0] === '#') {
-      const hex = codigo[1]?.toLowerCase() === 'x';
-      return String.fromCodePoint(parseInt(codigo.slice(hex ? 2 : 1), hex ? 16 : 10));
+function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (original, code: string) => {
+    if (code[0] === '#') {
+      const isHex = code[1]?.toLowerCase() === 'x';
+      return String.fromCodePoint(parseInt(code.slice(isHex ? 2 : 1), isHex ? 16 : 10));
     }
-    return ENTIDADES_NOMEADAS[codigo.toLowerCase()] ?? original;
+    return NAMED_ENTITIES[code.toLowerCase()] ?? original;
   });
 }

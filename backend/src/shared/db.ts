@@ -14,13 +14,12 @@ pool.on('error', (err) => {
   console.error('Erro inesperado no pool do Postgres:', err);
 });
 
-// casing: chaves camelCase no TypeScript viram colunas snake_case no banco (igual ao drizzle.config.ts).
-export const db = drizzle({ client: pool, casing: 'snake_case' });
+export const db = drizzle({ client: pool });
 
-export async function verificarConexao(): Promise<void> {
+export async function checkConnection(): Promise<void> {
   await db.execute(sql`select 1`);
 }
 
-export async function fecharConexao(): Promise<void> {
+export async function closeConnection(): Promise<void> {
   await pool.end();
 }

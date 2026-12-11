@@ -5,7 +5,7 @@
 
 const BASE_URL = 'https://oportunidadesinternacionais.ufsc.br/wp-json/wp/v2';
 const TAG_SLUG = 'graduacao';
-const POR_PAGINA = 100; // máximo aceito pelo WordPress
+const PER_PAGE = 100; // máximo aceito pelo WordPress
 const TIMEOUT_MS = 15_000;
 
 // Formato da API do WordPress. O tipo declara só os campos que usamos, mas o objeto em
@@ -21,28 +21,28 @@ export type WordPressPost = {
   content: { rendered: string };
 };
 
-export type ColetaDePosts = {
+export type TagPosts = {
   posts: WordPressPost[];
   /** Total de posts que a API diz existir (header X-WP-Total). */
-  totalInformado: number;
+  reportedTotal: number;
 };
 
-export async function buscarPostsDaTag(): Promise<ColetaDePosts> {
-  const tagId = await buscarIdDaTag(TAG_SLUG);
+export async function fetchTagPosts(): Promise<TagPosts> {
+  const tagId = await fetchTagId(TAG_SLUG);
 
   // A primeira página informa quantas existem; as demais são buscadas em paralelo.
-  const primeira = await buscarPaginaDePosts(tagId, 1);
-  const demais = await Promise.all(
-    range(2, primeira.totalPaginas).map((pagina) => buscarPaginaDePosts(tagId, pagina)),
+  const firstPage = await fetchPostsPage(tagId, 1);
+  const otherPages = await Promise.all(
+    range(2, firstPage.totalPages).map((page) => fetchPostsPage(tagId, page)),
   );
 
   return {
-    posts: [primeira, ...demais].flatMap((p) => p.posts),
-    totalInformado: primeira.totalPosts,
+    posts: [firstPage, ...otherPages].flatMap((p) => p.posts),
+    reportedTotal: firstPage.totalPosts,
   };
 }
 
-async function buscarIdDaTag(slug: string): Promise<number> {
+async function fetchTagId(slug: string): Promise<number> {
   const res = await get(`${BASE_URL}/tags?slug=${encodeURIComponent(slug)}`);
   const tags = (await res.json()) as WordPressTag[];
 
@@ -51,12 +51,12 @@ async function buscarIdDaTag(slug: string): Promise<number> {
   return tag.id;
 }
 
-async function buscarPaginaDePosts(tagId: number, pagina: number) {
-  const res = await get(`${BASE_URL}/posts?tags=${tagId}&per_page=${POR_PAGINA}&page=${pagina}`);
+async function fetchPostsPage(tagId: number, page: number) {
+  const res = await get(`${BASE_URL}/posts?tags=${tagId}&per_page=${PER_PAGE}&page=${page}`);
 
   return {
     posts: (await res.json()) as WordPressPost[],
-    totalPaginas: Number(res.headers.get('X-WP-TotalPages') ?? 1),
+    totalPages: Number(res.headers.get('X-WP-TotalPages') ?? 1),
     totalPosts: Number(res.headers.get('X-WP-Total') ?? 0),
   };
 }
@@ -68,6 +68,6 @@ async function get(url: string): Promise<Response> {
 }
 
 /** range(2, 5) → [2, 3, 4, 5] */
-function range(inicio: number, fim: number): number[] {
-  return Array.from({ length: Math.max(0, fim - inicio + 1) }, (_, i) => inicio + i);
+function range(start: number, end: number): number[] {
+  return Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
 }

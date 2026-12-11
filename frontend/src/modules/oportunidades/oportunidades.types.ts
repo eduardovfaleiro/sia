@@ -2,10 +2,10 @@
 // Mantenha os dois iguais.
 export type Oportunidade = {
   id: number;
-  titulo: string;
+  title: string;
   link: string;
-  /** Data de publicação em ISO 8601, UTC (ex.: "2026-11-23T14:27:11Z"). */
-  publicadaEm: string;
+  /** Data de publicação em ISO 8601, UTC (ex.: "2026-11-23T14:27:11.000Z"). */
+  publishedAt: string;
   /** HTML do post, como vem do WordPress. */
-  conteudoHtml: string;
+  contentHtml: string;
 };

@@ -1,17 +1,17 @@
-import { buscarPostsDaTag } from './oportunidades.source.ts';
-import { paraOportunidadeLimpa } from './oportunidades.transform.ts';
+import { fetchTagPosts } from './oportunidades.source.ts';
+import { toCleanOportunidade } from './oportunidades.transform.ts';
 import type { Oportunidade } from './oportunidades.types.ts';
 
 // Provisório: ainda busca na UFSC a cada requisição. Quando a ingestão estiver pronta,
 // este service passa a ler do banco.
-export async function listarOportunidades(): Promise<Oportunidade[]> {
-  const { posts } = await buscarPostsDaTag();
+export async function listOportunidades(): Promise<Oportunidade[]> {
+  const { posts } = await fetchTagPosts();
 
-  return posts.map(paraOportunidadeLimpa).map((o) => ({
+  return posts.map(toCleanOportunidade).map((o) => ({
     id: o.id,
-    titulo: o.titulo,
+    title: o.title,
     link: o.link,
-    publicadaEm: o.publicadaEm.toISOString(),
-    conteudoHtml: o.conteudoHtml,
+    publishedAt: o.publishedAt.toISOString(),
+    contentHtml: o.contentHtml,
   }));
 }
