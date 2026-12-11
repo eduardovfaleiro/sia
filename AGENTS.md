@@ -34,13 +34,14 @@ Backend (`cd backend`), com o Postgres em Docker:
 
 ```bash
 cp .env.example .env      # primeira vez
-npm run db:up             # sobe o Postgres (porta 5433) e espera ficar saudável
+npm run db:up             # sobe os Postgres de dev (5433) e de teste (5435) e espera ficarem saudáveis
 npm run dev               # API em http://localhost:3333, com reload
+npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
 npm run typecheck         # tsc (não há etapa de build)
-npm test                  # todos os testes (node:test), sem rede e sem banco
+npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
-node --test tests/modules/oportunidades/oportunidades.source.test.ts   # um arquivo
-node --test --test-name-pattern="datas" 'tests/**/*.test.ts'           # testes cujo nome casa com o padrão
+node --env-file=.env.test --test tests/modules/oportunidades/oportunidades.source.test.ts   # um arquivo
+node --env-file=.env.test --test --test-name-pattern="datas" 'tests/**/*.test.ts'           # por nome
 npm run db:generate       # gera migration SQL a partir dos *.schema.ts
 npm run db:migrate        # aplica as migrations pendentes
 npm run db:studio         # interface web para ver os dados
@@ -63,6 +64,9 @@ em vez de escrever scripts de verificação descartáveis.
   errado. Não escreva testes para código trivial nem monte mocks elaborados.
 - **Funções puras → teste unitário. Ingestão → teste de integração com Postgres real** (sem mock de banco): é ali que
   estão o upsert, as restrições CHECK e a transação.
+- **Banco dos testes:** o container `postgres-test` (porta 5435, banco `sia_test`, dados em memória), configurado em
+  `backend/.env.test`, que é versionado. Os testes de integração aplicam as migrations no `before`, limpam as tabelas
+  com `truncate` no `beforeEach` e se recusam a rodar se a `DATABASE_URL` não for o `sia_test`.
 - **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`tests/modules/oportunidades/oportunidades.fixtures.ts`) para montar posts e
   `t.mock.method(globalThis, 'fetch', ...)` para simular a API (exemplo em `oportunidades.source.test.ts`).
 - **Na ingestão, escreva o teste do comportamento esperado antes da implementação** e confirme que ele falha.
@@ -92,6 +96,7 @@ O código é organizado por assunto em `src/modules/<modulo>/`, não por camada 
   (`WordPressPost`) e o total informado pela API, sem transformar nada.
 - **transform (o T):** funções puras que convertem um post cru em `CleanOportunidade`. Junto com o source, são os
   únicos arquivos que conhecem o formato do WordPress.
+- **ingestion (o L):** o job que orquestra source → transform → banco. O ponto de entrada é `src/ingest.ts`.
 
 ### Em andamento: pipeline ETL (issue #2)
 
@@ -102,7 +107,8 @@ A rota ainda chama a UFSC a cada requisição. O plano aprovado é mudar para um
 - `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`.
 - `oportunidades`: a camada limpa, com `removida_em` como soft delete.
 
-Um job (`npm run ingest`, ainda não existe) faz upsert idempotente das três camadas numa transação. Ele só marca
+O job (`npm run ingest`) está sendo construído em passos. Hoje ele só registra a execução em `oportunidades_ingestoes`
+(status, `recebidas`, `finalizada_em`, `erro`). O objetivo é fazer upsert idempotente das três camadas numa transação. Ele só marca
 remoções quando a coleta veio completa (o total recebido bate com o `X-WP-Total`). Depois disso, o service passa a
 ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justamente para que novos campos
 (texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
@@ -117,7 +123,7 @@ ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justa
   upsert, escreva o nome do banco. A API `snakeCase.table` que aparece na documentação é da 1.0.
   Fluxo de migration: `db:generate`, revisar o SQL em `backend/drizzle/`, `db:migrate`. Depois de mudar só nomes no
   TypeScript, o `db:generate` deve responder "No schema changes".
-- **Postgres na porta 5433 do host.** A 5432 da máquina de desenvolvimento é usada por outro container que não pertence
+- **Postgres na porta 5433 do host (dev) e 5435 (testes).** A 5432 da máquina de desenvolvimento é usada por outro container que não pertence
   a este projeto: não mexa nele. Na imagem do Postgres 18+, o volume é montado em `/var/lib/postgresql`.
 - **`DATABASE_URL` é obrigatória:** o backend não sobe sem ela (`src/shared/config.ts`). `/health` responde 503 se o
   banco estiver fora do ar.
