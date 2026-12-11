@@ -58,12 +58,14 @@ O código é organizado por assunto em `src/modules/<modulo>/`, não por camada 
 
 ### Camadas dentro de um módulo do backend
 
-`routes → service → source`, com dependências num sentido só:
+`routes → service → source / transform`, com dependências num sentido só:
 
 - **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
 - **service:** regra de negócio.
-- **source:** gateway para o sistema externo (a API REST do WordPress da UFSC). É o único arquivo que conhece o formato
-  do WordPress (`WordPressPost`) e devolve `Oportunidade`.
+- **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
+  (`WordPressPost`) e o total informado pela API, sem transformar nada.
+- **transform (o T):** funções puras que convertem um post cru em `OportunidadeLimpa`. Junto com o source, são os
+  únicos arquivos que conhecem o formato do WordPress.
 
 ### Em andamento: pipeline ETL (issue #2)
 
