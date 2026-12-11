@@ -37,6 +37,10 @@ cp .env.example .env      # primeira vez
 npm run db:up             # sobe o Postgres (porta 5433) e espera ficar saudável
 npm run dev               # API em http://localhost:3333, com reload
 npm run typecheck         # tsc (não há etapa de build)
+npm test                  # todos os testes (node:test), sem rede e sem banco
+npm run test:watch        # roda de novo a cada mudança
+node --test src/modules/oportunidades/oportunidades.source.test.ts   # um arquivo
+node --test --test-name-pattern="datas" 'src/**/*.test.ts'           # testes cujo nome casa com o padrão
 npm run db:generate       # gera migration SQL a partir dos *.schema.ts
 npm run db:migrate        # aplica as migrations pendentes
 npm run db:studio         # interface web para ver os dados
@@ -45,7 +49,22 @@ npm run db:studio         # interface web para ver os dados
 Frontend (`cd frontend`): `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
 A URL do backend vem de `API_URL` (padrão `http://localhost:3333`).
 
-Ainda não há testes automatizados nem script de teste.
+## Testes
+
+Os testes existem para **acelerar o desenvolvimento**, não para cumprir tabela. Rode `npm test` depois de cada mudança,
+em vez de escrever scripts de verificação descartáveis.
+
+- **Test runner nativo do Node (`node:test` + `node:assert/strict`)**, sem dependências: roda `.ts` direto, como o resto
+  do backend. Arquivos `<modulo>.<papel>.test.ts` ficam ao lado do código testado.
+- **Teste comportamento, não implementação.** Se um refactor que não muda o comportamento quebra um teste, o teste está
+  errado. Não escreva testes para código trivial nem monte mocks elaborados.
+- **Funções puras → teste unitário. Ingestão → teste de integração com Postgres real** (sem mock de banco): é ali que
+  estão o upsert, as restrições CHECK e a transação.
+- **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`oportunidades.fixtures.ts`) para montar posts e
+  `t.mock.method(globalThis, 'fetch', ...)` para simular a API (exemplo em `oportunidades.source.test.ts`).
+- **Na ingestão, escreva o teste do comportamento esperado antes da implementação** e confirme que ele falha.
+- **Nunca altere nem apague um teste existente só para fazê-lo passar** sem avisar explicitamente o dono do repositório
+  e explicar o porquê. Um teste falhando é informação, não obstáculo.
 
 ## Arquitetura
 
