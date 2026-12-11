@@ -1,0 +1,99 @@
+# AGENTS.md
+
+Este arquivo orienta agentes de IA (Claude Code e outros) que trabalham neste repositório.
+
+## Contexto do projeto
+
+Projeto de aprendizado: extrair as oportunidades internacionais de graduação da UFSC
+(https://oportunidadesinternacionais.ufsc.br/tag/graduacao/) e exibi-las numa página simples. O dono do repositório é
+também o cliente, trabalha em sprints de 2 semanas e está aprendendo backend, engenharia de dados e engenharia de IA.
+
+- **Papel do agente:** mentor de arquitetura, tecnologias e testes. Explique o porquê das decisões e os trade-offs,
+  e apresente uma recomendação quando houver escolha a fazer. Quando um tema gerar dúvida, aponte a teoria por trás.
+- **Escopo: "uma parede por vez".** Trabalhe só no módulo `oportunidades`. Não crie estrutura para outros módulos ou
+  fontes (Outgoing, editais, site principal da SINTER) nem para IA antes de ela ser pedida.
+- **Planejamento:** issues no GitHub, uma por área (Backend #1, Data Engineering #2, IA #3, Frontend #4).
+- **Idioma:** código de domínio, comentários e mensagens de commit em português.
+  Commits no padrão Conventional Commits (`feat(backend): ...`, `chore(frontend): ...`).
+
+## Estrutura
+
+Dois projetos npm independentes, sem workspace na raiz:
+
+- `backend/`: Express 5 + TypeScript + PostgreSQL (Drizzle ORM)
+- `frontend/`: Next.js 16 (App Router) + React 19 + Tailwind. **Leia `frontend/AGENTS.md`**: esta versão do Next tem
+  APIs diferentes das que você conhece, e a documentação dela fica em `frontend/node_modules/next/dist/docs/`.
+
+## Comandos
+
+Backend (`cd backend`), com o Postgres em Docker:
+
+```bash
+cp .env.example .env      # primeira vez
+npm run db:up             # sobe o Postgres (porta 5433) e espera ficar saudável
+npm run dev               # API em http://localhost:3333, com reload
+npm run typecheck         # tsc (não há etapa de build)
+npm run db:generate       # gera migration SQL a partir dos *.schema.ts
+npm run db:migrate        # aplica as migrations pendentes
+npm run db:studio         # interface web para ver os dados
+```
+
+Frontend (`cd frontend`): `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
+A URL do backend vem de `API_URL` (padrão `http://localhost:3333`).
+
+Ainda não há testes automatizados nem script de teste.
+
+## Arquitetura
+
+### Módulos por funcionalidade (backend e frontend)
+
+O código é organizado por assunto em `src/modules/<modulo>/`, não por camada técnica:
+
+- O **`index.ts` de cada módulo é a fronteira:** quem está fora do módulo importa só dele, nunca dos arquivos internos.
+- Arquivos seguem `<modulo>.<papel>.ts` (`oportunidades.service.ts`); componentes React não seguem esse padrão.
+- `src/shared/` é só para o que dois ou mais módulos usam de fato (config, banco, tratamento de erro HTTP).
+- No frontend, `src/app/` contém só as rotas (exigência do Next). As páginas são finas e importam de `@/modules/...`.
+- O tipo `Oportunidade` está **duplicado** em `backend/.../oportunidades.types.ts` e `frontend/.../oportunidades.types.ts`.
+  Mantenha os dois iguais.
+
+### Camadas dentro de um módulo do backend
+
+`routes → service → source`, com dependências num sentido só:
+
+- **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
+- **service:** regra de negócio.
+- **source:** gateway para o sistema externo (a API REST do WordPress da UFSC). É o único arquivo que conhece o formato
+  do WordPress (`WordPressPost`) e devolve `Oportunidade`.
+
+### Em andamento: pipeline ETL (issue #2)
+
+A rota ainda chama a UFSC a cada requisição. O plano aprovado é mudar para um pipeline com três tabelas, declaradas em
+`modules/oportunidades/oportunidades.schema.ts`:
+
+- `oportunidades_ingestoes`: uma linha por execução, com status (enum) e contagens.
+- `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`.
+- `oportunidades`: a camada limpa, com `removida_em` como soft delete.
+
+Um job (`npm run ingest`, ainda não existe) faz upsert idempotente das três camadas numa transação. Ele só marca
+remoções quando a coleta veio completa (o total recebido bate com o `X-WP-Total`). Depois disso, o service passa a
+ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justamente para que novos campos
+(texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
+
+## Particularidades que pegam desprevenido
+
+- **O backend roda `.ts` direto no Node (type stripping), sem compilar.** Imports relativos levam a extensão `.ts`, e
+  `erasableSyntaxOnly` proíbe sintaxe que precisa de transformação: `enum` do TypeScript, decorators, namespaces e
+  parameter properties. Por isso o TypeORM não serve aqui.
+- **Drizzle 0.45 (pré-1.0):** a conversão camelCase → snake_case é a opção `casing: 'snake_case'`, que vai **tanto** no
+  `drizzle()` (`src/shared/db.ts`) **quanto** no `drizzle.config.ts`. A API `snakeCase.table` que aparece na
+  documentação é da 1.0. Fluxo de migration: `db:generate`, revisar o SQL em `backend/drizzle/`, `db:migrate`.
+  O `db:migrate` falha sem mensagem enquanto não existir nenhuma migration gerada.
+- **Postgres na porta 5433 do host.** A 5432 da máquina de desenvolvimento é usada por outro container que não pertence
+  a este projeto: não mexa nele. Na imagem do Postgres 18+, o volume é montado em `/var/lib/postgresql`.
+- **`DATABASE_URL` é obrigatória:** o backend não sobe sem ela (`src/shared/config.ts`). `/health` responde 503 se o
+  banco estiver fora do ar.
+- **API do WordPress da UFSC (versão 4.7):** ignora o parâmetro `_fields` (a resposta vem completa); o total de páginas
+  vem no header `X-WP-TotalPages`; títulos vêm com entidades HTML (`&#8211;`, `&amp;`); `date_gmt` vem sem o `Z`.
+  Filtre por tag usando o ID, descoberto a partir do slug `graduacao`.
+- **Next 16 com `cacheComponents: true`:** componentes que fazem fetch a cada requisição precisam de `<Suspense>` em
+  volta, senão o build falha. Em `error.tsx`, a prop para tentar de novo se chama `retry`, não `reset`.
