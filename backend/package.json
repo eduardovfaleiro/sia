@@ -13,8 +13,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "test": "node --test --test-reporter=spec 'tests/**/*.test.ts'",
-    "test:watch": "node --test --watch 'tests/**/*.test.ts'"
+    "test": "node --env-file=.env.test --test --test-reporter=spec 'tests/**/*.test.ts'",
+    "test:watch": "node --env-file=.env.test --test --watch 'tests/**/*.test.ts'",
+    "ingest": "node --env-file-if-exists=.env src/ingest.ts"
   },
   "repository": {
     "type": "git",
