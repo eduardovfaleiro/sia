@@ -13,3 +13,10 @@ quero fazer a extração desses dados e exibir na página. será uma página bem
 considerar cloud, quem sabe.
 
 onde tiver muitas dúvidas e confusão, considerar estudar um pouco da teoria.
+
+---
+
+após finalizar o projeto, fazer uma lista de conteúdos teóricos para estudar ao menos brevemente.
+
+analisar o projeto, conseguir explicar sua arquitetura, tomada de decisões como orm, banco, transformação de dados,
+vantagens e desvantagens, etc. sinto que isso cria um senso crítico ainda maior.
