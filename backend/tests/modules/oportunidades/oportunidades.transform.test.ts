@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { toCleanOportunidade } from './oportunidades.transform.ts';
+import { toCleanOportunidade } from '../../../src/modules/oportunidades/oportunidades.transform.ts';
 
 describe('toCleanOportunidade', () => {
   test('mantém id, link e conteúdo como vieram', () => {

@@ -1,4 +1,4 @@
-import type { WordPressPost } from './oportunidades.source.ts';
+import type { WordPressPost } from '../../../src/modules/oportunidades/oportunidades.source.ts';
 
 /**
  * Dados de teste. `makeWordPressPost` cria um post no formato da API do WordPress com valores

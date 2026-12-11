@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { fetchTagPosts, type WordPressPost } from './oportunidades.source.ts';
+import { fetchTagPosts, type WordPressPost } from '../../../src/modules/oportunidades/oportunidades.source.ts';
 
 type FakeWordPress = {
   tags?: unknown[];

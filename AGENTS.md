@@ -39,8 +39,8 @@ npm run dev               # API em http://localhost:3333, com reload
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede e sem banco
 npm run test:watch        # roda de novo a cada mudança
-node --test src/modules/oportunidades/oportunidades.source.test.ts   # um arquivo
-node --test --test-name-pattern="datas" 'src/**/*.test.ts'           # testes cujo nome casa com o padrão
+node --test tests/modules/oportunidades/oportunidades.source.test.ts   # um arquivo
+node --test --test-name-pattern="datas" 'tests/**/*.test.ts'           # testes cujo nome casa com o padrão
 npm run db:generate       # gera migration SQL a partir dos *.schema.ts
 npm run db:migrate        # aplica as migrations pendentes
 npm run db:studio         # interface web para ver os dados
@@ -55,12 +55,15 @@ Os testes existem para **acelerar o desenvolvimento**, não para cumprir tabela.
 em vez de escrever scripts de verificação descartáveis.
 
 - **Test runner nativo do Node (`node:test` + `node:assert/strict`)**, sem dependências: roda `.ts` direto, como o resto
-  do backend. Arquivos `<modulo>.<papel>.test.ts` ficam ao lado do código testado.
+  do backend.
+- **Testes ficam em `backend/tests/`, fora do `src/`,** espelhando a estrutura do código: o teste de
+  `src/modules/oportunidades/oportunidades.source.ts` é `tests/modules/oportunidades/oportunidades.source.test.ts`.
+  Não coloque arquivos de teste nem dados de teste dentro de `src/`.
 - **Teste comportamento, não implementação.** Se um refactor que não muda o comportamento quebra um teste, o teste está
   errado. Não escreva testes para código trivial nem monte mocks elaborados.
 - **Funções puras → teste unitário. Ingestão → teste de integração com Postgres real** (sem mock de banco): é ali que
   estão o upsert, as restrições CHECK e a transação.
-- **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`oportunidades.fixtures.ts`) para montar posts e
+- **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`tests/modules/oportunidades/oportunidades.fixtures.ts`) para montar posts e
   `t.mock.method(globalThis, 'fetch', ...)` para simular a API (exemplo em `oportunidades.source.test.ts`).
 - **Na ingestão, escreva o teste do comportamento esperado antes da implementação** e confirme que ele falha.
 - **Nunca altere nem apague um teste existente só para fazê-lo passar** sem avisar explicitamente o dono do repositório
