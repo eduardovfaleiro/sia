@@ -4,7 +4,7 @@ export type Oportunidade = {
   id: number;
   titulo: string;
   link: string;
-  /** Data de publicação em ISO 8601 (ex.: "2026-11-23T11:27:11"). */
+  /** Data de publicação em ISO 8601, UTC (ex.: "2026-11-23T14:27:11Z"). */
   publicadaEm: string;
   /** HTML do post, como vem do WordPress. */
   conteudoHtml: string;
