@@ -12,5 +12,7 @@ export default defineConfig({
   // Cada módulo declara as próprias tabelas em <modulo>.schema.ts.
   schema: './src/modules/**/*.schema.ts',
   out: './drizzle',
+  // Igual ao drizzle() em src/shared/db.ts: camelCase no TypeScript, snake_case no banco.
+  casing: 'snake_case',
   dbCredentials: { url },
 });
