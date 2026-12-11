@@ -1,0 +1,25 @@
+# Postgres para desenvolvimento local. Suba com: npm run db:up
+name: sia
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      # Credenciais só de desenvolvimento local; em produção vêm do provedor.
+      POSTGRES_USER: sia
+      POSTGRES_PASSWORD: sia
+      POSTGRES_DB: sia
+    ports:
+      # 5433 no host porque a 5432 já costuma estar em uso; 127.0.0.1 para não expor na rede.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # A partir do Postgres 18, o volume vai em /var/lib/postgresql (não mais em .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sia -d sia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
