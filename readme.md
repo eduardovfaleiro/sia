@@ -20,3 +20,8 @@ após finalizar o projeto, fazer uma lista de conteúdos teóricos para estudar 
 
 analisar o projeto, conseguir explicar sua arquitetura, tomada de decisões como orm, banco, transformação de dados,
 vantagens e desvantagens, etc. sinto que isso cria um senso crítico ainda maior.
+
+---
+assuntos de estudo:
+unit / integration tests
+designing data intensive applications
