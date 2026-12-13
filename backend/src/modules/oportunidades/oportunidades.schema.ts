@@ -27,6 +27,26 @@ export const oportunidadesIngestions = pgTable(
   ],
 );
 
+export const oportunidadesReprocessings = pgTable(
+  'oportunidades_reprocessamentos',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    startedAt: timestamptz('iniciado_em').notNull().defaultNow(),
+    finishedAt: timestamptz('finalizado_em'),
+    status: ingestionStatus('status').notNull().default('em_andamento'),
+    read: integer('lidas').notNull().default(0),
+    recreated: integer('recriadas').notNull().default(0),
+    changed: integer('alteradas').notNull().default(0),
+    unchanged: integer('inalteradas').notNull().default(0),
+    error: text('erro'),
+  },
+  (t) => [
+    check('finalizado_em_conforme_status', sql`(${t.status} = 'em_andamento') = (${t.finishedAt} is null)`),
+    check('finalizado_apos_inicio', sql`${t.finishedAt} >= ${t.startedAt}`),
+    check('erro_somente_em_falha', sql`(${t.status} = 'falha') = (${t.error} is not null)`),
+  ],
+);
+
 export const oportunidadesRaw = pgTable('oportunidades_bruto', {
   wpId: integer('wp_id').primaryKey(),
   payload: jsonb('payload').notNull(),

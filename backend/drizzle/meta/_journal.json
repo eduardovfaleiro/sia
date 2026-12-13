@@ -15,6 +15,13 @@
       "when": 1797122943850,
       "tag": "0001_adiciona_coleta_completa",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797186005578,
+      "tag": "0002_cria_reprocessamentos",
+      "breakpoints": true
     }
   ]
 }

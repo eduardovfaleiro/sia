@@ -17,7 +17,7 @@ export function useTestDatabase() {
   });
 
   beforeEach(async () => {
-    await db.execute(sql`truncate oportunidades_ingestoes, oportunidades_bruto, oportunidades restart identity cascade`);
+    await db.execute(sql`truncate oportunidades_ingestoes, oportunidades_reprocessamentos, oportunidades_bruto, oportunidades restart identity cascade`);
   });
 
   after(closeConnection);

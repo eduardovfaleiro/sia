@@ -3,9 +3,9 @@ import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
 import { oportunidades, oportunidadesIngestions, oportunidadesRaw } from './oportunidades.schema.ts';
 import { fetchTagPosts, type WordPressPost } from './oportunidades.source.ts';
-import { toCleanOportunidade } from './oportunidades.transform.ts';
+import { toCleanOportunidade, type CleanOportunidade } from './oportunidades.transform.ts';
 
-type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 type HashedPost = { post: WordPressPost; hash: string };
 
@@ -107,9 +107,19 @@ async function upsertPosts(tx: Transaction, posts: HashedPost[], ingestionId: nu
       },
     });
 
+  await upsertOportunidades(tx, posts.map(({ post }) => toCleanOportunidade(post)), { restore: true });
+}
+
+export async function upsertOportunidades(
+  tx: Transaction,
+  rows: CleanOportunidade[],
+  { restore }: { restore: boolean },
+): Promise<void> {
+  if (rows.length === 0) return;
+
   await tx
     .insert(oportunidades)
-    .values(posts.map(({ post }) => toCleanOportunidade(post)))
+    .values(rows)
     .onConflictDoUpdate({
       target: oportunidades.id,
       set: {
@@ -119,7 +129,7 @@ async function upsertPosts(tx: Transaction, posts: HashedPost[], ingestionId: nu
         modifiedAt: sql`excluded.modificada_em`,
         contentHtml: sql`excluded.conteudo_html`,
         updatedAt: sql`now()`,
-        removedAt: sql`null`,
+        ...(restore ? { removedAt: sql`null` } : {}),
       },
     });
 }

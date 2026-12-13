@@ -16,7 +16,8 @@
     "test": "node --env-file=.env.test --test --test-concurrency=1 --test-reporter=spec 'tests/**/*.test.ts'",
     "test:watch": "node --env-file=.env.test --test --test-concurrency=1 --watch 'tests/**/*.test.ts'",
     "ingest": "node --env-file-if-exists=.env src/ingest.ts",
-    "schedule": "node --env-file-if-exists=.env src/schedule.ts"
+    "schedule": "node --env-file-if-exists=.env src/schedule.ts",
+    "reprocess": "node --env-file-if-exists=.env src/reprocess.ts"
   },
   "repository": {
     "type": "git",

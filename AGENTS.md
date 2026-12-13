@@ -46,6 +46,7 @@ npm run db:up             # sobe os Postgres de dev (5433) e de teste (5435) e e
 npm run dev               # API em http://localhost:3333, com reload
 npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
 npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
+npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -107,6 +108,7 @@ Dois caminhos, com dependências num sentido só:
 ```
 leitura (API):  routes → service → repository → banco
 escrita (job):  ingestion → source / transform → banco
+replay (job):   reprocessing → bruto → transform → banco
 ```
 
 - **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
@@ -146,6 +148,12 @@ ao subir e depois espera o intervalo **contado a partir do fim** de cada execuç
 logada e não para o agendador. No SIGTERM, espera a execução em andamento terminar. Teste com `mock.timers` do
 `node:test`, nunca esperando o relógio.
 
+O `npm run reprocess` (`oportunidades.reprocessing.ts`) reconstrói `oportunidades` a partir dos payloads do bruto,
+sem rede. Rode depois de mudar o transform ou se a camada limpa for apagada: a ingestão compara só o hash do bruto e
+não percebe nenhum dos dois casos. Grava só o que falta ou mudou (o `atualizado_em` das outras linhas fica intacto),
+preserva `removida_em` (um post sem linha na limpa volta vigente, e a próxima ingestão completa marca a remoção de
+novo) e registra cada execução em `oportunidades_reprocessamentos`, separada das ingestões porque não é uma coleta.
+
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
 
@@ -164,7 +172,8 @@ de dev.
 - **Detalhes da ingestão que parecem desnecessários, mas não são:**
   - `finalizada_em` usa o `now()` do Postgres, não `new Date()`: o banco guarda microssegundos e o JS só
     milissegundos, então um `new Date()` arredondado podia ficar antes de `iniciada_em` e violar
-    `finalizada_apos_inicio`.
+    `finalizada_apos_inicio`. Dentro de uma transação, porém, `now()` é a hora em que ela **começou**: o reprocessamento
+    grava o fim com `clock_timestamp()`, a hora real, para a duração não sair perto de zero.
   - `return await db.transaction(...)` dentro do `try`: sem o `await`, a falha escapa do `catch` e a execução fica
     presa em `em_andamento`.
   - Scripts (`ingest.ts`, `migrate.ts`) chamam `closeConnection()` no `finally`: sem fechar o pool, o processo não
