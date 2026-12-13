@@ -22,6 +22,10 @@ analisar o projeto, conseguir explicar sua arquitetura, tomada de decisões como
 vantagens e desvantagens, etc. sinto que isso cria um senso crítico ainda maior.
 
 ---
+
+analisar projetos de outras pessoas como estudo.
+
+---
 assuntos de estudo:
 unit / integration tests;
 designing data intensive applications;
