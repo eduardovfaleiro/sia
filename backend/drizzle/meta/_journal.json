@@ -8,6 +8,13 @@
       "when": 1796970313654,
       "tag": "0000_cria_tabelas_oportunidades",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797122943850,
+      "tag": "0001_adiciona_coleta_completa",
+      "breakpoints": true
     }
   ]
 }

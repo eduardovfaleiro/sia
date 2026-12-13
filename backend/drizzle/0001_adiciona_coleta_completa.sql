@@ -1,0 +1,1 @@
+ALTER TABLE "oportunidades_ingestoes" ADD COLUMN "coleta_completa" boolean;

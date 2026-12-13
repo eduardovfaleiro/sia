@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, check, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -17,6 +17,7 @@ export const oportunidadesIngestions = pgTable(
     updated: integer('atualizadas').notNull().default(0),
     unchanged: integer('inalteradas').notNull().default(0),
     removed: integer('removidas').notNull().default(0),
+    complete: boolean('coleta_completa'),
     error: text('erro'),
   },
   (t) => [

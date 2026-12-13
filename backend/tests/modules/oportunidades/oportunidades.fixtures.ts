@@ -17,10 +17,11 @@ type FakeWordPress = {
   tags?: unknown[];
   pages?: WordPressPost[][];
   postsStatus?: number;
+  reportedTotal?: number;
 };
 
-export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'graduacao' }], pages = [[]], postsStatus = 200 }: FakeWordPress) {
-  const total = pages.flat().length;
+export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'graduacao' }], pages = [[]], postsStatus = 200, reportedTotal }: FakeWordPress) {
+  const total = reportedTotal ?? pages.flat().length;
 
   const fakeFetch = async (input: string | URL | Request): Promise<Response> => {
     const url = new URL(input instanceof Request ? input.url : input);
