@@ -24,6 +24,8 @@ services:
   # Banco só dos testes (npm test), separado do de desenvolvimento: os testes apagam dados à vontade.
   postgres-test:
     image: postgres:18-alpine
+    # Só sobe com --profile test (npm run db:up já passa): o docker compose up da raiz não precisa dele.
+    profiles: [test]
     environment:
       POSTGRES_USER: sia
       POSTGRES_PASSWORD: sia

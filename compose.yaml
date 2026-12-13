@@ -1,0 +1,49 @@
+# Sobe o projeto inteiro com um comando: docker compose up --build
+#   frontend → http://localhost:3000/oportunidades
+#   API      → http://localhost:3333
+# Para desenvolver (com reload), continue usando npm run dev em cada projeto: este arquivo é o "modo produção".
+name: sia
+
+# Reaproveita o Postgres de desenvolvimento (mesmo container e mesmo volume de npm run db:up).
+include:
+  - backend/compose.yaml
+
+x-database-url: &database-url postgres://sia:sia@postgres:5432/sia
+
+services:
+  # Roda uma vez, aplica as migrations e termina. A API só sobe depois que ele termina com sucesso.
+  migrate:
+    build: ./backend
+    command: ["node", "src/migrate.ts"]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    environment:
+      # Dentro da rede do Compose, o banco é encontrado pelo nome do serviço ("postgres"), na porta interna 5432.
+      DATABASE_URL: *database-url
+    ports:
+      - "127.0.0.1:3333:3333"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3333/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    environment:
+      # O fetch roda no servidor do Next (Server Component), então usa o endereço interno da API.
+      API_URL: http://backend:3333
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
