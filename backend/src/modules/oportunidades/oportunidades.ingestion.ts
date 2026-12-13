@@ -15,6 +15,13 @@ type StoredPost = { hash: string; removed: boolean };
 
 export type IngestionSummary = ChangeCounts & { received: number; removed: number; complete: boolean };
 
+export function describeIngestion(s: IngestionSummary): string {
+  const counts =
+    `Ingestão concluída: ${s.received} recebidas, ${s.inserted} novas, ${s.updated} atualizadas, ` +
+    `${s.unchanged} inalteradas, ${s.removed} removidas.`;
+  return s.complete ? counts : `${counts} Coleta incompleta: remoções não foram marcadas.`;
+}
+
 export async function runIngestion(): Promise<IngestionSummary> {
   const [ingestion] = await db
     .insert(oportunidadesIngestions)

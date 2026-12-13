@@ -30,6 +30,17 @@ services:
       timeout: 5s
       retries: 10
 
+  scheduler:
+    build: ./backend
+    command: ["node", "src/schedule.ts"]
+    environment:
+      DATABASE_URL: *database-url
+      INGEST_INTERVAL_MINUTES: ${INGEST_INTERVAL_MINUTES:-60}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   frontend:
     build: ./frontend
     environment:

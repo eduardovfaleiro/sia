@@ -34,8 +34,8 @@ Dois projetos npm independentes, sem workspace na raiz:
 ## Comandos
 
 Projeto inteiro em Docker, em modo produção e sem reload, a partir da raiz: `docker compose up --build`.
-Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333) e o frontend (3000, build
-`standalone` do Next). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
+Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333), o frontend (3000, build
+`standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
 do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
 
 Backend (`cd backend`), com o Postgres em Docker:
@@ -45,6 +45,7 @@ cp .env.example .env      # primeira vez
 npm run db:up             # sobe os Postgres de dev (5433) e de teste (5435) e espera ficarem saudáveis
 npm run dev               # API em http://localhost:3333, com reload
 npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
+npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -139,6 +140,11 @@ Como uma execução funciona:
 4. Se algo falha, a transação é desfeita e a execução é marcada como `falha`, fora dela.
 
 O hash é do post como veio da API; nunca o recalcule a partir do `payload` salvo, porque o jsonb reordena as chaves.
+
+O agendamento é um processo Node (`src/schedule.ts` + `shared/run-periodically.ts`), não o cron do sistema: roda uma vez
+ao subir e depois espera o intervalo **contado a partir do fim** de cada execução, então nunca sobrepõe. Uma falha é
+logada e não para o agendador. No SIGTERM, espera a execução em andamento terminar. Teste com `mock.timers` do
+`node:test`, nunca esperando o relógio.
 
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
