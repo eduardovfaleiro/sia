@@ -73,8 +73,13 @@ em vez de escrever scripts de verificação descartáveis.
 - **Funções puras → teste unitário. Ingestão → teste de integração com Postgres real** (sem mock de banco): é ali que
   estão o upsert, as restrições CHECK e a transação.
 - **Banco dos testes:** o container `postgres-test` (porta 5435, banco `sia_test`, dados em memória), configurado em
-  `backend/.env.test`, que é versionado. Os testes de integração aplicam as migrations no `before`, limpam as tabelas
-  com `truncate` no `beforeEach` e se recusam a rodar se a `DATABASE_URL` não for o `sia_test`.
+  `backend/.env.test`, que é versionado. Todo teste com banco chama `useTestDatabase()` (`tests/support/`): aplica as
+  migrations, limpa as tabelas com `truncate` antes de cada teste e se recusa a rodar fora do `sia_test`.
+- **Os arquivos rodam um de cada vez (`--test-concurrency=1`):** os que usam banco limpam as mesmas tabelas, e em
+  paralelo um apagaria os dados do outro. Cada arquivo com banco custa cerca de 1,3 s (carregar Drizzle e `pg`), então
+  arquivos de teste sem banco não devem importar nada que chegue em `shared/db.ts`.
+- **Para popular o banco num teste, use `ingestWith()`** (`oportunidades.seed.ts`): roda a ingestão de verdade com o
+  WordPress simulado. Testes de rota sobem o `app` com `app.listen(0)` (porta livre) e chamam com `fetch`.
 - **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`tests/modules/oportunidades/oportunidades.fixtures.ts`) para montar posts e
   `t.mock.method(globalThis, 'fetch', ...)` para simular a API (exemplo em `oportunidades.source.test.ts`).
 - **Na ingestão, escreva o teste do comportamento esperado antes da implementação** e confirme que ele falha.
@@ -96,10 +101,17 @@ O código é organizado por assunto em `src/modules/<modulo>/`, não por camada 
 
 ### Camadas dentro de um módulo do backend
 
-`routes → service → source / transform`, com dependências num sentido só:
+Dois caminhos, com dependências num sentido só:
+
+```
+leitura (API):  routes → service → repository → banco
+escrita (job):  ingestion → source / transform → banco
+```
 
 - **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
-- **service:** regra de negócio.
+- **service:** regra de negócio. Converte o que o repository devolve no formato da API (`Oportunidade`).
+- **repository:** o único que consulta o banco para a API. Só ele sabe que "vigente" é `removida_em is null` e como
+  ordenar (`publicada_em` desc, depois `id` desc). Filtros e paginação entram aqui.
 - **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
   (`WordPressPost`) e o total informado pela API, sem transformar nada.
 - **transform (o T):** funções puras que convertem um post cru em `CleanOportunidade`. Junto com o source, são os
@@ -128,8 +140,8 @@ Como uma execução funciona:
 
 O hash é do post como veio da API; nunca o recalcule a partir do `payload` salvo, porque o jsonb reordena as chaves.
 
-**Próximo passo:** a rota ainda chama a UFSC a cada requisição. O service deve passar a ler de um repository (só as
-vigentes, `removida_em is null`), e não mais do source.
+A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
+de dev.
 
 ## Particularidades que pegam desprevenido
 

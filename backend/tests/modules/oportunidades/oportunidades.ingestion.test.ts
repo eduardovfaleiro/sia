@@ -1,46 +1,22 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { after, before, beforeEach, describe, test, type TestContext } from 'node:test';
+import { describe, test } from 'node:test';
 import { sql } from 'drizzle-orm';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { runIngestion } from '../../../src/modules/oportunidades/oportunidades.ingestion.ts';
 import {
   oportunidades,
   oportunidadesIngestions,
   oportunidadesRaw,
 } from '../../../src/modules/oportunidades/oportunidades.schema.ts';
-import { config } from '../../../src/shared/config.ts';
-import { checkConnection, closeConnection, db } from '../../../src/shared/db.ts';
+import { db } from '../../../src/shared/db.ts';
+import { useTestDatabase } from '../../support/test-database.ts';
 import { makeWordPressPost, mockWordPress } from './oportunidades.fixtures.ts';
+import { ingestWith } from './oportunidades.seed.ts';
 
-before(async () => {
-  if (!config.databaseUrl.endsWith('/sia_test')) {
-    throw new Error(`Os testes só rodam no banco sia_test, não em ${config.databaseUrl}. Use npm test.`);
-  }
-  await checkConnection().catch((error: unknown) => {
-    throw new Error('Banco de teste fora do ar: rode npm run db:up', { cause: error });
-  });
-  await migrate(db, { migrationsFolder: join(import.meta.dirname, '../../../drizzle') });
-});
-
-beforeEach(async () => {
-  await db.execute(sql`truncate oportunidades_ingestoes, oportunidades_bruto, oportunidades restart identity cascade`);
-});
-
-after(closeConnection);
+useTestDatabase();
 
 async function lastIngestion() {
   const [ingestion] = await db.select().from(oportunidadesIngestions).orderBy(sql`${oportunidadesIngestions.id} desc`).limit(1);
   return ingestion;
-}
-
-async function ingestWith(t: TestContext, wordPress: Parameters<typeof mockWordPress>[1]) {
-  const fetchMock = mockWordPress(t, wordPress);
-  try {
-    await runIngestion();
-  } finally {
-    fetchMock.mock.restore();
-  }
 }
 
 describe('runIngestion', () => {

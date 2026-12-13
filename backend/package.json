@@ -13,8 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "test": "node --env-file=.env.test --test --test-reporter=spec 'tests/**/*.test.ts'",
-    "test:watch": "node --env-file=.env.test --test --watch 'tests/**/*.test.ts'",
+    "test": "node --env-file=.env.test --test --test-concurrency=1 --test-reporter=spec 'tests/**/*.test.ts'",
+    "test:watch": "node --env-file=.env.test --test --test-concurrency=1 --watch 'tests/**/*.test.ts'",
     "ingest": "node --env-file-if-exists=.env src/ingest.ts"
   },
   "repository": {
