@@ -21,7 +21,9 @@ export function toCleanOportunidade(post: WordPressPost): CleanOportunidade {
 }
 
 function parseGmtDate(gmtDate: string): Date {
-  return new Date(`${gmtDate}Z`);
+  const date = new Date(`${gmtDate}Z`);
+  if (Number.isNaN(date.getTime())) throw new Error(`Data inválida: "${gmtDate}"`);
+  return date;
 }
 
 const NAMED_ENTITIES: Record<string, string> = {

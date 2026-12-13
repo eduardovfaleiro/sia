@@ -23,6 +23,12 @@ describe('toCleanOportunidade', () => {
     assert.equal(oportunidade.modifiedAt.toISOString(), '2026-11-24T08:00:00.000Z');
   });
 
+  test('rejeita uma data que não dá para interpretar', () => {
+    const post = makeWordPressPost({ modified_gmt: 'data-invalida' });
+
+    assert.throws(() => toCleanOportunidade(post), /Data inválida: "data-invalida"/);
+  });
+
   describe('decodifica entidades HTML do título', () => {
     const cases: [description: string, rendered: string, expected: string][] = [
       ['numéricas decimais', '[Espanha &#8211; Online] Edital', '[Espanha – Online] Edital'],
