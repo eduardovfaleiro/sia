@@ -33,6 +33,11 @@ Dois projetos npm independentes, sem workspace na raiz:
 
 ## Comandos
 
+Projeto inteiro em Docker, em modo produção e sem reload, a partir da raiz: `docker compose up --build`.
+Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333) e o frontend (3000, build
+`standalone` do Next). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
+do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
+
 Backend (`cd backend`), com o Postgres em Docker:
 
 ```bash
@@ -101,20 +106,30 @@ O código é organizado por assunto em `src/modules/<modulo>/`, não por camada 
   únicos arquivos que conhecem o formato do WordPress.
 - **ingestion (o L):** o job que orquestra source → transform → banco. O ponto de entrada é `src/ingest.ts`.
 
-### Em andamento: pipeline ETL (issue #2)
+### Pipeline ETL (issue #2)
 
-A rota ainda chama a UFSC a cada requisição. O plano aprovado é mudar para um pipeline com três tabelas, declaradas em
+O job `npm run ingest` (`oportunidades.ingestion.ts`) alimenta três tabelas, declaradas em
 `modules/oportunidades/oportunidades.schema.ts`:
 
-- `oportunidades_ingestoes`: uma linha por execução, com status (enum) e contagens.
-- `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`.
+- `oportunidades_ingestoes`: uma linha por execução, com status (enum), contagens e `coleta_completa`.
+- `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`. Guarda o JSON inteiro para que novos
+  campos (texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
 - `oportunidades`: a camada limpa, com `removida_em` como soft delete.
 
-O job (`npm run ingest`) está sendo construído em passos. Hoje ele só registra a execução em `oportunidades_ingestoes`
-(status, `recebidas`, `finalizada_em`, `erro`). O objetivo é fazer upsert idempotente das três camadas numa transação. Ele só marca
-remoções quando a coleta veio completa (o total recebido bate com o `X-WP-Total`). Depois disso, o service passa a
-ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justamente para que novos campos
-(texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
+Como uma execução funciona:
+
+1. Cria a linha da execução (`em_andamento`) e busca os posts **fora** de transação (é rede).
+2. Remove ids repetidos entre páginas. Coleta vazia falha sem alterar nada.
+3. **Numa transação:** compara o hash de cada post com o do bruto e grava só o que é novo ou mudou (upsert em lote,
+   `atualizado_em = now()`). Se a coleta veio completa (posts únicos ≥ `X-WP-Total`), marca `removida_em` nos
+   vigentes que não vieram. Um removido que reaparece volta a ficar vigente e conta como atualizado. Grava o
+   `sucesso` com as contagens.
+4. Se algo falha, a transação é desfeita e a execução é marcada como `falha`, fora dela.
+
+O hash é do post como veio da API; nunca o recalcule a partir do `payload` salvo, porque o jsonb reordena as chaves.
+
+**Próximo passo:** a rota ainda chama a UFSC a cada requisição. O service deve passar a ler de um repository (só as
+vigentes, `removida_em is null`), e não mais do source.
 
 ## Particularidades que pegam desprevenido
 
@@ -132,6 +147,8 @@ ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justa
   - `finalizada_em` usa o `now()` do Postgres, não `new Date()`: o banco guarda microssegundos e o JS só
     milissegundos, então um `new Date()` arredondado podia ficar antes de `iniciada_em` e violar
     `finalizada_apos_inicio`.
+  - `return await db.transaction(...)` dentro do `try`: sem o `await`, a falha escapa do `catch` e a execução fica
+    presa em `em_andamento`.
   - Scripts (`ingest.ts`, `migrate.ts`) chamam `closeConnection()` no `finally`: sem fechar o pool, o processo não
     termina.
   - O `Pool` tem `connectionTimeoutMillis` (o padrão do `pg` é esperar para sempre) e um handler de `error` (sem ele,
