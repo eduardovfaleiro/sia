@@ -11,7 +11,6 @@ describe('toCleanOportunidade', () => {
 
     assert.equal(oportunidade.id, 42);
     assert.equal(oportunidade.link, post.link);
-    // O conteúdo é HTML e segue cru: as entidades só são decodificadas no título.
     assert.equal(oportunidade.contentHtml, '<p>Olá &amp; até logo</p>');
   });
 

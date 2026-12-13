@@ -1,4 +1,4 @@
-"use client"; // Error boundaries precisam ser Client Components
+"use client";
 
 export default function OportunidadesError({ retry }: { error: unknown; retry: () => void }) {
   return (

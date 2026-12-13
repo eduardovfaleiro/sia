@@ -32,7 +32,6 @@ describe('fetchTagPosts', () => {
   });
 
   test('devolve o post inteiro, com campos que o tipo não declara', async (t) => {
-    // A camada bruta precisa do JSON completo, não só dos campos tipados.
     const post = { ...makeWordPressPost(), excerpt: { rendered: '<p>Resumo</p>' } };
     mockWordPress(t, { pages: [[post]] });
 

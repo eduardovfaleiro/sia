@@ -15,8 +15,11 @@ também o cliente, trabalha em sprints de 2 semanas e está aprendendo backend, 
 - **Planejamento:** issues no GitHub, uma por área (Backend #1, Data Engineering #2, IA #3, Frontend #4).
 - **Idioma do código:** identificadores em **inglês** (funções, variáveis, tipos, propriedades: `fetchTagPosts`,
   `publishedAt`), exceto termos do domínio da SINTER, que ficam em português (`Oportunidade`, `listOportunidades`).
-  Comentários e mensagens para humanos (erros, logs) em português. O **banco é todo em português** (tabelas, colunas,
+  Mensagens para humanos (erros, logs) em português. O **banco é todo em português** (tabelas, colunas,
   valores de enum): o esquema mapeia cada propriedade para a coluna, como `title: text('titulo')`.
+- **Sem comentários no código.** Eles poluem o arquivo e dificultam enxergar o que foi feito. O código se explica por
+  nomes claros e funções pequenas; o porquê das decisões vai na conversa, na mensagem de commit sugerida ou neste
+  arquivo.
 - **Commits:** o dono do repositório faz os próprios commits. Não rode `git commit`; ao terminar uma tarefa, sugira a
   mensagem no padrão Conventional Commits em português (`feat(backend): ...`, `chore(frontend): ...`).
 
@@ -125,6 +128,14 @@ ler de um repository, e não mais do source. O bruto guarda o JSON inteiro justa
   TypeScript, o `db:generate` deve responder "No schema changes".
 - **Postgres na porta 5433 do host (dev) e 5435 (testes).** A 5432 da máquina de desenvolvimento é usada por outro container que não pertence
   a este projeto: não mexa nele. Na imagem do Postgres 18+, o volume é montado em `/var/lib/postgresql`.
+- **Detalhes da ingestão que parecem desnecessários, mas não são:**
+  - `finalizada_em` usa o `now()` do Postgres, não `new Date()`: o banco guarda microssegundos e o JS só
+    milissegundos, então um `new Date()` arredondado podia ficar antes de `iniciada_em` e violar
+    `finalizada_apos_inicio`.
+  - Scripts (`ingest.ts`, `migrate.ts`) chamam `closeConnection()` no `finally`: sem fechar o pool, o processo não
+    termina.
+  - O `Pool` tem `connectionTimeoutMillis` (o padrão do `pg` é esperar para sempre) e um handler de `error` (sem ele,
+    um erro numa conexão ociosa derruba o processo).
 - **`DATABASE_URL` é obrigatória:** o backend não sobe sem ela (`src/shared/config.ts`). `/health` responde 503 se o
   banco estiver fora do ar.
 - **API do WordPress da UFSC (versão 4.7):** ignora o parâmetro `_fields` (a resposta vem completa); o total de páginas

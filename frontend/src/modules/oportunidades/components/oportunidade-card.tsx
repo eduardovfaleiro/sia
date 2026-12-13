@@ -11,7 +11,6 @@ export function OportunidadeCard({ oportunidade }: { oportunidade: Oportunidade 
         </a>
       </h2>
       <p className="text-sm text-zinc-500">{publishedDate}</p>
-      {/* TODO: mostrar um resumo do contentHtml */}
     </article>
   );
 }

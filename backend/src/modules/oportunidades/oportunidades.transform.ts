@@ -1,11 +1,5 @@
 import type { WordPressPost } from './oportunidades.source.ts';
 
-/**
- * Transformação (o "T" do ETL): converte um post cru do WordPress numa oportunidade limpa.
- * Funções puras: sem rede e sem banco, só recebem um dado e devolvem outro.
- */
-
-/** Uma oportunidade já limpa, no formato da tabela `oportunidades`. */
 export type CleanOportunidade = {
   id: number;
   title: string;
@@ -26,7 +20,6 @@ export function toCleanOportunidade(post: WordPressPost): CleanOportunidade {
   };
 }
 
-/** O WordPress manda "2026-11-23T14:27:11" em UTC, mas sem o "Z" que diz isso. */
 function parseGmtDate(gmtDate: string): Date {
   return new Date(`${gmtDate}Z`);
 }
@@ -40,7 +33,6 @@ const NAMED_ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
-/** Converte entidades HTML ("&#8211;", "&#x2013;", "&amp;") nos caracteres reais. */
 function decodeHtmlEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (original, code: string) => {
     if (code[0] === '#') {

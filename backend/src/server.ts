@@ -7,7 +7,6 @@ const server = app.listen(config.port, (error) => {
   console.log(`Server listening on http://localhost:${config.port}`);
 });
 
-// Ao encerrar (Ctrl+C ou parada do container), termina as requisições e fecha o pool do banco.
 function shutdown() {
   server.close(async () => {
     await closeConnection();

@@ -1,21 +1,14 @@
-/**
- * Extração (o "E" do ETL): busca os posts na API REST do WordPress da UFSC e os devolve crus,
- * exatamente como vieram. Não transforma nada: isso é papel do oportunidades.transform.ts.
- */
-
 const BASE_URL = 'https://oportunidadesinternacionais.ufsc.br/wp-json/wp/v2';
 const TAG_SLUG = 'graduacao';
-const PER_PAGE = 100; // máximo aceito pelo WordPress
+const PER_PAGE = 100;
 const TIMEOUT_MS = 15_000;
 
-// Formato da API do WordPress. O tipo declara só os campos que usamos, mas o objeto em
-// tempo de execução traz o post inteiro (o WordPress 4.7 ignora o parâmetro `_fields`).
 type WordPressTag = { id: number; slug: string };
 
 export type WordPressPost = {
   id: number;
-  date_gmt: string; // "2026-11-23T14:27:11": em UTC, mas sem o "Z"
-  modified_gmt: string; // idem
+  date_gmt: string;
+  modified_gmt: string;
   link: string;
   title: { rendered: string };
   content: { rendered: string };
@@ -23,14 +16,12 @@ export type WordPressPost = {
 
 export type TagPosts = {
   posts: WordPressPost[];
-  /** Total de posts que a API diz existir (header X-WP-Total). */
   reportedTotal: number;
 };
 
 export async function fetchTagPosts(): Promise<TagPosts> {
   const tagId = await fetchTagId(TAG_SLUG);
 
-  // A primeira página informa quantas existem; as demais são buscadas em paralelo.
   const firstPage = await fetchPostsPage(tagId, 1);
   const otherPages = await Promise.all(
     range(2, firstPage.totalPages).map((page) => fetchPostsPage(tagId, page)),
@@ -67,7 +58,6 @@ async function get(url: string): Promise<Response> {
   return res;
 }
 
-/** range(2, 5) → [2, 3, 4, 5] */
 function range(start: number, end: number): number[] {
   return Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => start + i);
 }

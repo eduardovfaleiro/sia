@@ -5,11 +5,9 @@ import { config } from './config.ts';
 
 const pool = new Pool({
   connectionString: config.databaseUrl,
-  // O padrão é 0 (esperar para sempre): sem isto, um banco inalcançável trava a requisição.
   connectionTimeoutMillis: 5_000,
 });
 
-// Sem este handler, um erro numa conexão ociosa do pool derrubaria o processo.
 pool.on('error', (err) => {
   console.error('Erro inesperado no pool do Postgres:', err);
 });

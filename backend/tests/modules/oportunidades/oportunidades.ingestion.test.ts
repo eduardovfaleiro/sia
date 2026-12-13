@@ -9,10 +9,7 @@ import { config } from '../../../src/shared/config.ts';
 import { checkConnection, closeConnection, db } from '../../../src/shared/db.ts';
 import { makeWordPressPost, mockWordPress } from './oportunidades.fixtures.ts';
 
-// Teste de integração: Postgres de verdade (container postgres-test, porta 5435), WordPress simulado.
-
 before(async () => {
-  // Trava de segurança: os testes apagam tabelas, então nunca podem rodar contra o banco de desenvolvimento.
   if (!config.databaseUrl.endsWith('/sia_test')) {
     throw new Error(`Os testes só rodam no banco sia_test, não em ${config.databaseUrl}. Use npm test.`);
   }

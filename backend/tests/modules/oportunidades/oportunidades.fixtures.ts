@@ -1,10 +1,6 @@
 import type { TestContext } from 'node:test';
 import type { WordPressPost } from '../../../src/modules/oportunidades/oportunidades.source.ts';
 
-/**
- * Dados de teste. `makeWordPressPost` cria um post no formato da API do WordPress com valores
- * realistas; cada teste sobrescreve só o que importa para ele.
- */
 export function makeWordPressPost(overrides: Partial<WordPressPost> = {}): WordPressPost {
   return {
     id: 7853,
@@ -20,14 +16,9 @@ export function makeWordPressPost(overrides: Partial<WordPressPost> = {}): WordP
 type FakeWordPress = {
   tags?: unknown[];
   pages?: WordPressPost[][];
-  /** Status HTTP para as requisições de posts (padrão 200). */
   postsStatus?: number;
 };
 
-/**
- * Substitui o `fetch` global por um que responde como a API do WordPress, sem acessar a rede.
- * O mock é desfeito automaticamente no fim do teste.
- */
 export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'graduacao' }], pages = [[]], postsStatus = 200 }: FakeWordPress) {
   const total = pages.flat().length;
 
