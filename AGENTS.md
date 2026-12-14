@@ -33,6 +33,10 @@ Dois projetos npm independentes, sem workspace na raiz:
 
 ## Comandos
 
+`make` na raiz sobe o desenvolvimento inteiro com um comando: os Postgres, a API, o agendador e o frontend, com
+reload. O `Makefile` tem só esse alvo, de propósito: para rodar uma parte só, use o `npm run` de cada projeto. Ele
+usa tab na indentação, não espaços.
+
 Projeto inteiro em Docker, em modo produção e sem reload, a partir da raiz: `docker compose up --build`.
 Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333), o frontend (3000, build
 `standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
