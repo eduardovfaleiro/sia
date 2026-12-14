@@ -33,6 +33,7 @@ services:
   scheduler:
     build: ./backend
     command: ["node", "src/schedule.ts"]
+    stop_grace_period: 1m
     environment:
       DATABASE_URL: *database-url
       INGEST_INTERVAL_MINUTES: ${INGEST_INTERVAL_MINUTES:-60}
