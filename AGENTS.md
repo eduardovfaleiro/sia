@@ -88,6 +88,10 @@ em vez de escrever scripts de verificação descartáveis.
   WordPress simulado. Testes de rota sobem o `app` com `app.listen(0)` (porta livre) e chamam com `fetch`.
 - **Nunca acesse a UFSC nos testes.** Use `makeWordPressPost()` (`tests/modules/oportunidades/oportunidades.fixtures.ts`) para montar posts e
   `t.mock.method(globalThis, 'fetch', ...)` para simular a API (exemplo em `oportunidades.source.test.ts`).
+- **Tempo nos testes:** use o relógio falso (`t.mock.timers.enable({ apis: ['setTimeout'] })`), nunca a espera real.
+  Ele só alcança o `setTimeout` de `node:timers/promises` se o módulo for importado inteiro
+  (`import timers from 'node:timers/promises'`), não por desestruturação. `settleWithFakeClock()`
+  (`tests/support/fake-clock.ts`) avança o relógio até a promessa terminar.
 - **Na ingestão, escreva o teste do comportamento esperado antes da implementação** e confirme que ele falha.
 - **Nunca altere nem apague um teste existente só para fazê-lo passar** sem avisar explicitamente o dono do repositório
   e explicar o porquê. Um teste falhando é informação, não obstáculo.
@@ -120,7 +124,10 @@ replay (job):   reprocessing → bruto → transform → banco
 - **repository:** o único que consulta o banco para a API. Só ele sabe que "vigente" é `removida_em is null` e como
   ordenar (`publicada_em` desc, depois `id` desc). Filtros e paginação entram aqui.
 - **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
-  (`WordPressPost`) e o total informado pela API, sem transformar nada.
+  (`WordPressPost`) e o total informado pela API, sem transformar nada. Cada requisição (pedido **e** leitura do JSON)
+  passa pela `retry` (`shared/retry.ts`): até 3 tentativas, backoff exponencial com jitter e `Retry-After` obedecido
+  até 30 s. Só repete o que pode passar sozinho (rede, timeout, 5xx, 429); cada nova tentativa vira um `console.warn`.
+  Falhas longas ficam para a próxima execução do agendador.
 - **transform (o T):** funções puras que convertem um post cru em `CleanOportunidade`. Junto com o source, são os
   únicos arquivos que conhecem o formato do WordPress.
 - **ingestion (o L):** o job que orquestra source → transform → banco. O ponto de entrada é `src/ingest.ts`.
@@ -149,7 +156,8 @@ O hash é do post como veio da API; nunca o recalcule a partir do `payload` salv
 
 O agendamento é um processo Node (`src/schedule.ts` + `shared/run-periodically.ts`), não o cron do sistema: roda uma vez
 ao subir e depois espera o intervalo **contado a partir do fim** de cada execução, então nunca sobrepõe. Uma falha é
-logada e não para o agendador. No SIGTERM, espera a execução em andamento terminar. Teste com `mock.timers` do
+logada e não para o agendador. No SIGTERM, espera a execução em andamento terminar (no Docker, o `scheduler` tem
+`stop_grace_period: 1m`, porque com as retentativas uma execução pode passar dos 10 s padrão antes do SIGKILL). Teste com `mock.timers` do
 `node:test`, nunca esperando o relógio.
 
 O `npm run reprocess` (`oportunidades.reprocessing.ts`) reconstrói `oportunidades` a partir dos payloads do bruto,
@@ -176,8 +184,8 @@ de dev.
 - **Detalhes da ingestão que parecem desnecessários, mas não são:**
   - `finalizada_em` usa o `now()` do Postgres, não `new Date()`: o banco guarda microssegundos e o JS só
     milissegundos, então um `new Date()` arredondado podia ficar antes de `iniciada_em` e violar
-    `finalizada_apos_inicio`. Dentro de uma transação, porém, `now()` é a hora em que ela **começou**: o reprocessamento
-    grava o fim com `clock_timestamp()`, a hora real, para a duração não sair perto de zero.
+    `finalizada_apos_inicio`. Dentro de uma transação, porém, `now()` é a hora em que ela **começou**: por isso o fim
+    da ingestão e do reprocessamento é gravado com `clock_timestamp()`, a hora real, ou a duração sairia errada.
   - `return await db.transaction(...)` dentro do `try`: sem o `await`, a falha escapa do `catch` e a execução fica
     presa em `em_andamento`.
   - Scripts (`ingest.ts`, `migrate.ts`) chamam `closeConnection()` no `finally`: sem fechar o pool, o processo não

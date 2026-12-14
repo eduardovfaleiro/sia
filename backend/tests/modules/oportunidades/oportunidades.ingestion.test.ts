@@ -35,13 +35,13 @@ describe('runIngestion', () => {
   });
 
   test('registra a falha com a mensagem de erro e repassa o erro', async (t) => {
-    mockWordPress(t, { pages: [[makeWordPressPost()]], postsStatus: 500 });
+    mockWordPress(t, { pages: [[makeWordPressPost()]], postsStatus: 404 });
 
-    await assert.rejects(runIngestion(), /HTTP 500/);
+    await assert.rejects(runIngestion(), /HTTP 404/);
 
     const [ingestion] = await db.select().from(oportunidadesIngestions);
     assert.equal(ingestion?.status, 'falha');
-    assert.match(ingestion?.error ?? '', /HTTP 500/);
+    assert.match(ingestion?.error ?? '', /HTTP 404/);
     assert.ok(ingestion?.finishedAt, 'finalizada_em deveria estar preenchida');
   });
 

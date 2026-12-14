@@ -45,7 +45,7 @@ export async function runIngestion(): Promise<IngestionSummary> {
 
       await tx
         .update(oportunidadesIngestions)
-        .set({ status: 'sucesso', finishedAt: sql`now()`, ...summary })
+        .set({ status: 'sucesso', finishedAt: sql`clock_timestamp()`, ...summary })
         .where(byId);
 
       return summary;
@@ -53,7 +53,7 @@ export async function runIngestion(): Promise<IngestionSummary> {
   } catch (error) {
     await db
       .update(oportunidadesIngestions)
-      .set({ status: 'falha', finishedAt: sql`now()`, error: error instanceof Error ? error.message : String(error) })
+      .set({ status: 'falha', finishedAt: sql`clock_timestamp()`, error: error instanceof Error ? error.message : String(error) })
       .where(byId);
     throw error;
   }
