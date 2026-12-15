@@ -1,0 +1,501 @@
+{
+  "id": "c4ca570d-3574-412a-a692-3175d5d5f212",
+  "prevId": "0e6035b9-12c2-486f-afa9-ad7eee892a9a",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.oportunidades": {
+      "name": "oportunidades",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publicada_em": {
+          "name": "publicada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modificada_em": {
+          "name": "modificada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conteudo_html": {
+          "name": "conteudo_html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conteudo_texto": {
+          "name": "conteudo_texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "removida_em": {
+          "name": "removida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_id_oportunidades_bruto_wp_id_fk": {
+          "name": "oportunidades_id_oportunidades_bruto_wp_id_fk",
+          "tableFrom": "oportunidades",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "wp_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "atualizado_apos_criado": {
+          "name": "atualizado_apos_criado",
+          "value": "\"oportunidades\".\"atualizado_em\" >= \"oportunidades\".\"criado_em\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_fichas": {
+      "name": "oportunidades_fichas",
+      "schema": "",
+      "columns": {
+        "wp_id": {
+          "name": "wp_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "paises": {
+          "name": "paises",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "prazo": {
+          "name": "prazo",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bolsa": {
+          "name": "bolsa",
+          "type": "situacao_bolsa",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publico": {
+          "name": "publico",
+          "type": "publico_alvo[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::publico_alvo[]"
+        },
+        "versao_ficha": {
+          "name": "versao_ficha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modelo": {
+          "name": "modelo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash_bruto": {
+          "name": "hash_bruto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "extraida_em": {
+          "name": "extraida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_fichas_wp_id_oportunidades_bruto_wp_id_fk": {
+          "name": "oportunidades_fichas_wp_id_oportunidades_bruto_wp_id_fk",
+          "tableFrom": "oportunidades_fichas",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "wp_id"
+          ],
+          "columnsTo": [
+            "wp_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paises_em_codigo_iso": {
+          "name": "paises_em_codigo_iso",
+          "value": "array_to_string(\"oportunidades_fichas\".\"paises\", ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_ingestoes": {
+      "name": "oportunidades_ingestoes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "oportunidades_ingestoes_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "iniciada_em": {
+          "name": "iniciada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finalizada_em": {
+          "name": "finalizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "status_ingestao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'em_andamento'"
+        },
+        "recebidas": {
+          "name": "recebidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "novas": {
+          "name": "novas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "atualizadas": {
+          "name": "atualizadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "inalteradas": {
+          "name": "inalteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "removidas": {
+          "name": "removidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "coleta_completa": {
+          "name": "coleta_completa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "finalizada_em_conforme_status": {
+          "name": "finalizada_em_conforme_status",
+          "value": "(\"oportunidades_ingestoes\".\"status\" = 'em_andamento') = (\"oportunidades_ingestoes\".\"finalizada_em\" is null)"
+        },
+        "finalizada_apos_inicio": {
+          "name": "finalizada_apos_inicio",
+          "value": "\"oportunidades_ingestoes\".\"finalizada_em\" >= \"oportunidades_ingestoes\".\"iniciada_em\""
+        },
+        "erro_somente_em_falha": {
+          "name": "erro_somente_em_falha",
+          "value": "(\"oportunidades_ingestoes\".\"status\" = 'falha') = (\"oportunidades_ingestoes\".\"erro\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_bruto": {
+      "name": "oportunidades_bruto",
+      "schema": "",
+      "columns": {
+        "wp_id": {
+          "name": "wp_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "coletado_em": {
+          "name": "coletado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ingestao_id": {
+          "name": "ingestao_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_bruto_ingestao_id_oportunidades_ingestoes_id_fk": {
+          "name": "oportunidades_bruto_ingestao_id_oportunidades_ingestoes_id_fk",
+          "tableFrom": "oportunidades_bruto",
+          "tableTo": "oportunidades_ingestoes",
+          "columnsFrom": [
+            "ingestao_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_reprocessamentos": {
+      "name": "oportunidades_reprocessamentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "oportunidades_reprocessamentos_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "iniciado_em": {
+          "name": "iniciado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finalizado_em": {
+          "name": "finalizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "status_ingestao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'em_andamento'"
+        },
+        "lidas": {
+          "name": "lidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "recriadas": {
+          "name": "recriadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "alteradas": {
+          "name": "alteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "inalteradas": {
+          "name": "inalteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "finalizado_em_conforme_status": {
+          "name": "finalizado_em_conforme_status",
+          "value": "(\"oportunidades_reprocessamentos\".\"status\" = 'em_andamento') = (\"oportunidades_reprocessamentos\".\"finalizado_em\" is null)"
+        },
+        "finalizado_apos_inicio": {
+          "name": "finalizado_apos_inicio",
+          "value": "\"oportunidades_reprocessamentos\".\"finalizado_em\" >= \"oportunidades_reprocessamentos\".\"iniciado_em\""
+        },
+        "erro_somente_em_falha": {
+          "name": "erro_somente_em_falha",
+          "value": "(\"oportunidades_reprocessamentos\".\"status\" = 'falha') = (\"oportunidades_reprocessamentos\".\"erro\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.publico_alvo": {
+      "name": "publico_alvo",
+      "schema": "public",
+      "values": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "public.status_ingestao": {
+      "name": "status_ingestao",
+      "schema": "public",
+      "values": [
+        "em_andamento",
+        "sucesso",
+        "falha"
+      ]
+    },
+    "public.situacao_bolsa": {
+      "name": "situacao_bolsa",
+      "schema": "public",
+      "values": [
+        "sim",
+        "nao",
+        "nao_informado"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

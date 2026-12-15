@@ -141,7 +141,10 @@ O job `npm run ingest` (`oportunidades.ingestion.ts`) alimenta três tabelas, de
 - `oportunidades_ingestoes`: uma linha por execução, com status (enum), contagens e `coleta_completa`.
 - `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`. Guarda o JSON inteiro para que novos
   campos (texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
-- `oportunidades`: a camada limpa, com `removida_em` como soft delete.
+- `oportunidades`: a camada limpa, com `removida_em` como soft delete. Guarda o conteúdo duas vezes: `conteudo_html` (para a página)
+  e `conteudo_texto`, o mesmo conteúdo em Markdown gerado pelo transform com o Turndown (para a IA: mantém links, listas
+  e títulos e descarta estilos e entidades, com cerca de um terço a menos de caracteres). Depois de uma migration que
+  cria coluna derivada do bruto, rode `npm run reprocess` para preencher as linhas antigas.
 
 Como uma execução funciona:
 

@@ -1,3 +1,4 @@
+import TurndownService from 'turndown';
 import type { WordPressPost } from './oportunidades.source.ts';
 
 export type CleanOportunidade = {
@@ -7,6 +8,7 @@ export type CleanOportunidade = {
   publishedAt: Date;
   modifiedAt: Date;
   contentHtml: string;
+  contentText: string;
 };
 
 export function toCleanOportunidade(post: WordPressPost): CleanOportunidade {
@@ -17,7 +19,14 @@ export function toCleanOportunidade(post: WordPressPost): CleanOportunidade {
     publishedAt: parseGmtDate(post.date_gmt),
     modifiedAt: parseGmtDate(post.modified_gmt),
     contentHtml: post.content.rendered,
+    contentText: toMarkdown(post.content.rendered),
   };
+}
+
+const markdown = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced' }).remove(['script', 'style']);
+
+function toMarkdown(html: string): string {
+  return markdown.turndown(html).replace(/\u00a0/g, ' ').trim();
 }
 
 function parseGmtDate(gmtDate: string): Date {

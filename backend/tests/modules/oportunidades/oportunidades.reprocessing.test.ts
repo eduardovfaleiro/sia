@@ -60,6 +60,19 @@ describe('runReprocessing', () => {
     assert.deepEqual(await findOportunidade(2), untouchedBefore);
   });
 
+  test('preenche o texto para a IA de uma linha gravada antes de ele existir', async (t) => {
+    await ingestWith(t, {
+      pages: [[makeWordPressPost({ id: 1, content: { rendered: '<p>Veja o <a href="https://x.org/edital">edital</a></p>' } })]],
+    });
+    await db.update(oportunidades).set({ contentText: '' }).where(eq(oportunidades.id, 1));
+    forbidNetwork(t);
+
+    const summary = await runReprocessing();
+
+    assert.deepEqual(summary, { read: 1, recreated: 0, changed: 1, unchanged: 0 });
+    assert.equal((await findOportunidade(1))?.contentText, 'Veja o [edital](https://x.org/edital)');
+  });
+
   test('um post removido continua removido', async (t) => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]] });
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });

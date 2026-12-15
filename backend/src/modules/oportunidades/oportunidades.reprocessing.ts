@@ -35,6 +35,7 @@ export async function runReprocessing(): Promise<ReprocessingSummary> {
           publishedAt: oportunidades.publishedAt,
           modifiedAt: oportunidades.modifiedAt,
           contentHtml: oportunidades.contentHtml,
+          contentText: oportunidades.contentText,
         })
         .from(oportunidadesRaw)
         .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.wpId))
@@ -88,6 +89,7 @@ type CurrentRow = {
   publishedAt: Date | null;
   modifiedAt: Date | null;
   contentHtml: string | null;
+  contentText: string | null;
 };
 
 function sameContent(clean: CleanOportunidade, current: CurrentRow): boolean {
@@ -95,6 +97,7 @@ function sameContent(clean: CleanOportunidade, current: CurrentRow): boolean {
     clean.title === current.title &&
     clean.link === current.link &&
     clean.contentHtml === current.contentHtml &&
+    clean.contentText === current.contentText &&
     clean.publishedAt.getTime() === current.publishedAt?.getTime() &&
     clean.modifiedAt.getTime() === current.modifiedAt?.getTime()
   );

@@ -1,0 +1,1 @@
+ALTER TABLE "oportunidades" ADD COLUMN "conteudo_texto" text DEFAULT '' NOT NULL;

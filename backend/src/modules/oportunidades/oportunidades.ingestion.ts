@@ -128,6 +128,7 @@ export async function upsertOportunidades(
         publishedAt: sql`excluded.publicada_em`,
         modifiedAt: sql`excluded.modificada_em`,
         contentHtml: sql`excluded.conteudo_html`,
+        contentText: sql`excluded.conteudo_texto`,
         updatedAt: sql`now()`,
         ...(restore ? { removedAt: sql`null` } : {}),
       },

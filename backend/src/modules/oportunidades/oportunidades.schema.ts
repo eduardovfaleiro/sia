@@ -69,6 +69,7 @@ export const oportunidades = pgTable(
     publishedAt: timestamptz('publicada_em').notNull(),
     modifiedAt: timestamptz('modificada_em').notNull(),
     contentHtml: text('conteudo_html').notNull(),
+    contentText: text('conteudo_texto').notNull().default(''),
     createdAt: timestamptz('criado_em').notNull().defaultNow(),
     updatedAt: timestamptz('atualizado_em').notNull().defaultNow(),
     removedAt: timestamptz('removida_em'),

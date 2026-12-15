@@ -29,6 +29,29 @@ describe('toCleanOportunidade', () => {
     assert.throws(() => toCleanOportunidade(post), /Data inválida: "data-invalida"/);
   });
 
+  describe('converte o conteúdo em Markdown para a IA', () => {
+    const contentText = (rendered: string) => toCleanOportunidade(makeWordPressPost({ content: { rendered } })).contentText;
+
+    test('mantém o endereço dos links', () => {
+      const html = '<p>Inscrições pelo <a href="https://bolonha.it/form" target="_blank" rel="noopener">formulário oficial</a>.</p>';
+      assert.equal(contentText(html), 'Inscrições pelo [formulário oficial](https://bolonha.it/form).');
+    });
+
+    test('mantém listas e títulos', () => {
+      const html = '<h3>Requisitos</h3><ul><li>Estar matriculado na UFSC;</li><li>Inglês B2.</li></ul>';
+      assert.equal(contentText(html), '### Requisitos\n\n-   Estar matriculado na UFSC;\n-   Inglês B2.');
+    });
+
+    test('descarta a formatação do WordPress e decodifica as entidades', () => {
+      const html = '<p><span style="font-weight: 400;">Bolsas&nbsp;para a gradua&ccedil;&atilde;o&#8230;</span></p>';
+      assert.equal(contentText(html), 'Bolsas para a graduação…');
+    });
+
+    test('conteúdo vazio vira texto vazio', () => {
+      assert.equal(contentText(''), '');
+    });
+  });
+
   describe('decodifica entidades HTML do título', () => {
     const cases: [description: string, rendered: string, expected: string][] = [
       ['numéricas decimais', '[Espanha &#8211; Online] Edital', '[Espanha – Online] Edital'],
