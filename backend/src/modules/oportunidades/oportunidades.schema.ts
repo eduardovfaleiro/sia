@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, check, date, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { AUDIENCE_VALUES, SCHOLARSHIP_VALUES } from './oportunidades.details.ts';
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -73,4 +74,25 @@ export const oportunidades = pgTable(
     removedAt: timestamptz('removida_em'),
   },
   (t) => [check('atualizado_apos_criado', sql`${t.updatedAt} >= ${t.createdAt}`)],
+);
+
+export const scholarshipStatus = pgEnum('situacao_bolsa', SCHOLARSHIP_VALUES);
+export const audienceGroup = pgEnum('publico_alvo', AUDIENCE_VALUES);
+
+export const oportunidadesDetails = pgTable(
+  'oportunidades_fichas',
+  {
+    wpId: integer('wp_id')
+      .primaryKey()
+      .references(() => oportunidadesRaw.wpId, { onDelete: 'cascade' }),
+    countries: text('paises').array().notNull().default(sql`'{}'::text[]`),
+    deadline: date('prazo', { mode: 'string' }),
+    scholarship: scholarshipStatus('bolsa').notNull(),
+    audience: audienceGroup('publico').array().notNull().default(sql`'{}'::publico_alvo[]`),
+    schemaVersion: text('versao_ficha').notNull(),
+    model: text('modelo').notNull(),
+    rawHash: text('hash_bruto').notNull(),
+    extractedAt: timestamptz('extraida_em').notNull().defaultNow(),
+  },
+  (t) => [check('paises_em_codigo_iso', sql`array_to_string(${t.countries}, ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'`)],
 );

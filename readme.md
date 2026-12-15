@@ -30,3 +30,4 @@ assuntos de estudo:
 unit / integration tests;
 designing data intensive applications;
 database pools;
+arquitetura medalhão (bronze, prata, ouro);

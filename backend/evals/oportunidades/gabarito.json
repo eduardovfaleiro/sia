@@ -1,0 +1,464 @@
+[
+  {
+    "wpId": 7840,
+    "title": "[México] Congresso das Américas sobre Educação Internacional será realizado em 2027, com inscrições até 30 abril de 2027",
+    "expected": {
+      "countries": [
+        "MX"
+      ],
+      "deadline": "2027-04-30",
+      "scholarship": "nao_informado",
+      "audience": [
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Evento para gestores, pesquisadores e instituições; não é voltado a estudantes."
+  },
+  {
+    "wpId": 7805,
+    "title": "[Cuba] Universidad de Relaciones Internacionales promove seminário internacional em novembro",
+    "expected": {
+      "countries": [
+        "CU"
+      ],
+      "deadline": "2026-11-01",
+      "scholarship": "nao",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Inscrição para assistir não tem data; o prazo é o da submissão de trabalhos. Há taxas de US$ 30 a 100."
+  },
+  {
+    "wpId": 7772,
+    "title": "[México] Universidade Autônoma de Chiapas promove webinar sobre Universidade do Futuro",
+    "expected": {
+      "countries": [
+        "MX"
+      ],
+      "deadline": null,
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "Webinar online, sem prazo de inscrição."
+  },
+  {
+    "wpId": 7753,
+    "title": "Oportunidade de financiamento DAAD RISE Worldwide – Financiamento para o recebimento de estudantes alemães de graduação",
+    "expected": {
+      "countries": [
+        "BR"
+      ],
+      "deadline": "2026-09-30",
+      "scholarship": "nao_informado",
+      "audience": [
+        "docentes_pesquisadores"
+      ]
+    },
+    "note": "Quem se inscreve é o docente que recebe o aluno alemão aqui. A bolsa é do aluno alemão, não de quem se inscreve. Prazo sem ano: 30/09 do ano da publicação."
+  },
+  {
+    "wpId": 7661,
+    "title": "[Alemanha] Institutos Max Planck divulgam novas oportunidades de pesquisa, programa de estágios com bolsa e webinar sobre doutorado",
+    "expected": {
+      "countries": [
+        "DE"
+      ],
+      "deadline": null,
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Várias oportunidades num post; prazos 'variam conforme a vaga'. 7 de agosto é a data do webinar, não um prazo."
+  },
+  {
+    "wpId": 7271,
+    "title": "[Itália] Programas de verão no aperfeiçoamento da língua italiana (inscrição até 29/05)",
+    "expected": {
+      "countries": [
+        "IT"
+      ],
+      "deadline": "2026-05-29",
+      "scholarship": "nao",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "outros"
+      ]
+    },
+    "note": "Taxa reduzida para a UFSC, mas o participante paga: conta como 'nao'."
+  },
+  {
+    "wpId": 7327,
+    "title": "[Europa] Summer Schools na Grécia reúnem cursos internacionais em direito, governança e migração (até dia 30 de junho de 2026)",
+    "expected": {
+      "countries": [
+        "GR"
+      ],
+      "deadline": "2026-06-30",
+      "scholarship": "nao_informado",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "O título diz [Europa], mas o texto diz Grécia."
+  },
+  {
+    "wpId": 7324,
+    "title": "[América Latina] Último mês para se inscrever em programa Fundación Botín, Espanha (até 20 de maio)",
+    "expected": {
+      "countries": [
+        "BR",
+        "CO",
+        "ES"
+      ],
+      "deadline": "2026-05-20",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao"
+      ]
+    },
+    "note": ""
+  },
+  {
+    "wpId": 7236,
+    "title": "[França] As inscrições para o Summer School da Université de Caen Normandie estão abertas com especialização em Latim Medieval (até 15 de abril de 2026)",
+    "expected": {
+      "countries": [
+        "FR"
+      ],
+      "deadline": "2026-04-15",
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": ""
+  },
+  {
+    "wpId": 7173,
+    "title": "[Macau] Chamada de Trabalhos: Dossiê temático “Português como língua pluricêntrica: desconstrução de conceitos e legitimação de línguas-culturas” (até 30 de abril de 2026)",
+    "expected": {
+      "countries": [
+        "MO",
+        "TL"
+      ],
+      "deadline": "2026-04-30",
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "Chamada de trabalhos sem deslocamento; instituições de Macau e Timor-Leste. Macau é região administrativa da China: vale decidir como tratar."
+  },
+  {
+    "wpId": 6955,
+    "title": "[Rússia] Fórum Internacional de Biotecnologia BIOSYNC – Tatneft e Universidade de São Petersburgo de Tecnologia da Informação, Mecânica e Ótica (11 e 12 de dezembro de 2025)",
+    "expected": {
+      "countries": [
+        "RU"
+      ],
+      "deadline": null,
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "A data do título é a do evento, não um prazo."
+  },
+  {
+    "wpId": 6834,
+    "title": "Embaixada do Brasil em Tóquio realizará processo seletivo para participação de startups brasileiras no Innovation Leaders Summit 2025 (ILS) (até 29 de agosto de 2025)",
+    "expected": {
+      "countries": [
+        "JP"
+      ],
+      "deadline": "2025-08-29",
+      "scholarship": "sim",
+      "audience": [
+        "outros"
+      ]
+    },
+    "note": "Para startups. Só a taxa de inscrição é custeada; o resto é por conta da empresa."
+  },
+  {
+    "wpId": 6698,
+    "title": "[Itália] Summer School 2025 da Università di Trento (inscrições até 30 de abril)",
+    "expected": {
+      "countries": [
+        "IT"
+      ],
+      "deadline": "2025-04-30",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao"
+      ]
+    },
+    "note": "Isenção de taxas para a UFSC conta como 'sim' pela regra; o participante ainda paga os custos do programa. Mesmo programa do post 6619."
+  },
+  {
+    "wpId": 6658,
+    "title": "[Colômbia] Abertas as convocações para intercâmbio na UNIMINUTO (até 06 de junho de 2025)",
+    "expected": {
+      "countries": [
+        "CO"
+      ],
+      "deadline": "2025-06-06",
+      "scholarship": "nao_informado",
+      "audience": [
+        "graduacao",
+        "pos_graduacao"
+      ]
+    },
+    "note": "Intercâmbio via SINTER; o post não diz o nível, só que há graduação e mestrado entre os programas."
+  },
+  {
+    "wpId": 6619,
+    "title": "[Itália] Summer School da Universidade de Trento (inscrições de 01/04/2025 a 30/04/2025)",
+    "expected": {
+      "countries": [
+        "IT"
+      ],
+      "deadline": "2025-04-30",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao"
+      ]
+    },
+    "note": "Graduação a partir do 2º ano e mestrado. Duplicado do post 6698."
+  },
+  {
+    "wpId": 6404,
+    "title": "[Estados Unidos] UPG Sustainability Leadership Class of 2025 oferece curso gratuito para formação de líderes em sustentabilidade",
+    "expected": {
+      "countries": [
+        "US"
+      ],
+      "deadline": "2024-12-31",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Aberto a qualquer pessoa de 18 a 35 anos."
+  },
+  {
+    "wpId": 6304,
+    "title": "Inscrições abertas para o 6º Concurso de Fotografia do MERCOSUL",
+    "expected": {
+      "countries": [],
+      "deadline": "2024-09-30",
+      "scholarship": "nao_informado",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Concurso online do Mercosul (vários países). Prêmio não é bolsa."
+  },
+  {
+    "wpId": 6195,
+    "title": "[Colômbia] Inscrições abertas para Complexity Global School",
+    "expected": {
+      "countries": [
+        "CO",
+        "US"
+      ],
+      "deadline": "2024-04-08",
+      "scholarship": "sim",
+      "audience": [
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "'Acadêmicos em início de carreira' interpretado como pós-graduação e pesquisadores."
+  },
+  {
+    "wpId": 5839,
+    "title": "Inscrições abertas para Brazil Small Grants Program pela Embaixada dos EUA no Brasil",
+    "expected": {
+      "countries": [
+        "BR"
+      ],
+      "deadline": "2023-07-31",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "note": "Financiamento de projetos, não bolsa de estudo. Projetos acontecem no Brasil. Prazo sem ano."
+  },
+  {
+    "wpId": 5800,
+    "title": "VI Congresso de Extensão da AUGM sobre “Democracia e Extensão Universitária”",
+    "expected": {
+      "countries": [
+        "BR"
+      ],
+      "deadline": "2023-05-19",
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "Inscrição para assistir não tem data; o prazo é o da submissão de trabalhos."
+  },
+  {
+    "wpId": 5633,
+    "title": "Summer Schools da RWTH Aachen University na Alemanha",
+    "expected": {
+      "countries": [
+        "DE"
+      ],
+      "deadline": "2023-04-01",
+      "scholarship": "nao",
+      "audience": []
+    },
+    "note": "Só 15% de desconto nas taxas: o participante paga."
+  },
+  {
+    "wpId": 5612,
+    "title": "Inscrições abertas para oportunidade de estágio na OUI",
+    "expected": {
+      "countries": [],
+      "deadline": "2023-03-24",
+      "scholarship": "nao_informado",
+      "audience": [
+        "graduacao",
+        "pos_graduacao",
+        "outros"
+      ]
+    },
+    "note": "Estágio virtual; o post não diz o país da OUI. Egressos contam como 'outros'."
+  },
+  {
+    "wpId": 5170,
+    "title": "Inscrições para as Journées Québec Engenharia e cargos técnicos",
+    "expected": {
+      "countries": [
+        "CA"
+      ],
+      "deadline": "2022-09-25",
+      "scholarship": "nao_informado",
+      "audience": [
+        "outros"
+      ]
+    },
+    "note": "Vagas de emprego para profissionais. Prazo sem ano."
+  },
+  {
+    "wpId": 5143,
+    "title": "Ciclo virtual: “Escrituras académicas vinculadas a extensión universitaria”",
+    "expected": {
+      "countries": [],
+      "deadline": null,
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "Ciclo virtual da AUGM, sem prazo de inscrição."
+  },
+  {
+    "wpId": 5121,
+    "title": "Programa UNIGOU REMOTE Academic Internships",
+    "expected": {
+      "countries": [
+        "CZ"
+      ],
+      "deadline": "2022-10-02",
+      "scholarship": "nao_informado",
+      "audience": [
+        "graduacao",
+        "outros"
+      ]
+    },
+    "note": "Estágio remoto com instituições tchecas. Estudantes com 2 anos de graduação ou recém-formados."
+  },
+  {
+    "wpId": 5043,
+    "title": "Oportunidades da UC Chile",
+    "expected": {
+      "countries": [
+        "CL"
+      ],
+      "deadline": null,
+      "scholarship": "nao",
+      "audience": [
+        "graduacao",
+        "pos_graduacao"
+      ]
+    },
+    "note": "O post menciona 'custo de inscrição' dos programas."
+  },
+  {
+    "wpId": 4139,
+    "title": "DAAD promove evento online sobre estudos na Alemanha",
+    "expected": {
+      "countries": [
+        "DE"
+      ],
+      "deadline": null,
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "O evento apresenta programas de bolsa, mas não oferece bolsa: armadilha para o modelo."
+  },
+  {
+    "wpId": 3651,
+    "title": "Bolsa parcial para capacitação de espanhol na Argentina",
+    "expected": {
+      "countries": [
+        "AR"
+      ],
+      "deadline": "2019-05-20",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "docentes_pesquisadores"
+      ]
+    },
+    "note": "'Estudantes avançados' interpretado como graduação. Prazo sem ano."
+  },
+  {
+    "wpId": 3597,
+    "title": "Summer School na Alemanha",
+    "expected": {
+      "countries": [
+        "DE"
+      ],
+      "deadline": "2019-04-30",
+      "scholarship": "nao_informado",
+      "audience": []
+    },
+    "note": "Prazo sem ano; publicado em dez/2018 para um curso em jul/2019, então 2019."
+  },
+  {
+    "wpId": 3101,
+    "title": "BI Presidential Scholarships – Oslo, Noruega",
+    "expected": {
+      "countries": [
+        "NO"
+      ],
+      "deadline": "2018-03-01",
+      "scholarship": "sim",
+      "audience": [
+        "graduacao",
+        "pos_graduacao"
+      ]
+    },
+    "note": ""
+  }
+]

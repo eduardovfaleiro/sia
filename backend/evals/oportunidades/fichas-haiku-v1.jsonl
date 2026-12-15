@@ -1,0 +1,463 @@
+{"wpId": 37, "countries": ["GB"], "deadline": "2014-05-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 40, "countries": ["GB"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 42, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 48, "countries": ["CR", "US"], "deadline": "2014-04-22", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 119, "countries": ["FO"], "deadline": "2014-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 136, "countries": ["DE"], "deadline": "2014-01-31", "scholarship": "nao", "audience": []}
+{"wpId": 140, "countries": ["CH"], "deadline": "2014-01-31", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 144, "countries": ["PT"], "deadline": "2014-01-06", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 148, "countries": ["TR"], "deadline": "2013-12-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 154, "countries": ["GB"], "deadline": "2014-02-28", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 157, "countries": ["NL"], "deadline": "2013-12-04", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores"]}
+{"wpId": 245, "countries": [], "deadline": "2014-01-11", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 254, "countries": ["GB"], "deadline": "2014-03-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 291, "countries": ["ID"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 299, "countries": ["AT"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 304, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 313, "countries": ["DE"], "deadline": "2014-03-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 322, "countries": ["GB"], "deadline": "2014-03-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 327, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 350, "countries": ["ES"], "deadline": "2014-04-04", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 368, "countries": ["TR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 387, "countries": ["ES"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 408, "countries": ["RU"], "deadline": "2014-03-30", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 422, "countries": ["MX"], "deadline": "2014-08-01", "scholarship": "nao_informado", "audience": []}
+{"wpId": 432, "countries": [], "deadline": "2014-05-26", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 440, "countries": [], "deadline": "2014-04-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 463, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 526, "countries": ["FR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 539, "countries": ["GT"], "deadline": "2014-07-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 572, "countries": ["AR"], "deadline": "2014-11-03", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 582, "countries": ["CA"], "deadline": "2014-09-17", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 592, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 613, "countries": ["KR"], "deadline": "2014-10-12", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 626, "countries": ["CL", "ES", "IT"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 651, "countries": ["PT"], "deadline": "2014-10-26", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 653, "countries": [], "deadline": "2014-12-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 661, "countries": ["NL"], "deadline": "2015-04-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 689, "countries": ["TR"], "deadline": "2014-11-16", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 782, "countries": ["AR"], "deadline": "2014-12-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 833, "countries": [], "deadline": "2015-02-04", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 859, "countries": ["FR"], "deadline": "2015-03-31", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 869, "countries": [], "deadline": "2015-01-31", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 884, "countries": [], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 891, "countries": ["US"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 900, "countries": ["IN"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 907, "countries": ["ES"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 909, "countries": ["RO"], "deadline": "2015-03-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 927, "countries": ["FR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 946, "countries": ["PT"], "deadline": "2015-05-19", "scholarship": "nao_informado", "audience": []}
+{"wpId": 951, "countries": ["GB"], "deadline": "2015-03-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 957, "countries": ["BE"], "deadline": "2015-03-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 962, "countries": ["ES"], "deadline": "2015-03-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 987, "countries": ["DE"], "deadline": "2015-07-15", "scholarship": "nao_informado", "audience": []}
+{"wpId": 1061, "countries": ["GB"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1074, "countries": ["FR"], "deadline": "2015-03-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 1104, "countries": ["NL"], "deadline": "2015-04-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1109, "countries": ["DE"], "deadline": "2015-04-01", "scholarship": "nao_informado", "audience": []}
+{"wpId": 1118, "countries": ["LV"], "deadline": "2015-05-05", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1121, "countries": ["BR", "ES", "US"], "deadline": "2015-05-12", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 1138, "countries": ["US"], "deadline": "2015-05-07", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1230, "countries": ["US"], "deadline": "2015-05-25", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 1238, "countries": ["ES"], "deadline": "2015-07-31", "scholarship": "sim", "audience": []}
+{"wpId": 1248, "countries": ["CO"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1258, "countries": ["GB"], "deadline": "2015-06-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1412, "countries": [], "deadline": "2015-11-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 1479, "countries": ["US"], "deadline": "2015-10-20", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 1558, "countries": ["AU"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1563, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 1607, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 1611, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 1615, "countries": ["CO"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 1624, "countries": ["PT"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1644, "countries": ["GB"], "deadline": "2015-10-31", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 1647, "countries": ["FR"], "deadline": "2015-12-02", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 1681, "countries": ["DE"], "deadline": "2016-03-15", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 1711, "countries": ["KR"], "deadline": "2015-12-18", "scholarship": "nao_informado", "audience": []}
+{"wpId": 1730, "countries": ["PT"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1753, "countries": ["FR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 1801, "countries": ["MT"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 1921, "countries": ["PT"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 1938, "countries": ["ES", "PL", "PT"], "deadline": "2016-01-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 1955, "countries": ["CA"], "deadline": "2016-01-10", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 1962, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 2002, "countries": [], "deadline": "2016-01-29", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 2009, "countries": ["ES"], "deadline": "2016-04-07", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2034, "countries": ["GB"], "deadline": "2016-03-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2047, "countries": ["GB"], "deadline": "2016-05-22", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2052, "countries": ["AR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 2071, "countries": ["ES"], "deadline": "2016-04-03", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 2083, "countries": ["BR"], "deadline": "2016-02-16", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2086, "countries": [], "deadline": "2016-03-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2106, "countries": [], "deadline": "2016-03-21", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2113, "countries": ["PT"], "deadline": "2016-04-03", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2138, "countries": ["CN"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2152, "countries": ["CA"], "deadline": "2016-04-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2155, "countries": ["IL"], "deadline": "2016-03-07", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2194, "countries": ["CL"], "deadline": "2016-03-05", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2258, "countries": ["US"], "deadline": "2016-03-21", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 2269, "countries": ["IT"], "deadline": "2016-04-03", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2282, "countries": ["AR"], "deadline": "2016-05-23", "scholarship": "nao", "audience": ["graduacao", "outros"]}
+{"wpId": 2297, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 2383, "countries": ["JP"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 2389, "countries": ["TR"], "deadline": "2016-04-27", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2464, "countries": [], "deadline": "2016-06-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2479, "countries": [], "deadline": "2016-06-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2531, "countries": ["US"], "deadline": "2016-08-21", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2533, "countries": ["KR"], "deadline": "2016-10-25", "scholarship": "sim", "audience": ["pos_graduacao"]}
+{"wpId": 2541, "countries": ["DE"], "deadline": "2016-10-31", "scholarship": "nao", "audience": ["graduacao"]}
+{"wpId": 2547, "countries": ["CA"], "deadline": "2016-09-20", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2554, "countries": ["OM"], "deadline": "2016-11-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2560, "countries": ["NO"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2572, "countries": ["RU"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2587, "countries": ["FK"], "deadline": "2017-10-22", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2596, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2606, "countries": ["PT"], "deadline": "2016-10-31", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2640, "countries": ["AR"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2679, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2687, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2715, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2729, "countries": ["IT"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 2736, "countries": ["PT"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2771, "countries": ["BE"], "deadline": "2017-03-01", "scholarship": "sim", "audience": ["graduacao", "outros"]}
+{"wpId": 2777, "countries": ["BE"], "deadline": "2017-03-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2798, "countries": [], "deadline": "2017-02-23", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 2834, "countries": ["DE"], "deadline": "2017-03-31", "scholarship": "nao", "audience": []}
+{"wpId": 2886, "countries": ["BN"], "deadline": "2017-04-07", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 2889, "countries": ["ES"], "deadline": "2017-06-30", "scholarship": "nao", "audience": []}
+{"wpId": 2947, "countries": ["LT"], "deadline": "2017-07-14", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 2989, "countries": ["AR"], "deadline": "2017-05-19", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 3023, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3034, "countries": ["ES"], "deadline": "2017-06-09", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3037, "countries": ["CA"], "deadline": null, "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3066, "countries": ["CA"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3090, "countries": ["ID"], "deadline": "2017-12-29", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 3093, "countries": ["GB"], "deadline": "2018-01-05", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3101, "countries": ["NO"], "deadline": "2018-03-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3114, "countries": ["BN"], "deadline": "2017-09-17", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3138, "countries": ["GB", "IT"], "deadline": null, "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3153, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 3169, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3182, "countries": ["TR"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3184, "countries": ["NL"], "deadline": "2018-02-08", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 3187, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3204, "countries": ["CH"], "deadline": "2018-02-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3225, "countries": ["FR"], "deadline": "2018-04-26", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3227, "countries": ["US"], "deadline": "2018-01-06", "scholarship": "sim", "audience": []}
+{"wpId": 3238, "countries": ["FR"], "deadline": "2018-02-03", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3241, "countries": ["HU"], "deadline": "2018-02-16", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 3258, "countries": ["RS"], "deadline": "2018-02-28", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 3271, "countries": [], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3275, "countries": ["AT"], "deadline": "2018-03-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 3283, "countries": ["DE"], "deadline": "2018-04-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3295, "countries": ["ES"], "deadline": "2018-04-30", "scholarship": "sim", "audience": []}
+{"wpId": 3301, "countries": ["AR"], "deadline": "2018-04-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3313, "countries": ["AR"], "deadline": "2018-06-29", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3326, "countries": ["IT"], "deadline": "2018-04-30", "scholarship": "sim", "audience": ["pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 3344, "countries": ["IT"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3356, "countries": ["CO"], "deadline": "2018-05-01", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3359, "countries": ["DE"], "deadline": "2018-04-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3363, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3369, "countries": ["CO"], "deadline": "2018-04-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3374, "countries": ["DE"], "deadline": "2018-06-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3404, "countries": ["BR"], "deadline": null, "scholarship": "sim", "audience": []}
+{"wpId": 3431, "countries": ["AR"], "deadline": "2018-06-18", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3436, "countries": ["HU"], "deadline": "2018-09-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3448, "countries": ["CH", "ID"], "deadline": "2018-06-22", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 3469, "countries": [], "deadline": "2018-06-29", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 3491, "countries": ["AR"], "deadline": "2018-07-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3524, "countries": ["US"], "deadline": "2018-09-24", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 3532, "countries": ["NO"], "deadline": "2018-09-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3535, "countries": ["FK"], "deadline": "2018-09-30", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 3553, "countries": ["AU"], "deadline": "2018-11-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 3568, "countries": ["ID"], "deadline": "2018-12-21", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3597, "countries": ["DE"], "deadline": "2019-04-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 3607, "countries": ["AR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 3611, "countries": ["TR"], "deadline": "2019-02-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3643, "countries": ["MX"], "deadline": "2019-04-24", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3651, "countries": ["AR"], "deadline": "2019-05-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 3655, "countries": ["FR"], "deadline": "2019-03-18", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3664, "countries": [], "deadline": "2019-08-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3679, "countries": ["RS"], "deadline": "2019-02-28", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3683, "countries": ["ES"], "deadline": "2019-02-28", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3692, "countries": ["DE"], "deadline": "2019-04-07", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3701, "countries": ["DE"], "deadline": "2019-04-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 3747, "countries": ["DE"], "deadline": "2019-05-31", "scholarship": "nao", "audience": []}
+{"wpId": 3749, "countries": ["RU"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3751, "countries": ["CZ"], "deadline": "2019-05-30", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 3824, "countries": ["AR"], "deadline": "2019-06-03", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3849, "countries": ["GB", "IT"], "deadline": "2019-05-26", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3875, "countries": ["US"], "deadline": "2019-07-28", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 3886, "countries": ["ES"], "deadline": "2019-07-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3923, "countries": ["BR"], "deadline": "2019-08-12", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 3973, "countries": ["MX"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 3990, "countries": ["ES"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 4008, "countries": ["CL"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4023, "countries": ["DE"], "deadline": "2020-03-15", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 4044, "countries": ["RS"], "deadline": "2020-02-29", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 4062, "countries": ["CL"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4072, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4101, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4135, "countries": ["RU"], "deadline": "2020-06-10", "scholarship": "nao_informado", "audience": []}
+{"wpId": 4139, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4146, "countries": ["CL"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4173, "countries": ["BR"], "deadline": "2020-09-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4227, "countries": [], "deadline": "2020-10-08", "scholarship": "nao_informado", "audience": []}
+{"wpId": 4240, "countries": ["US"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 4248, "countries": ["CO"], "deadline": "2020-11-06", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4260, "countries": ["PE"], "deadline": "2021-01-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4283, "countries": ["DE"], "deadline": "2021-03-01", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 4307, "countries": [], "deadline": "2021-04-14", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4318, "countries": [], "deadline": "2021-08-19", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 4319, "countries": ["GB"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4329, "countries": ["ES"], "deadline": "2021-04-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 4337, "countries": ["ES"], "deadline": "2021-04-11", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 4341, "countries": ["US"], "deadline": "2021-04-25", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4348, "countries": ["AU"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 4351, "countries": ["DE"], "deadline": "2021-04-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4367, "countries": ["PE"], "deadline": "2021-06-18", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4377, "countries": [], "deadline": "2021-05-23", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 4416, "countries": ["BR"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4420, "countries": ["US"], "deadline": "2021-08-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4430, "countries": [], "deadline": "2021-08-06", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 4434, "countries": ["PT"], "deadline": "2021-09-02", "scholarship": "nao", "audience": ["outros"]}
+{"wpId": 4449, "countries": ["CZ"], "deadline": "2021-08-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 4455, "countries": ["FJ"], "deadline": "2021-11-07", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4461, "countries": ["PE"], "deadline": "2022-01-14", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4472, "countries": ["FR"], "deadline": "2022-02-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4478, "countries": ["FR"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4481, "countries": ["ID"], "deadline": "2021-11-16", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4489, "countries": ["CO"], "deadline": "2021-11-23", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4505, "countries": ["AT"], "deadline": "2021-12-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4514, "countries": ["DE"], "deadline": "2021-12-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4517, "countries": ["CO"], "deadline": "2022-03-25", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4528, "countries": ["DE"], "deadline": "2021-12-13", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4530, "countries": ["CL"], "deadline": "2021-12-15", "scholarship": "nao", "audience": ["graduacao"]}
+{"wpId": 4541, "countries": ["NL"], "deadline": "2022-01-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4558, "countries": ["JP"], "deadline": "2022-01-07", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4579, "countries": [], "deadline": "2022-01-14", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 4592, "countries": ["GB"], "deadline": "2022-05-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4614, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 4617, "countries": ["DE"], "deadline": "2022-03-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4629, "countries": ["PT"], "deadline": "2022-03-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 4655, "countries": ["IN"], "deadline": "2022-04-02", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 4667, "countries": ["FR"], "deadline": "2022-03-25", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 4673, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4685, "countries": ["JP"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4697, "countries": ["ID"], "deadline": "2022-05-15", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 4701, "countries": ["DE"], "deadline": "2022-05-22", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4708, "countries": ["IT"], "deadline": "2022-05-08", "scholarship": "nao", "audience": ["graduacao"]}
+{"wpId": 4710, "countries": ["CO"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 4717, "countries": ["DE"], "deadline": "2022-05-08", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4722, "countries": ["IT"], "deadline": "2022-05-20", "scholarship": "nao_informado", "audience": []}
+{"wpId": 4724, "countries": ["IT"], "deadline": "2022-06-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4736, "countries": ["BR"], "deadline": "2022-05-10", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 4740, "countries": ["ES"], "deadline": "2022-05-25", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4749, "countries": ["PE"], "deadline": "2022-06-06", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 4998, "countries": ["BR"], "deadline": "2022-06-30", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 5043, "countries": ["CL"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5045, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5068, "countries": ["DE"], "deadline": "2022-07-18", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5076, "countries": [], "deadline": "2022-10-31", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores"]}
+{"wpId": 5078, "countries": ["BR", "GB"], "deadline": "2022-09-04", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5080, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5087, "countries": ["IT"], "deadline": "2022-09-06", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5090, "countries": ["BR", "EC", "US"], "deadline": "2022-12-07", "scholarship": "nao_informado", "audience": []}
+{"wpId": 5107, "countries": ["BR"], "deadline": "2022-08-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5121, "countries": ["CZ"], "deadline": "2022-10-02", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 5135, "countries": [], "deadline": "2022-08-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5137, "countries": [], "deadline": "2022-09-05", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 5143, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5145, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5150, "countries": ["GB"], "deadline": "2022-09-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5153, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5168, "countries": [], "deadline": "2022-08-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5170, "countries": ["CA"], "deadline": "2022-09-25", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 5174, "countries": ["PY"], "deadline": "2022-08-31", "scholarship": "nao_informado", "audience": []}
+{"wpId": 5179, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5181, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5185, "countries": ["US"], "deadline": "2022-09-25", "scholarship": "sim", "audience": []}
+{"wpId": 5201, "countries": ["JP"], "deadline": "2022-09-14", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5206, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5219, "countries": ["CA"], "deadline": "2022-10-16", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 5222, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5224, "countries": [], "deadline": "2022-09-28", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5226, "countries": ["GB"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5234, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5237, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5242, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5249, "countries": ["PE"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5260, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5293, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5307, "countries": ["CN"], "deadline": "2023-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5313, "countries": [], "deadline": "2022-11-25", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5316, "countries": ["BR"], "deadline": "2022-11-22", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5334, "countries": ["BR"], "deadline": "2022-11-30", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5342, "countries": ["PE"], "deadline": "2023-01-23", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5352, "countries": ["HU"], "deadline": "2022-12-12", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5354, "countries": [], "deadline": "2023-03-31", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 5356, "countries": ["CL"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5360, "countries": ["CH"], "deadline": "2023-01-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5363, "countries": ["BR"], "deadline": "2022-12-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5371, "countries": ["BR"], "deadline": "2023-01-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5380, "countries": ["BR"], "deadline": "2023-02-13", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5384, "countries": ["FI"], "deadline": "2023-01-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5390, "countries": ["IT"], "deadline": "2023-02-28", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5402, "countries": ["CN"], "deadline": "2023-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5407, "countries": ["DE"], "deadline": "2023-04-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5458, "countries": [], "deadline": "2023-06-30", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 5472, "countries": ["JP"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5488, "countries": ["ES"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5491, "countries": ["AZ"], "deadline": "2023-04-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5506, "countries": ["RO"], "deadline": "2023-03-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5509, "countries": [], "deadline": "2023-04-13", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5520, "countries": ["BR"], "deadline": "2023-02-23", "scholarship": "sim", "audience": []}
+{"wpId": 5571, "countries": ["DE"], "deadline": "2023-04-30", "scholarship": "nao", "audience": []}
+{"wpId": 5587, "countries": ["CO"], "deadline": "2023-03-31", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5612, "countries": [], "deadline": "2023-03-24", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5631, "countries": [], "deadline": "2023-03-23", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5633, "countries": ["DE"], "deadline": "2023-04-01", "scholarship": "nao", "audience": []}
+{"wpId": 5643, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5647, "countries": [], "deadline": "2023-04-04", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5651, "countries": ["ES"], "deadline": "2023-05-11", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 5681, "countries": ["RU"], "deadline": "2023-05-31", "scholarship": "nao", "audience": []}
+{"wpId": 5710, "countries": ["BR"], "deadline": "2023-04-19", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5739, "countries": ["ST"], "deadline": "2023-05-25", "scholarship": "nao_informado", "audience": []}
+{"wpId": 5745, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5748, "countries": [], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5756, "countries": ["BG"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5776, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5781, "countries": ["BR"], "deadline": "2023-05-14", "scholarship": "nao_informado", "audience": []}
+{"wpId": 5794, "countries": ["PE"], "deadline": "2023-06-20", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5800, "countries": ["BR"], "deadline": "2023-05-19", "scholarship": "nao_informado", "audience": []}
+{"wpId": 5812, "countries": [], "deadline": "2023-06-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5827, "countries": ["PY"], "deadline": "2023-06-02", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 5836, "countries": ["BR"], "deadline": "2023-06-30", "scholarship": "nao", "audience": []}
+{"wpId": 5839, "countries": ["BR", "US"], "deadline": "2023-07-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5850, "countries": ["MX"], "deadline": "2023-07-21", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 5862, "countries": ["BR"], "deadline": "2023-07-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5882, "countries": ["MX"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 5902, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 5908, "countries": ["US"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5954, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 5960, "countries": ["BR", "DE"], "deadline": "2023-08-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5962, "countries": ["FR"], "deadline": "2023-09-13", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 5975, "countries": ["PY"], "deadline": "2023-07-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 5997, "countries": [], "deadline": "2023-08-25", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 6005, "countries": ["DE"], "deadline": "2023-09-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6013, "countries": ["GB"], "deadline": "2023-09-07", "scholarship": "sim", "audience": ["docentes_pesquisadores"]}
+{"wpId": 6042, "countries": ["CZ"], "deadline": "2023-11-05", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 6049, "countries": ["CA"], "deadline": "2023-09-14", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6058, "countries": ["GB"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 6062, "countries": ["SK"], "deadline": "2023-10-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6073, "countries": [], "deadline": "2023-10-01", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 6090, "countries": ["MX"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6099, "countries": ["CN"], "deadline": "2024-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 6106, "countries": ["AR"], "deadline": "2024-02-02", "scholarship": "nao_informado", "audience": ["graduacao"]}
+{"wpId": 6120, "countries": ["BR"], "deadline": "2024-01-30", "scholarship": "nao", "audience": []}
+{"wpId": 6158, "countries": ["AT"], "deadline": "2024-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6183, "countries": ["ES"], "deadline": "2024-03-17", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6195, "countries": ["CO", "US"], "deadline": "2024-04-08", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6201, "countries": ["BR", "FR"], "deadline": "2024-03-22", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 6250, "countries": ["MX"], "deadline": "2024-08-23", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6261, "countries": [], "deadline": "2024-08-21", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6267, "countries": ["CH"], "deadline": "2024-08-31", "scholarship": "sim", "audience": []}
+{"wpId": 6300, "countries": ["JP"], "deadline": "2024-09-01", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 6304, "countries": [], "deadline": "2024-09-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6327, "countries": ["CZ"], "deadline": "2024-11-08", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 6347, "countries": ["CO"], "deadline": "2024-11-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6353, "countries": ["DE"], "deadline": "2024-11-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6368, "countries": ["US"], "deadline": "2024-12-16", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 6404, "countries": ["US"], "deadline": "2024-12-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6415, "countries": [], "deadline": "2025-04-01", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 6439, "countries": ["AT"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6445, "countries": ["TR"], "deadline": "2025-02-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6456, "countries": ["FR"], "deadline": "2025-04-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6461, "countries": ["IN"], "deadline": "2025-01-31", "scholarship": "sim", "audience": ["docentes_pesquisadores"]}
+{"wpId": 6464, "countries": ["BN"], "deadline": "2025-02-15", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6479, "countries": ["ID"], "deadline": "2025-05-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6485, "countries": ["PT"], "deadline": "2025-06-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 6619, "countries": ["IT"], "deadline": "2025-04-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6642, "countries": ["SE"], "deadline": "2025-03-23", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6656, "countries": ["ES"], "deadline": "2025-04-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 6658, "countries": ["CO"], "deadline": "2025-06-06", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6665, "countries": ["PT"], "deadline": "2025-05-31", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6698, "countries": ["IT"], "deadline": "2025-04-30", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6719, "countries": ["IT"], "deadline": "2025-04-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6729, "countries": ["FR"], "deadline": "2025-05-31", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6736, "countries": ["DE"], "deadline": "2025-04-15", "scholarship": "nao", "audience": []}
+{"wpId": 6774, "countries": ["LB"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6777, "countries": ["DE"], "deadline": "2025-06-30", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 6810, "countries": ["CL"], "deadline": "2025-12-31", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6828, "countries": ["CR"], "deadline": "2025-08-31", "scholarship": "sim", "audience": []}
+{"wpId": 6834, "countries": ["JP"], "deadline": "2025-08-29", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 6846, "countries": ["CH"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 6858, "countries": ["CZ"], "deadline": "2025-10-31", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 6874, "countries": ["AR", "BR"], "deadline": "2026-02-09", "scholarship": "nao_informado", "audience": []}
+{"wpId": 6901, "countries": ["BO", "GR", "IT", "LK"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6907, "countries": ["PE"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6955, "countries": ["RU"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 6984, "countries": ["FR"], "deadline": "2026-02-27", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6987, "countries": ["DE"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 6992, "countries": ["DE"], "deadline": "2026-02-27", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7003, "countries": ["JP"], "deadline": "2026-01-14", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7021, "countries": ["FR"], "deadline": "2026-04-03", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7048, "countries": ["CH"], "deadline": "2026-02-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7088, "countries": ["IT"], "deadline": "2026-03-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7133, "countries": ["ES"], "deadline": "2026-03-13", "scholarship": "nao", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 7139, "countries": ["PT"], "deadline": "2026-06-15", "scholarship": "nao_informado", "audience": []}
+{"wpId": 7173, "countries": [], "deadline": "2026-04-30", "scholarship": "nao_informado", "audience": []}
+{"wpId": 7179, "countries": ["FR"], "deadline": "2026-04-30", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7182, "countries": ["ES"], "deadline": "2026-04-15", "scholarship": "nao", "audience": ["graduacao"]}
+{"wpId": 7188, "countries": ["MX"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 7213, "countries": [], "deadline": "2026-05-20", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 7227, "countries": ["DE"], "deadline": "2026-04-15", "scholarship": "nao", "audience": []}
+{"wpId": 7236, "countries": ["FR"], "deadline": "2026-04-15", "scholarship": "nao_informado", "audience": []}
+{"wpId": 7245, "countries": ["FR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7271, "countries": ["IT"], "deadline": "2026-05-29", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7278, "countries": ["DE"], "deadline": "2026-04-19", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7283, "countries": ["UY"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 7289, "countries": ["MX"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7294, "countries": ["CO"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7299, "countries": ["CU"], "deadline": "2026-06-05", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7309, "countries": ["US"], "deadline": "2026-04-17", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7312, "countries": ["UY"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7317, "countries": ["BE", "GR", "IT"], "deadline": "2026-06-26", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7324, "countries": ["BR", "CO", "ES"], "deadline": "2026-05-20", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 7327, "countries": ["GR"], "deadline": "2026-06-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7334, "countries": ["MX"], "deadline": "2026-06-30", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7361, "countries": [], "deadline": "2026-04-30", "scholarship": "nao_informado", "audience": ["outros"]}
+{"wpId": 7363, "countries": ["CO"], "deadline": "2026-05-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7383, "countries": ["FR"], "deadline": "2026-05-06", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7402, "countries": ["DE"], "deadline": "2026-05-06", "scholarship": "nao_informado", "audience": []}
+{"wpId": 7405, "countries": ["BR", "DE"], "deadline": "2026-10-28", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 7438, "countries": [], "deadline": "2026-05-20", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7441, "countries": ["CO"], "deadline": null, "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7493, "countries": ["GR"], "deadline": "2026-05-29", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7511, "countries": ["FR"], "deadline": "2026-06-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7514, "countries": ["CL"], "deadline": "2026-07-14", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7526, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7566, "countries": ["BR"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 7578, "countries": ["AR"], "deadline": "2026-06-03", "scholarship": "nao", "audience": ["graduacao"]}
+{"wpId": 7586, "countries": ["MX"], "deadline": "2026-06-29", "scholarship": "nao_informado", "audience": []}
+{"wpId": 7593, "countries": ["MX"], "deadline": "2026-06-05", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7610, "countries": ["JP"], "deadline": "2026-07-17", "scholarship": "sim", "audience": ["outros"]}
+{"wpId": 7629, "countries": ["DE"], "deadline": "2026-09-03", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7644, "countries": ["BR", "CN"], "deadline": "2026-07-20", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7661, "countries": ["DE"], "deadline": null, "scholarship": "sim", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7684, "countries": ["US"], "deadline": "2026-08-02", "scholarship": "sim", "audience": ["pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7736, "countries": ["DE"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores"]}
+{"wpId": 7743, "countries": ["BR"], "deadline": "2026-09-10", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7753, "countries": [], "deadline": "2026-09-30", "scholarship": "sim", "audience": ["graduacao"]}
+{"wpId": 7761, "countries": [], "deadline": "2026-10-02", "scholarship": "nao", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 7765, "countries": ["CZ"], "deadline": "2026-10-23", "scholarship": "nao_informado", "audience": ["graduacao", "outros"]}
+{"wpId": 7772, "countries": ["MX"], "deadline": null, "scholarship": "nao_informado", "audience": []}
+{"wpId": 7782, "countries": ["ES"], "deadline": "2027-02-15", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7797, "countries": ["NL"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "outros"]}
+{"wpId": 7800, "countries": ["CO"], "deadline": "2026-10-15", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7805, "countries": ["CU"], "deadline": "2026-11-01", "scholarship": "nao", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7811, "countries": ["UY"], "deadline": "2026-10-27", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7829, "countries": ["BE"], "deadline": null, "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao", "docentes_pesquisadores", "outros"]}
+{"wpId": 7840, "countries": ["MX"], "deadline": "2027-04-30", "scholarship": "nao_informado", "audience": ["docentes_pesquisadores", "outros"]}
+{"wpId": 7846, "countries": ["FR"], "deadline": "2027-01-17", "scholarship": "nao_informado", "audience": ["graduacao", "pos_graduacao"]}
+{"wpId": 7853, "countries": ["DE"], "deadline": "2026-12-01", "scholarship": "sim", "audience": ["graduacao", "pos_graduacao"]}

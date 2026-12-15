@@ -51,6 +51,7 @@ npm run dev               # API em http://localhost:3333, com reload
 npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
 npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
+npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -165,6 +166,12 @@ sem rede. Rode depois de mudar o transform ou se a camada limpa for apagada: a i
 não percebe nenhum dos dois casos. Grava só o que falta ou mudou (o `atualizado_em` das outras linhas fica intacto),
 preserva `removida_em` (um post sem linha na limpa volta vigente, e a próxima ingestão completa marca a remoção de
 novo) e registra cada execução em `oportunidades_reprocessamentos`, separada das ingestões porque não é uma coleta.
+
+`oportunidades_fichas` guarda a ficha extraída por IA de cada post (países em código ISO 3166, prazo como `date`,
+bolsa e público como enums), separada da camada limpa porque é cara de refazer e pode falhar. Só a mais recente fica.
+`hash_bruto` e `versao_ficha` dizem se ela está desatualizada: o post mudou (hash diferente do bruto) ou a regra
+mudou (versão diferente). As regras e o gabarito do eval ficam em `backend/evals/oportunidades/`. Hoje as fichas
+entram por `npm run import-details` (validadas por `parseDetails`), ainda sem job que chame o modelo.
 
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
