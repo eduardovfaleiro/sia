@@ -36,6 +36,13 @@
       "when": 1797344295790,
       "tag": "0004_adiciona_conteudo_texto",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797344910112,
+      "tag": "0005_cria_view_ia",
+      "breakpoints": true
     }
   ]
 }

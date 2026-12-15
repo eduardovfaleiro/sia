@@ -176,6 +176,15 @@ bolsa e público como enums), separada da camada limpa porque é cara de refazer
 mudou (versão diferente). As regras e o gabarito do eval ficam em `backend/evals/oportunidades/`. Hoje as fichas
 entram por `npm run import-details` (validadas por `parseDetails`), ainda sem job que chame o modelo.
 
+A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): junta `oportunidades`, a ficha e o
+`conteudo_texto`, esconde os removidos e calcula `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
+com a data de hoje **em Brasília** (`now() at time zone 'America/Sao_Paulo'`, nunca `current_date`, que depende do fuso
+da sessão). A documentação para a IA mora no próprio banco, em `comment on view/column`: o servidor MCP a lê de lá, e
+um teste exige descrição em toda coluna. O papel `sia_leitura` (sem login por enquanto) só tem `SELECT` nessa view.
+A view, os comentários e o papel estão numa migration escrita à mão (`drizzle-kit generate --custom`), porque o
+Drizzle não gera nenhum dos três: ao mudar colunas que a view usa, recrie-a numa nova migration manual. Papéis valem
+para o servidor Postgres inteiro, não para um banco: por isso a criação é condicional (`if not exists`).
+
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
 
