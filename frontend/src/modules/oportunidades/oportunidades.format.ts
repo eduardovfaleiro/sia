@@ -1,20 +1,6 @@
-const BRAZIL_TIME_ZONE = "America/Sao_Paulo";
-
-const publishedFormatter = new Intl.DateTimeFormat("pt-BR", {
-  timeZone: BRAZIL_TIME_ZONE,
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
-
 const regionNames = new Intl.DisplayNames(["pt-BR"], { type: "region" });
 
-export function formatPublishedAt(isoDateTime: string): string {
-  const date = new Date(isoDateTime);
-  return Number.isNaN(date.getTime()) ? isoDateTime : publishedFormatter.format(date);
-}
-
-export function formatDeadline(isoDate: string): string {
+export function formatDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) return isoDate;
 

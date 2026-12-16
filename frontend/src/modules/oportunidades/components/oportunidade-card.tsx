@@ -1,5 +1,5 @@
 import { Badge, Box, Cluster, FieldList, Heading, Stack, Text, TextLink, VisuallyHidden, type Field } from "@/shared/ui";
-import { formatCountries, formatDeadline, formatPublishedAt } from "../oportunidades.format";
+import { formatCountries, formatDate } from "../oportunidades.format";
 import { audienceLabels, scholarshipLabels, statusLabels, statusTones } from "../oportunidades.labels";
 import type { Oportunidade } from "../oportunidades.types";
 
@@ -10,7 +10,7 @@ function extractedFields(oportunidade: Oportunidade): Field[] {
     {
       label: "Prazo",
       value: oportunidade.deadline ? (
-        <time dateTime={oportunidade.deadline}>{formatDeadline(oportunidade.deadline)}</time>
+        <time dateTime={oportunidade.deadline}>{formatDate(oportunidade.deadline)}</time>
       ) : (
         "Não informado"
       ),
@@ -44,7 +44,7 @@ export function OportunidadeCard({ oportunidade }: { oportunidade: Oportunidade 
             {statusLabels[oportunidade.status]}
           </Badge>
           <Text as="span" size="caption" font="mono" tone="muted">
-            Publicada em <time dateTime={oportunidade.publishedAt}>{formatPublishedAt(oportunidade.publishedAt)}</time>
+            Publicada em <time dateTime={oportunidade.publishedAt}>{formatDate(oportunidade.publishedAt)}</time>
           </Text>
         </Cluster>
         <Heading level={2} size="subtitle">
