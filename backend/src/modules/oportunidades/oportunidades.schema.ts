@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, integer, jsonb, pgEnum, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, check, date, integer, jsonb, pgEnum, pgTable, pgView, text, timestamp } from 'drizzle-orm/pg-core';
 import { AUDIENCE_VALUES, SCHOLARSHIP_VALUES } from './oportunidades.details.ts';
+import type { OportunidadeAudience, OportunidadeScholarship, OportunidadeStatus } from './oportunidades.types.ts';
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -97,3 +98,12 @@ export const oportunidadesDetails = pgTable(
   },
   (t) => [check('paises_em_codigo_iso', sql`array_to_string(${t.countries}, ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'`)],
 );
+
+export const oportunidadesAi = pgView('oportunidades_ia', {
+  id: integer('id').notNull(),
+  deadline: date('prazo', { mode: 'string' }),
+  status: text('situacao').$type<OportunidadeStatus>().notNull(),
+  countries: text('paises').array(),
+  scholarship: text('bolsa').$type<OportunidadeScholarship>(),
+  audience: text('publico').array().$type<OportunidadeAudience[]>(),
+}).existing();

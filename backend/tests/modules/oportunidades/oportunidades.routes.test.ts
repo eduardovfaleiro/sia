@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { after, before, describe, test } from 'node:test';
 import type { Server } from 'node:http';
 import { app } from '../../../src/app.ts';
+import { importDetails } from '../../../src/modules/oportunidades/oportunidades.details-import.ts';
 import { useTestDatabase } from '../../support/test-database.ts';
 import { makeWordPressPost } from './oportunidades.fixtures.ts';
 import { ingestWith } from './oportunidades.seed.ts';
@@ -19,14 +20,22 @@ before(() => {
 
 after(() => server.close());
 
-async function getOportunidades() {
-  const res = await fetch(`${baseUrl}/oportunidades`);
+async function getPage(query = '') {
+  const res = await fetch(`${baseUrl}/oportunidades${query}`);
   assert.equal(res.status, 200);
   return res.json();
 }
 
+function ids(page: { items: { id: number }[] }) {
+  return page.items.map((o) => o.id);
+}
+
+function postsPublishedOn(...days: string[]) {
+  return days.map((day, index) => makeWordPressPost({ id: 10 + index, date_gmt: `${day}T12:00:00` }));
+}
+
 describe('GET /oportunidades', () => {
-  test('lista as oportunidades gravadas pela ingestão, das mais recentes para as mais antigas', async (t) => {
+  test('lista as oportunidades das mais recentes para as mais antigas, com a ficha de cada uma', async (t) => {
     await ingestWith(t, {
       pages: [
         [
@@ -35,35 +44,92 @@ describe('GET /oportunidades', () => {
         ],
       ],
     });
-
-    const body = await getOportunidades();
-
-    assert.deepEqual(
-      body.map((o: { id: number }) => o.id),
-      [11, 10],
+    await importDetails(
+      [{ wpId: 10, countries: ['PT'], deadline: '2999-01-31', scholarship: 'sim', audience: ['graduacao'] }],
+      { schemaVersion: 'v1', model: 'claude-haiku-5-5' },
     );
-    assert.deepEqual(body[1], {
+
+    const body = await getPage();
+
+    assert.deepEqual(ids(body), [11, 10]);
+    assert.deepEqual(body.items[1], {
       id: 10,
       title: 'Edital – Portugal',
       link: makeWordPressPost().link,
       publishedAt: '2026-10-01T12:00:00.000Z',
       contentHtml: makeWordPressPost().content.rendered,
+      deadline: '2999-01-31',
+      status: 'aberta',
+      countries: ['PT'],
+      scholarship: 'sim',
+      audience: ['graduacao'],
     });
+    assert.deepEqual(
+      { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined, contentHtml: undefined },
+      {
+        id: 11,
+        title: undefined,
+        link: undefined,
+        publishedAt: undefined,
+        contentHtml: undefined,
+        deadline: null,
+        status: 'sem_ficha',
+        countries: [],
+        scholarship: null,
+        audience: [],
+      },
+    );
+  });
+
+  test('divide em páginas e informa o total', async (t) => {
+    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01', '2026-02-01', '2026-03-01')] });
+
+    const first = await getPage('?page=1&pageSize=2');
+    const second = await getPage('?page=2&pageSize=2');
+
+    assert.deepEqual(ids(first), [12, 11]);
+    assert.deepEqual(
+      { ...second, items: ids(second) },
+      { items: [10], page: 2, pageSize: 2, total: 3, totalPages: 2 },
+    );
+  });
+
+  test('usa a página 1 com 20 itens quando a página não é informada', async (t) => {
+    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01')] });
+
+    const body = await getPage();
+
+    assert.deepEqual({ ...body, items: ids(body) }, { items: [10], page: 1, pageSize: 20, total: 1, totalPages: 1 });
+  });
+
+  test('responde página vazia, com o total real, quando a página passa do fim', async (t) => {
+    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01')] });
+
+    const body = await getPage('?page=5');
+
+    assert.deepEqual(body, { items: [], page: 5, pageSize: 20, total: 1, totalPages: 1 });
   });
 
   test('não mostra oportunidades removidas do site', async (t) => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 10 }), makeWordPressPost({ id: 11 })]] });
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 10 })]] });
 
-    const body = await getOportunidades();
+    const body = await getPage();
 
-    assert.deepEqual(
-      body.map((o: { id: number }) => o.id),
-      [10],
-    );
+    assert.deepEqual(ids(body), [10]);
+    assert.equal(body.total, 1);
   });
 
-  test('responde lista vazia enquanto nenhuma ingestão rodou', async () => {
-    assert.deepEqual(await getOportunidades(), []);
+  test('responde página vazia enquanto nenhuma ingestão rodou', async () => {
+    assert.deepEqual(await getPage(), { items: [], page: 1, pageSize: 20, total: 0, totalPages: 0 });
   });
+
+  for (const query of ['?page=0', '?page=abc', '?page=1.5', '?pageSize=0', '?pageSize=51', '?pageSize=-3']) {
+    test(`recusa parâmetros de página inválidos (${query})`, async () => {
+      const res = await fetch(`${baseUrl}/oportunidades${query}`);
+
+      assert.equal(res.status, 400);
+      assert.match((await res.json()).error, /page/);
+    });
+  }
 });
