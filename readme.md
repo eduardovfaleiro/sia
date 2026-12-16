@@ -31,3 +31,4 @@ unit / integration tests;
 designing data intensive applications;
 database pools;
 arquitetura medalhão (bronze, prata, ouro);
+mcp (model context protocol);

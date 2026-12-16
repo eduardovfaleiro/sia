@@ -18,7 +18,9 @@
     "ingest": "node --env-file-if-exists=.env src/ingest.ts",
     "schedule": "node --env-file-if-exists=.env src/schedule.ts",
     "reprocess": "node --env-file-if-exists=.env src/reprocess.ts",
-    "import-details": "node --env-file-if-exists=.env src/import-details.ts"
+    "import-details": "node --env-file-if-exists=.env src/import-details.ts",
+    "mcp": "node --env-file-if-exists=.env src/mcp.ts",
+    "db:readonly-login": "node --env-file-if-exists=.env src/enable-readonly-login.ts"
   },
   "repository": {
     "type": "git",
@@ -31,12 +33,15 @@
   },
   "homepage": "https://github.com/eduardovfaleiro/sia#readme",
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
     "pg": "^8.23.1",
-    "turndown": "^7.2.5"
+    "turndown": "^7.2.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",

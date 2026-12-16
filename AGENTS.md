@@ -52,6 +52,8 @@ npm run ingest            # roda o job de ingestão uma vez (grava no banco de d
 npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
+npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
+npm run mcp               # servidor MCP (stdio) que o cliente de IA inicia; não rode à mão
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -184,6 +186,16 @@ um teste exige descrição em toda coluna. O papel `sia_leitura` (sem login por 
 A view, os comentários e o papel estão numa migration escrita à mão (`drizzle-kit generate --custom`), porque o
 Drizzle não gera nenhum dos três: ao mudar colunas que a view usa, recrie-a numa nova migration manual. Papéis valem
 para o servidor Postgres inteiro, não para um banco: por isso a criação é condicional (`if not exists`).
+
+O **servidor MCP** (`src/mcp.ts` + `oportunidades.mcp.ts`) oferece uma ferramenta, `consultar(sql)`, sobre essa view.
+Defesa em profundidade, cada camada com teste: conexão própria como `sia_leitura` (`READONLY_DATABASE_URL`, pool de 2,
+`connection limit 3`), transação `read only`, `statement_timeout` renovado a cada chamada, protocolo estendido do Postgres
+(`queryMode: 'extended'`, que recusa vários comandos numa string só) e corte da resposta em linhas e caracteres. A
+descrição da ferramenta é montada dos comentários da view. Datas saem como texto (o `pg` as converteria para `Date` no
+fuso local). Transporte stdio: o **stdout é o canal do protocolo**, então o servidor só escreve logs com `console.error`.
+**Exceção à regra do `index.ts`:** `src/mcp.ts` importa direto de `oportunidades.mcp.ts`, porque o `index.ts` carrega
+`shared/db.ts` e o processo do MCP não deve ter a conexão com permissão total; um teste garante que o módulo carrega
+sem `DATABASE_URL`. Os testes usam o `READONLY_DATABASE_URL` do `.env.test` e o `InMemoryTransport` do SDK.
 
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
