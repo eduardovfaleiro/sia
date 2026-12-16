@@ -1,4 +1,4 @@
-import { app } from './app.ts';
+import { app, closeRemoteMcp } from './app.ts';
 import { closeConnection } from './shared/db.ts';
 import { requiredPort } from './shared/env.ts';
 
@@ -11,7 +11,7 @@ const server = app.listen(port, (error) => {
 
 function shutdown() {
   server.close(async () => {
-    await closeConnection();
+    await Promise.all([closeConnection(), closeRemoteMcp()]);
     process.exit(0);
   });
 }

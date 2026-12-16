@@ -134,10 +134,11 @@ export function createMcpHttpApp({ getSnapshot, requestsPerMinute, allowedHosts,
     onerror: (error) => console.error('Erro no servidor MCP remoto:', error),
   });
 
-  app.use((req: Request, res: Response, next: NextFunction) => {
+  app.use('/mcp', (req: Request, res: Response, next: NextFunction) => {
     if (validateHost(req, res)) next();
   });
   app.use(
+    '/mcp',
     rateLimit({
       windowMs: 60_000,
       limit: requestsPerMinute,

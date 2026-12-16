@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { request, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { after, before, describe, test } from 'node:test';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import app, { closeRemoteMcp } from '../src/app.ts';
+import { enableReadOnlyLogin } from '../src/modules/oportunidades/oportunidades.mcp-setup.ts';
+import { useTestDatabase } from './support/test-database.ts';
+
+useTestDatabase();
+
+let server: Server;
+let port: number;
+
+before(async () => {
+  await enableReadOnlyLogin(process.env.READONLY_DATABASE_URL ?? '');
+  server = app.listen(0);
+  port = (server.address() as AddressInfo).port;
+});
+
+after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  await closeRemoteMcp();
+});
+
+function statusWithHost(path: string, host: string): Promise<number | undefined> {
+  return new Promise((resolve, reject) => {
+    const req = request({ hostname: 'localhost', port, path, headers: { host } }, (res) => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+describe('app', () => {
+  test('atende o MCP remoto em /mcp, no mesmo servidor da API', async (t) => {
+    const client = new Client({ name: 'teste-app', version: '1.0.0' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`http://localhost:${port}/mcp`)));
+    t.after(() => client.close());
+
+    const { tools } = await client.listTools();
+
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ['ler_oportunidade', 'listar_oportunidades']);
+  });
+
+  test('a checagem de Host do MCP vale só para /mcp', async () => {
+    assert.equal(await statusWithHost('/mcp', 'atacante.example'), 403);
+    assert.equal(await statusWithHost('/oportunidades', 'atacante.example'), 200);
+  });
+});
