@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
 
-const CONNECTION_LIMIT = 3;
+const CONNECTION_LIMIT = 10;
 
 export async function enableReadOnlyLogin(readOnlyUrl: string): Promise<string> {
   const url = new URL(readOnlyUrl);

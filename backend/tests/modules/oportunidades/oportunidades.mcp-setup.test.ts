@@ -20,4 +20,15 @@ describe('enableReadOnlyLogin', () => {
     const { rows } = await pool.query<{ user: string }>('select current_user as user');
     assert.equal(rows[0]?.user, 'sia_leitura');
   });
+
+  test('deixa o sia_leitura abrir até 10 conexões, para a API aguentar pedidos simultâneos', async (t) => {
+    await enableReadOnlyLogin(readOnlyUrl);
+
+    const pool = new Pool({ connectionString: readOnlyUrl, max: 1 });
+    t.after(() => pool.end());
+    const { rows } = await pool.query<{ limit: number }>(
+      "select rolconnlimit as limit from pg_roles where rolname = 'sia_leitura'",
+    );
+    assert.equal(rows[0]?.limit, 10);
+  });
 });

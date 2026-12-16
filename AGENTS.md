@@ -205,7 +205,7 @@ existir, então no Postgres local não faz nada.
 
 O **servidor MCP** (`src/mcp.ts` + `oportunidades.mcp.ts`) oferece uma ferramenta, `consultar(sql)`, sobre essa view.
 Defesa em profundidade, cada camada com teste: conexão própria como `sia_leitura` (`READONLY_DATABASE_URL`, pool de 2,
-`connection limit 3`), transação `read only`, `statement_timeout` renovado a cada chamada, protocolo estendido do Postgres
+`connection limit 10`, dividido com a API em produção), transação `read only`, `statement_timeout` renovado a cada chamada, protocolo estendido do Postgres
 (`queryMode: 'extended'`, que recusa vários comandos numa string só) e corte da resposta em linhas e caracteres. A
 descrição da ferramenta é montada dos comentários da view. Datas saem como texto (o `pg` as converteria para `Date` no
 fuso local). Transporte stdio: o **stdout é o canal do protocolo**, então o servidor só escreve logs com `console.error`.
@@ -228,7 +228,9 @@ com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto 
 (migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
 `sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
 
-A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
+A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. A lista (`GET /oportunidades`) responde
+com `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`: a CDN da Vercel guarda cada página por 1 hora
+e a maioria dos pedidos não chega ao banco (só respostas de sucesso; `/health` nunca é cacheado). Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
 
 ## Particularidades que pegam desprevenido
