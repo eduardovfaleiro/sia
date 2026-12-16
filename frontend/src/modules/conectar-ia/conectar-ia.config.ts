@@ -1,10 +1,9 @@
 import { connection } from "next/server";
-
-const DEFAULT_MCP_URL = "http://localhost:3334/mcp";
+import { mcpPublicUrl } from "@/shared/config";
 
 export async function readMcpPublicUrl(): Promise<string> {
   await connection();
-  return process.env.MCP_PUBLIC_URL || DEFAULT_MCP_URL;
+  return mcpPublicUrl();
 }
 
 export function isPubliclyReachable(url: string): boolean {

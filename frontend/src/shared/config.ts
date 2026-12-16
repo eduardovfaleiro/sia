@@ -1,1 +1,14 @@
-export const API_URL = process.env.API_URL ?? "http://localhost:3333";
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Variável de ambiente ${name} não definida (veja frontend/.env.example)`);
+  return value;
+}
+
+export const apiUrl = () => requiredEnv("API_URL");
+
+export const mcpPublicUrl = () => requiredEnv("MCP_PUBLIC_URL");
+
+export function assertRequiredEnv() {
+  apiUrl();
+  mcpPublicUrl();
+}
