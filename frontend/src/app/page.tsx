@@ -1,12 +1,16 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import { OportunidadesIntro, OportunidadesList, OportunidadesListFallback } from "@/modules/oportunidades";
+import { Container, Stack } from "@/shared/ui";
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="mx-auto w-full max-w-3xl p-8">
-      <h1 className="mb-4 text-2xl font-bold">SIA</h1>
-      <Link href="/oportunidades" className="underline">
-        Ver oportunidades internacionais
-      </Link>
-    </main>
+    <Container>
+      <Stack gap="xl">
+        <OportunidadesIntro />
+        <Suspense fallback={<OportunidadesListFallback />}>
+          <OportunidadesList searchParams={searchParams} />
+        </Suspense>
+      </Stack>
+    </Container>
   );
 }

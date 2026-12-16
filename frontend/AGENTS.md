@@ -15,3 +15,38 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Design system
+
+O visual mora em tokens; os componentes só sabem nomes semânticos. Trocar o estilo inteiro (hoje brutalista) é,
+na maior parte, editar um arquivo.
+
+- **`src/shared/theme/theme.css`: a única fonte dos tokens.** Cores (`--color-surface`, `--color-ink`,
+  `--color-accent`...), tamanhos de texto (`--text-caption` a `--text-display`), pesos, raios (`--radius-box`,
+  `--radius-control`), sombras (`--shadow-raised`), espaçamento, largura do conteúdo e, no `:root`, o que o Tailwind não
+  tem como namespace: espessura de borda, foco, deslocamento do clique (`--press-offset`) e caixa alta de títulos.
+  As paletas padrão do Tailwind (`--color-*`, `--text-*`, `--radius-*`, `--shadow-*`) são zeradas com `initial`, então
+  `bg-red-500` ou `rounded-lg` nem existem: só os tokens.
+- **`src/shared/theme/base.css`:** liga os tokens sem namespace a utilities (`edge-strong`, `edge-thin`,
+  `heading-case`, `label-case`, `pressable`) e define o foco visível global. Não tem valor cru; não precisa mudar ao
+  trocar o tema.
+- **`src/shared/theme/fonts.ts`:** carrega as fontes com `next/font` e expõe as variáveis que o `theme.css` usa.
+- **`src/shared/ui/`: as primitivas** (`Box`, `Band`, `Stack`, `Cluster`, `Grid`, `Container`, `Heading`, `Text`,
+  `TextLink`, `Button`, `ButtonLink`, `Badge`, `Notice`, `FieldList`, `CodeBlock`, `CopyButton`, `Pagination`).
+  Só usam utilities de token, sem hex nem pixel. Variação entra por prop (`tone`, `size`, `gap`), nunca por
+  `className` vindo de fora: as primitivas nem aceitam `className`.
+- **Módulos (`src/modules/*/components/`) só compõem primitivas.** Nenhuma decisão de estilo além de layout. Uma
+  necessidade nova de estilo vira variante (prop) numa primitiva ou token novo, não classe solta no módulo.
+
+Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave": `--radius-box: 0.75rem`,
+`--shadow-raised: 0 8px 24px rgb(0 0 0 / 0.12)`, `--border-width-strong: 1px`, `--color-line: #d4d4d8`,
+`--press-offset: 0`, `--heading-transform: none`. Para outra fonte, troque o import em `fonts.ts`.
+
+## Rotas
+
+- `/`: lista paginada (`?pagina=N`, 20 por página) a partir de `GET ${API_URL}/oportunidades?page&pageSize`.
+  Página inválida vira 1; fora do intervalo mostra aviso com links para a primeira e a última.
+- `/conectar-ia`: passo a passo para adicionar o servidor MCP remoto no Claude e no ChatGPT. O endereço vem de
+  `MCP_PUBLIC_URL` (padrão `http://localhost:3334/mcp`), lido **na requisição** (`connection()`), não no build. Os
+  passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
+  confira lá quando os menus mudarem.

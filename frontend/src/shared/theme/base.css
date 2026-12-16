@@ -1,0 +1,68 @@
+@utility edge-thin {
+  border-style: solid;
+  border-width: var(--border-width-thin);
+  border-color: var(--color-line);
+}
+
+@utility edge-strong {
+  border-style: solid;
+  border-width: var(--border-width-strong);
+  border-color: var(--color-line);
+}
+
+@utility edge-b-strong {
+  border-bottom-style: solid;
+  border-bottom-width: var(--border-width-strong);
+  border-bottom-color: var(--color-line);
+}
+
+@utility edge-t-strong {
+  border-top-style: solid;
+  border-top-width: var(--border-width-strong);
+  border-top-color: var(--color-line);
+}
+
+@utility heading-case {
+  text-transform: var(--heading-transform);
+  letter-spacing: var(--tracking-heading);
+}
+
+@utility label-case {
+  text-transform: var(--label-transform);
+  letter-spacing: var(--tracking-label);
+}
+
+@utility pressable {
+  transition-property: transform, box-shadow;
+  transition-duration: var(--press-duration);
+  &:hover {
+    transform: translate(var(--press-offset), var(--press-offset));
+    box-shadow: var(--shadow-pressed);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
