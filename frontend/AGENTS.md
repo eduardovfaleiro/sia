@@ -47,6 +47,6 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 - `/`: lista paginada (`?pagina=N`, 20 por página) a partir de `GET ${API_URL}/oportunidades?page&pageSize`.
   Página inválida vira 1; fora do intervalo mostra aviso com links para a primeira e a última.
 - `/conectar-ia`: passo a passo para adicionar o servidor MCP remoto no Claude e no ChatGPT. O endereço vem de
-  `MCP_PUBLIC_URL` (padrão `http://localhost:3334/mcp`), lido **na requisição** (`connection()`), não no build. Os
+  `MCP_PUBLIC_URL` (em dev, `http://localhost:3333/mcp`), lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
   confira lá quando os menus mudarem.

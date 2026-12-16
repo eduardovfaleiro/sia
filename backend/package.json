@@ -20,7 +20,6 @@
     "reprocess": "node --env-file-if-exists=.env src/reprocess.ts",
     "import-details": "node --env-file-if-exists=.env src/import-details.ts",
     "mcp": "node --env-file-if-exists=.env src/mcp.ts",
-    "mcp:http": "node --env-file-if-exists=.env src/mcp-http.ts",
     "db:readonly-login": "node --env-file-if-exists=.env src/enable-readonly-login.ts"
   },
   "repository": {
