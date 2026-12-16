@@ -1,10 +1,12 @@
 import { app } from './app.ts';
-import { config } from './shared/config.ts';
 import { closeConnection } from './shared/db.ts';
+import { requiredPort } from './shared/env.ts';
 
-const server = app.listen(config.port, (error) => {
+const port = requiredPort('PORT');
+
+const server = app.listen(port, (error) => {
   if (error) throw error;
-  console.log(`Server listening on http://localhost:${config.port}`);
+  console.log(`Server listening on http://localhost:${port}`);
 });
 
 function shutdown() {
