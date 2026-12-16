@@ -50,6 +50,13 @@
       "when": 1797434325407,
       "tag": "0006_explica_prazo_antigo",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797459324155,
+      "tag": "0007_fecha_data_api_supabase",
+      "breakpoints": true
     }
   ]
 }
