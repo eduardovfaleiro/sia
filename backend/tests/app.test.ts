@@ -51,6 +51,14 @@ describe('app', () => {
     assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
   });
 
+  test('não revela que o servidor é Express', async () => {
+    const api = await fetch(`http://localhost:${port}/health`);
+    const mcp = await fetch(`http://localhost:${port}/mcp`);
+
+    assert.equal(api.headers.get('x-powered-by'), null);
+    assert.equal(mcp.headers.get('x-powered-by'), null);
+  });
+
   test('a checagem de Host do MCP vale só para /mcp', async () => {
     assert.equal(await statusWithHost('/mcp', 'atacante.example'), 403);
     assert.equal(await statusWithHost('/oportunidades', 'atacante.example'), 200);

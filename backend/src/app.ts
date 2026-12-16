@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from './shared/http/error-handler.ts';
 const remoteMcp = createRemoteMcpFromEnv();
 
 export const app: Express = express();
+app.disable('x-powered-by');
 
 app.use(remoteMcp.app);
 app.use(express.json());

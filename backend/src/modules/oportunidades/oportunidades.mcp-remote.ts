@@ -127,6 +127,7 @@ export type McpHttpOptions = {
 
 export function createMcpHttpApp({ getSnapshot, requestsPerMinute, allowedHosts, trustProxy = false }: McpHttpOptions): Express {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
 
   const validateHost = hostHeaderValidation(allowedHosts);
