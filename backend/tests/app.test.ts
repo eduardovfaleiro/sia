@@ -45,6 +45,12 @@ describe('app', () => {
     assert.deepEqual(tools.map((tool) => tool.name).sort(), ['ler_oportunidade', 'listar_oportunidades']);
   });
 
+  test('o /health não é guardado em cache, para mostrar sempre o estado real do banco', async () => {
+    const res = await fetch(`http://localhost:${port}/health`);
+
+    assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+  });
+
   test('a checagem de Host do MCP vale só para /mcp', async () => {
     assert.equal(await statusWithHost('/mcp', 'atacante.example'), 403);
     assert.equal(await statusWithHost('/oportunidades', 'atacante.example'), 200);

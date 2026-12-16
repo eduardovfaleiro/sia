@@ -118,6 +118,19 @@ describe('GET /oportunidades', () => {
     assert.equal(body.total, 1);
   });
 
+  test('deixa a CDN guardar a lista por 1 hora e servir a cópia antiga enquanto atualiza', async () => {
+    const res = await fetch(`${baseUrl}/oportunidades`);
+
+    assert.equal(res.headers.get('cache-control'), 'public, s-maxage=3600, stale-while-revalidate=86400');
+  });
+
+  test('não deixa a CDN guardar respostas de erro', async () => {
+    const res = await fetch(`${baseUrl}/oportunidades?page=0`);
+
+    assert.equal(res.status, 400);
+    assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+  });
+
   test('responde página vazia enquanto nenhuma ingestão rodou', async () => {
     assert.deepEqual(await getPage(), { items: [], page: 1, pageSize: 20, total: 0, totalPages: 0 });
   });

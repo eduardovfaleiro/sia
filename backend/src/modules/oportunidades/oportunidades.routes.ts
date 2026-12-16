@@ -5,6 +5,7 @@ export const oportunidadesRouter: Router = Router();
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
+const CDN_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 
 function positiveInteger(value: unknown, fallback: number): number | null {
   if (value === undefined) return fallback;
@@ -24,5 +25,6 @@ oportunidadesRouter.get('/', async (req: Request, res: Response) => {
     return;
   }
 
-  res.json(await listOportunidades({ page, pageSize }));
+  const body = await listOportunidades({ page, pageSize });
+  res.set('Cache-Control', CDN_CACHE).json(body);
 });
