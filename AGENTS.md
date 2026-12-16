@@ -66,7 +66,9 @@ npm run db:studio         # interface web para ver os dados
 ```
 
 Frontend (`cd frontend`): `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
-O front lê `API_URL` e `MCP_PUBLIC_URL` do `frontend/.env.local` (modelo em `.env.example`).
+O front lê `API_URL`, `MCP_PUBLIC_URL` e o Pix da doação (`PIX_KEY`, `PIX_NAME`, `PIX_CITY`) do `frontend/.env.local`
+(modelo em `.env.example`). A faixa "me pague um café", abaixo de todas as páginas, monta o código Pix Copia e Cola
+(`modules/doacao/doacao.pix.ts`, padrão BR Code do Banco Central) e o QR code no servidor.
 
 ## Testes
 

@@ -48,6 +48,9 @@ services:
     environment:
       API_URL: http://backend:3333
       MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:?defina MCP_PUBLIC_URL (endereço público do MCP) no .env da raiz}
+      PIX_KEY: ${PIX_KEY:?defina PIX_KEY (chave Pix da doação) no .env da raiz}
+      PIX_NAME: ${PIX_NAME:?defina PIX_NAME (nome de quem recebe a doação) no .env da raiz}
+      PIX_CITY: ${PIX_CITY:?defina PIX_CITY (cidade de quem recebe a doação) no .env da raiz}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
