@@ -1,8 +1,20 @@
-import { countActiveOportunidades, findActiveOportunidades, type PageRequest } from './oportunidades.repository.ts';
-import type { OportunidadesPage } from './oportunidades.types.ts';
+import {
+  countActiveOportunidades,
+  countByCountry,
+  countByStatus,
+  findActiveOportunidades,
+  type PageRequest,
+} from './oportunidades.repository.ts';
+import type { OportunidadesFilterOptions, OportunidadesFilters, OportunidadesPage } from './oportunidades.types.ts';
 
-export async function listOportunidades({ page, pageSize }: PageRequest): Promise<OportunidadesPage> {
-  const [stored, total] = await Promise.all([findActiveOportunidades({ page, pageSize }), countActiveOportunidades()]);
+export async function listOportunidades(
+  { page, pageSize }: PageRequest,
+  filters: OportunidadesFilters,
+): Promise<OportunidadesPage> {
+  const [stored, total] = await Promise.all([
+    findActiveOportunidades({ page, pageSize }, filters),
+    countActiveOportunidades(filters),
+  ]);
 
   return {
     items: stored.map((o) => ({
@@ -21,4 +33,9 @@ export async function listOportunidades({ page, pageSize }: PageRequest): Promis
     total,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+export async function listFilterOptions(filters: OportunidadesFilters): Promise<OportunidadesFilterOptions> {
+  const [statuses, countries] = await Promise.all([countByStatus(filters), countByCountry(filters)]);
+  return { statuses, countries };
 }

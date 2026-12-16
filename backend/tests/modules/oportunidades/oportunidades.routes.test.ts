@@ -144,3 +144,105 @@ describe('GET /oportunidades', () => {
     });
   }
 });
+
+async function seedWithDetails(t: Parameters<typeof ingestWith>[0]) {
+  await ingestWith(t, { pages: [postsPublishedOn('2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01')] });
+  await importDetails(
+    [
+      { wpId: 10, countries: ['FR'], deadline: '2999-01-31', scholarship: 'sim', audience: ['graduacao'] },
+      { wpId: 11, countries: ['FR', 'DE'], deadline: '2000-01-31', scholarship: 'sim', audience: ['graduacao'] },
+      { wpId: 12, countries: ['DE'], deadline: null, scholarship: 'nao', audience: ['graduacao'] },
+      { wpId: 13, countries: ['DE'], deadline: '2000-01-31', scholarship: 'nao_informado', audience: ['graduacao'] },
+      { wpId: 14, countries: [], deadline: '2999-01-31', scholarship: 'nao', audience: ['graduacao'] },
+    ],
+    { schemaVersion: 'v1', model: 'claude-haiku-5-5' },
+  );
+}
+
+describe('GET /oportunidades com filtros', () => {
+  test('em_aberto mostra as abertas, as sem prazo e as ainda sem ficha, e esconde as encerradas', async (t) => {
+    await seedWithDetails(t);
+
+    const body = await getPage('?situacao=em_aberto');
+
+    assert.deepEqual(ids(body), [15, 14, 12, 10]);
+    assert.equal(body.total, 4);
+  });
+
+  test('encerradas mostra só as encerradas', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(ids(await getPage('?situacao=encerradas')), [13, 11]);
+  });
+
+  test('todas é o padrão', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(ids(await getPage('?situacao=todas')), ids(await getPage()));
+  });
+
+  test('pais mostra as oportunidades que incluem o país, mesmo com outros países juntos', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(ids(await getPage('?pais=FR')), [11, 10]);
+  });
+
+  test('bolsa=sim mostra só as que têm bolsa', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(ids(await getPage('?bolsa=sim')), [11, 10]);
+  });
+
+  test('combina os filtros, e o total e as páginas contam só o que passou', async (t) => {
+    await seedWithDetails(t);
+
+    const body = await getPage('?situacao=em_aberto&pais=DE&pageSize=1');
+
+    assert.deepEqual({ ...body, items: ids(body) }, { items: [12], page: 1, pageSize: 1, total: 1, totalPages: 1 });
+  });
+
+  for (const query of ['?situacao=aberta', '?pais=fr', '?pais=FRA', '?bolsa=nao', '?pais=FR&pais=DE']) {
+    test(`recusa filtros inválidos (${query})`, async () => {
+      const res = await fetch(`${baseUrl}/oportunidades${query}`);
+
+      assert.equal(res.status, 400);
+      assert.match((await res.json()).error, /situacao|pais|bolsa/);
+    });
+  }
+});
+
+describe('GET /oportunidades/filtros', () => {
+  async function getOptions(query = '') {
+    const res = await fetch(`${baseUrl}/oportunidades/filtros${query}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return res.json();
+  }
+
+  test('conta cada situação e cada país, com os países mais frequentes primeiro', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(await getOptions(), {
+      statuses: { em_aberto: 4, encerradas: 2, todas: 6 },
+      countries: [
+        { code: 'DE', total: 3 },
+        { code: 'FR', total: 2 },
+      ],
+    });
+  });
+
+  test('a contagem das situações respeita o país e a bolsa, e a dos países respeita a situação e a bolsa', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(await getOptions('?situacao=em_aberto&pais=FR&bolsa=sim'), {
+      statuses: { em_aberto: 1, encerradas: 1, todas: 2 },
+      countries: [{ code: 'FR', total: 1 }],
+    });
+  });
+
+  test('recusa filtros inválidos', async () => {
+    const res = await fetch(`${baseUrl}/oportunidades/filtros?pais=Brasil`);
+
+    assert.equal(res.status, 400);
+  });
+});
