@@ -43,7 +43,8 @@ Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.
 `standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
 do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
 
-**Produção:** front e API na Vercel (um projeto para cada pasta), banco no Supabase e ingestão no GitHub Actions
+**Produção:** front e API na Vercel (um projeto para cada pasta, com as funções em São Paulo, `gru1`, pelo `vercel.json`
+de cada pasta, perto do banco: o padrão da Vercel é `iad1`, nos EUA, e cada consulta cruzaria o continente), banco no Supabase e ingestão no GitHub Actions
 (`.github/workflows/ingestao.yml`: todo dia às 06:00 de Brasília e pelo botão *Run workflow*). O workflow aplica as
 migrations e roda a ingestão com os secrets `DATABASE_URL` (escrita, session pooler, porta 5432) e
 `READONLY_DATABASE_URL` (dá login ao `sia_leitura`); a opção `importar_fichas` carrega as fichas do eval, só na
