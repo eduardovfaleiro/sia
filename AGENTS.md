@@ -125,8 +125,9 @@ replay (job):   reprocessing → bruto → transform → banco
 
 - **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
 - **service:** regra de negócio. Converte o que o repository devolve no formato da API (`Oportunidade`).
-- **repository:** o único que consulta o banco para a API. Só ele sabe que "vigente" é `removida_em is null` e como
-  ordenar (`publicada_em` desc, depois `id` desc). Filtros e paginação entram aqui.
+- **repository:** o único que consulta o banco para a API. Lê só a view `oportunidades_ia` (o ouro), que já esconde
+  os removidos e dá a publicação como dia em Brasília; ele define a ordem (`publicada_em` desc, depois `id` desc).
+  Filtros e paginação entram aqui.
 - **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
   (`WordPressPost`) e o total informado pela API, sem transformar nada. Cada requisição (pedido **e** leitura do JSON)
   passa pela `retry` (`shared/retry.ts`): até 3 tentativas, backoff exponencial com jitter e `Retry-After` obedecido
@@ -187,6 +188,9 @@ um teste exige descrição em toda coluna. O papel `sia_leitura` (sem login por 
 A view, os comentários e o papel estão numa migration escrita à mão (`drizzle-kit generate --custom`), porque o
 Drizzle não gera nenhum dos três: ao mudar colunas que a view usa, recrie-a numa nova migration manual. Papéis valem
 para o servidor Postgres inteiro, não para um banco: por isso a criação é condicional (`if not exists`).
+No Supabase, a migration 0007 tira de `anon`, `authenticated` e `service_role` os acessos que o Supabase dá
+automaticamente a tudo no `public` (sem isso, as tabelas ficariam abertas pela Data API); ela só age se o papel `anon`
+existir, então no Postgres local não faz nada.
 
 O **servidor MCP** (`src/mcp.ts` + `oportunidades.mcp.ts`) oferece uma ferramenta, `consultar(sql)`, sobre essa view.
 Defesa em profundidade, cada camada com teste: conexão própria como `sia_leitura` (`READONLY_DATABASE_URL`, pool de 2,
@@ -210,7 +214,7 @@ com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto 
 (migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
 `sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
 
-A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
+A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
 
 ## Particularidades que pegam desprevenido
