@@ -5,7 +5,7 @@ const CONNECTION_LIMIT = 3;
 
 export async function enableReadOnlyLogin(readOnlyUrl: string): Promise<string> {
   const url = new URL(readOnlyUrl);
-  const user = decodeURIComponent(url.username);
+  const [user = ''] = decodeURIComponent(url.username).split('.');
   const password = decodeURIComponent(url.password);
   if (!user || !password) throw new Error('READONLY_DATABASE_URL precisa ter usuário e senha');
 
