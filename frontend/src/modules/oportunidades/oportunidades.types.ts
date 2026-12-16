@@ -9,7 +9,6 @@ export type Oportunidade = {
   title: string;
   link: string;
   publishedAt: string;
-  contentHtml: string;
   deadline: string | null;
   status: OportunidadeStatus;
   countries: string[];
