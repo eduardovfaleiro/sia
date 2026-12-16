@@ -1,4 +1,8 @@
+<img src="frontend/src/app/icon.svg" alt="SIA" width="96">
+
 # SIA · Oportunidades internacionais da UFSC
+
+**Site:** https://sia-ufsc.vercel.app
 
 Reúne as oportunidades internacionais de graduação que a SINTER/UFSC publica em
 [oportunidadesinternacionais.ufsc.br](https://oportunidadesinternacionais.ufsc.br/tag/graduacao/) e as mostra numa
@@ -6,8 +10,8 @@ lista simples. Cada post ganha uma ficha (países, prazo, bolsa, público) e uma
 prazo informado.
 
 Também dá para perguntar sobre as oportunidades ao **Claude** ou ao **ChatGPT**: o projeto tem um servidor
-[MCP](https://modelcontextprotocol.io) público, em `https://sia-api-psi.vercel.app/mcp`. O passo a passo para conectar
-fica na página `/conectar-ia` do site.
+[MCP](https://modelcontextprotocol.io) público, em `https://sia-ufsc-api.vercel.app/mcp`. O passo a passo para conectar
+fica na página [Conectar com IA](https://sia-ufsc.vercel.app/conectar-ia) do site.
 
 > Projeto independente, sem vínculo oficial com a UFSC. Confira sempre a publicação original.
 
