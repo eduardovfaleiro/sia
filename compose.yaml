@@ -19,6 +19,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: *database-url
+      PORT: 3333
     ports:
       - "127.0.0.1:3333:3333"
     depends_on:
@@ -46,6 +47,7 @@ services:
     build: ./frontend
     environment:
       API_URL: http://backend:3333
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:?defina MCP_PUBLIC_URL (endereço público do MCP) no .env da raiz}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

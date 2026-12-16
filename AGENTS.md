@@ -53,7 +53,8 @@ npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTER
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
-npm run mcp               # servidor MCP (stdio) que o cliente de IA inicia; não rode à mão
+npm run mcp               # servidor MCP local (stdio, SQL livre) que o cliente de IA inicia; não rode à mão
+npm run mcp:http          # servidor MCP remoto (HTTP, porta 3334, /mcp) para o Claude e o ChatGPT
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -65,7 +66,7 @@ npm run db:studio         # interface web para ver os dados
 ```
 
 Frontend (`cd frontend`): `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
-A URL do backend vem de `API_URL` (padrão `http://localhost:3333`).
+O front lê `API_URL` e `MCP_PUBLIC_URL` do `frontend/.env.local` (modelo em `.env.example`).
 
 ## Testes
 
@@ -197,6 +198,18 @@ fuso local). Transporte stdio: o **stdout é o canal do protocolo**, então o se
 `shared/db.ts` e o processo do MCP não deve ter a conexão com permissão total; um teste garante que o módulo carrega
 sem `DATABASE_URL`. Os testes usam o `READONLY_DATABASE_URL` do `.env.test` e o `InMemoryTransport` do SDK.
 
+O **MCP remoto** (`src/mcp-http.ts` + `oportunidades.mcp-remote.ts`) é o que o público conecta, pela página
+`/conectar-ia`. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada no primeiro pedido e
+reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
+banco. Duas ferramentas: `listar_oportunidades` (o índice em tabela compacta, `colunas` + linhas, sem link e sem texto,
+com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto e link de até 10 ids). O link curto
+`https://oportunidadesinternacionais.ufsc.br/?p=<id>` redireciona para o post. Na frente: validação do `Host`
+(`MCP_ALLOWED_HOSTS`, contra DNS rebinding) e rate limit por IP (`MCP_REQUESTS_PER_MINUTE`; atrás de proxy, ajuste
+`MCP_TRUST_PROXY` para o número de proxies, senão todos os pedidos parecem vir do mesmo IP). Mesma exceção ao
+`index.ts` do MCP local. A regra "post antigo sem prazo quase sempre já passou" está no comentário da coluna `situacao`
+(migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
+`sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
+
 A API lê só do banco: sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
 
@@ -223,7 +236,9 @@ de dev.
     termina.
   - O `Pool` tem `connectionTimeoutMillis` (o padrão do `pg` é esperar para sempre) e um handler de `error` (sem ele,
     um erro numa conexão ociosa derruba o processo).
-- **`DATABASE_URL` é obrigatória:** o backend não sobe sem ela (`src/shared/config.ts`). `/health` responde 503 se o
+- **Configuração sem valor padrão:** portas e URLs (`DATABASE_URL`, `PORT`, `MCP_PORT`, `API_URL`, `MCP_PUBLIC_URL`...)
+  são obrigatórias; se faltarem, o processo para com erro em vez de assumir `localhost:porta` (`src/shared/env.ts`; no
+  front, `src/instrumentation.ts` encerra o servidor ao subir). O build do front não precisa delas. `/health` responde 503 se o
   banco estiver fora do ar.
 - **API do WordPress da UFSC (versão 4.7):** ignora o parâmetro `_fields` (a resposta vem completa); o total de páginas
   vem no header `X-WP-TotalPages`; títulos vêm com entidades HTML (`&#8211;`, `&amp;`); `date_gmt` vem sem o `Z`.

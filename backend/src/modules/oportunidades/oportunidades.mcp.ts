@@ -72,10 +72,11 @@ function toToolOutput({ today, rows, totalRows, truncated }: QueryResult) {
   return { hoje: today, linhas: rows, total_de_linhas: totalRows, cortado: truncated };
 }
 
-type ViewDocs = { view: string | null; columns: { name: string; type: string; description: string | null }[] };
+export type ColumnDoc = { name: string; type: string; description: string | null };
+export type ViewDocs = { view: string | null; columns: ColumnDoc[] };
 
-async function describeQueryTool(pool: Pool, limits: QueryLimits): Promise<string> {
-  const { rows } = await pool.query<ViewDocs>(
+export async function readViewDocs(queryable: Pick<Pool, 'query'>): Promise<ViewDocs> {
+  const { rows } = await queryable.query<ViewDocs>(
     `select obj_description($1::regclass, 'pg_class') as view,
             json_agg(json_build_object(
               'name', a.attname,
@@ -88,6 +89,11 @@ async function describeQueryTool(pool: Pool, limits: QueryLimits): Promise<strin
   );
   const docs = rows[0];
   if (!docs) throw new Error(`Não encontrei a documentação da view ${VIEW} no banco`);
+  return docs;
+}
+
+async function describeQueryTool(pool: Pool, limits: QueryLimits): Promise<string> {
+  const docs = await readViewDocs(pool);
 
   return [
     `Roda uma consulta SQL de leitura (PostgreSQL) na view ${VIEW} e devolve as linhas em JSON, junto com a data de hoje em Brasília.`,

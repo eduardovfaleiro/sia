@@ -20,6 +20,7 @@
     "reprocess": "node --env-file-if-exists=.env src/reprocess.ts",
     "import-details": "node --env-file-if-exists=.env src/import-details.ts",
     "mcp": "node --env-file-if-exists=.env src/mcp.ts",
+    "mcp:http": "node --env-file-if-exists=.env src/mcp-http.ts",
     "db:readonly-login": "node --env-file-if-exists=.env src/enable-readonly-login.ts"
   },
   "repository": {
@@ -33,9 +34,11 @@
   },
   "homepage": "https://github.com/eduardovfaleiro/sia#readme",
   "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.5.0",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "pg": "^8.23.1",
     "turndown": "^7.2.5",
     "zod": "^4.6.7"

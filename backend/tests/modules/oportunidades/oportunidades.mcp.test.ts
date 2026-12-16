@@ -135,6 +135,7 @@ describe('servidor MCP', () => {
     assert.match(tools[0]?.description ?? '', /oportunidades_ia/);
     assert.match(tools[0]?.description ?? '', /nulo NÃO quer dizer encerrado/);
     assert.match(tools[0]?.description ?? '', /situacao/);
+    assert.match(tools[0]?.description ?? '', /há mais de 6 meses quase sempre já passou/);
   });
 
   test('consultar devolve o resultado em JSON, com a data de hoje', async (t) => {

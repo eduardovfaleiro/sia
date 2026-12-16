@@ -43,6 +43,13 @@
       "when": 1797344910112,
       "tag": "0005_cria_view_ia",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797434325407,
+      "tag": "0006_explica_prazo_antigo",
+      "breakpoints": true
     }
   ]
 }
