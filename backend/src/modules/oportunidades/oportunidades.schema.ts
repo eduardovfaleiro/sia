@@ -101,6 +101,9 @@ export const oportunidadesDetails = pgTable(
 
 export const oportunidadesAi = pgView('oportunidades_ia', {
   id: integer('id').notNull(),
+  title: text('titulo').notNull(),
+  link: text('link').notNull(),
+  publishedAt: date('publicada_em', { mode: 'string' }).notNull(),
   deadline: date('prazo', { mode: 'string' }),
   status: text('situacao').$type<OportunidadeStatus>().notNull(),
   countries: text('paises').array(),

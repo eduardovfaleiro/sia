@@ -56,7 +56,7 @@ describe('GET /oportunidades', () => {
       id: 10,
       title: 'Edital – Portugal',
       link: makeWordPressPost().link,
-      publishedAt: '2026-10-01T12:00:00.000Z',
+      publishedAt: '2026-10-01',
       deadline: '2999-01-31',
       status: 'aberta',
       countries: ['PT'],

@@ -9,7 +9,7 @@ export async function listOportunidades({ page, pageSize }: PageRequest): Promis
       id: o.id,
       title: o.title,
       link: o.link,
-      publishedAt: o.publishedAt.toISOString(),
+      publishedAt: o.publishedAt,
       deadline: o.deadline,
       status: o.status,
       countries: o.countries ?? [],
