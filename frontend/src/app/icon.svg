@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SIA">
+  <rect x="48" y="48" width="440" height="440" fill="#0a0a0a"/>
+  <rect x="24" y="24" width="440" height="440" fill="#ffe03d" stroke="#0a0a0a" stroke-width="24"/>
+  <g fill="#0a0a0a" transform="translate(244 244) scale(1.2) translate(-153 -94)">
+    <rect x="0" y="0" width="104" height="38"/>
+    <rect x="0" y="0" width="38" height="94"/>
+    <rect x="0" y="75" width="104" height="38"/>
+    <rect x="66" y="75" width="38" height="113"/>
+    <rect x="0" y="150" width="104" height="38"/>
+    <rect x="130" y="0" width="38" height="188"/>
+    <rect x="194" y="0" width="112" height="38"/>
+    <rect x="194" y="0" width="38" height="188"/>
+    <rect x="268" y="0" width="38" height="188"/>
+    <rect x="194" y="92" width="112" height="38"/>
+  </g>
+</svg>

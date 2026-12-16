@@ -1,18 +1,17 @@
 import Link from "next/link";
-import { Band, ButtonLink, Cluster, Container, Text } from "@/shared/ui";
+import { Band, ButtonLink, Cluster, Container, Text, VisuallyHidden } from "@/shared/ui";
+import { SiteLogo } from "./site-logo";
 
 export function SiteHeader() {
   return (
     <Band as="header" tone="accent">
       <Container>
         <Cluster justify="between" gap="md">
-          <Link href="/" className="no-underline">
-            <Text as="span" size="lead" weight="bold" label>
-              SIA
-            </Text>
+          <Link href="/" className="flex items-center gap-3 no-underline">
+            <SiteLogo className="size-10 shrink-0" />
+            <VisuallyHidden>SIA · </VisuallyHidden>
             <Text as="span" size="caption" font="mono">
-              {" "}
-              · oportunidades internacionais UFSC
+              oportunidades internacionais UFSC
             </Text>
           </Link>
           <nav aria-label="Principal">
