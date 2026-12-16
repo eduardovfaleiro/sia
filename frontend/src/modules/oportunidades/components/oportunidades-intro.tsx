@@ -1,4 +1,4 @@
-import { ButtonLink, Heading, Notice, Stack, Text } from "@/shared/ui";
+import { ButtonLink, Heading, Stack, Text } from "@/shared/ui";
 
 export function OportunidadesIntro() {
   return (
@@ -15,12 +15,6 @@ export function OportunidadesIntro() {
           Pergunte sobre estas oportunidades direto no Claude ou no ChatGPT.
         </Text>
       </Stack>
-      <Notice title="Campos extraídos por IA">
-        <Text size="caption">
-          Situação, prazo, países, bolsa e público foram extraídos por IA e podem conter erros. A fonte é sempre a
-          publicação da UFSC: clique no título para conferir.
-        </Text>
-      </Notice>
     </Stack>
   );
 }

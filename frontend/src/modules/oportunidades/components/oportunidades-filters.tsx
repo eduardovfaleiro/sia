@@ -11,7 +11,7 @@ import type {
 } from "../oportunidades.types";
 import { CountrySelect, type CountryOption } from "./country-select";
 
-const STATUS_ORDER: OportunidadeStatusFilter[] = ["em_aberto", "encerradas", "todas"];
+const STATUS_ORDER: OportunidadeStatusFilter[] = ["em_aberto", "todas"];
 
 const optionBase =
   "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap px-4 text-caption font-bold label-case no-underline select-none";

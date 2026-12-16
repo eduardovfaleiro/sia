@@ -5,7 +5,7 @@ type SearchParams = Record<string, SearchParamValue>;
 
 export const DEFAULT_FILTERS: OportunidadesFilters = { status: "em_aberto", country: null, scholarshipOnly: false };
 
-const STATUS_FILTERS: readonly OportunidadeStatusFilter[] = ["em_aberto", "encerradas", "todas"];
+const STATUS_FILTERS: readonly OportunidadeStatusFilter[] = ["em_aberto", "todas"];
 
 function first(value: SearchParamValue): string | undefined {
   return Array.isArray(value) ? value[0] : value;
