@@ -38,6 +38,7 @@ reload. O `Makefile` tem só esse alvo, de propósito: para rodar uma parte só,
 usa tab na indentação, não espaços.
 
 Projeto inteiro em Docker, em modo produção e sem reload, a partir da raiz: `docker compose up --build`.
+O `.env` da raiz precisa de `MCP_PUBLIC_URL`, `SIA_LEITURA_PASSWORD` e das três variáveis do Pix.
 Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333), o frontend (3000, build
 `standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
 do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
@@ -54,7 +55,7 @@ npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem ac
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
 npm run mcp               # servidor MCP local (stdio, SQL livre) que o cliente de IA inicia; não rode à mão
-npm run mcp:http          # servidor MCP remoto (HTTP, porta 3334, /mcp) para o Claude e o ChatGPT
+npm run mcp:http          # o MCP remoto sozinho na porta 3334 (a API já o serve em /mcp)
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -204,8 +205,10 @@ fuso local). Transporte stdio: o **stdout é o canal do protocolo**, então o se
 `shared/db.ts` e o processo do MCP não deve ter a conexão com permissão total; um teste garante que o módulo carrega
 sem `DATABASE_URL`. Os testes usam o `READONLY_DATABASE_URL` do `.env.test` e o `InMemoryTransport` do SDK.
 
-O **MCP remoto** (`src/mcp-http.ts` + `oportunidades.mcp-remote.ts`) é o que o público conecta, pela página
-`/conectar-ia`. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada no primeiro pedido e
+O **MCP remoto** (`oportunidades.mcp-remote.ts`, montado por `src/remote-mcp.ts`) é o que o público conecta, pela
+página `/conectar-ia`. Ele roda **dentro da API, em `/mcp`** (`src/app.ts`, o mesmo Express que a Vercel publica pelo
+`export default`), e também sozinho na `MCP_PORT` com `npm run mcp:http`. A checagem de Host e o rate limit valem só
+para `/mcp`, e ele é montado antes do `express.json()`, que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada no primeiro pedido e
 reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
 banco. Duas ferramentas: `listar_oportunidades` (o índice em tabela compacta, `colunas` + linhas, sem link e sem texto,
 com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto e link de até 10 ids). O link curto

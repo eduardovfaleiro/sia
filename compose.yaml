@@ -4,6 +4,7 @@ include:
   - backend/compose.yaml
 
 x-database-url: &database-url postgres://sia:sia@postgres:5432/sia
+x-readonly-database-url: &readonly-database-url postgres://sia_leitura:${SIA_LEITURA_PASSWORD:?defina SIA_LEITURA_PASSWORD (senha do usuário só de leitura) no .env da raiz}@postgres:5432/sia
 
 services:
   migrate:
@@ -11,6 +12,7 @@ services:
     command: ["node", "src/migrate.ts"]
     environment:
       DATABASE_URL: *database-url
+      READONLY_DATABASE_URL: *readonly-database-url
     depends_on:
       postgres:
         condition: service_healthy
@@ -20,6 +22,9 @@ services:
     environment:
       DATABASE_URL: *database-url
       PORT: 3333
+      READONLY_DATABASE_URL: *readonly-database-url
+      MCP_REQUESTS_PER_MINUTE: 60
+      MCP_ALLOWED_HOSTS: localhost,127.0.0.1
     ports:
       - "127.0.0.1:3333:3333"
     depends_on:
