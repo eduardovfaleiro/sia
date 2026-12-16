@@ -8,7 +8,14 @@ export const apiUrl = () => requiredEnv("API_URL");
 
 export const mcpPublicUrl = () => requiredEnv("MCP_PUBLIC_URL");
 
+export const pixRecipient = () => ({
+  key: requiredEnv("PIX_KEY"),
+  name: requiredEnv("PIX_NAME"),
+  city: requiredEnv("PIX_CITY"),
+});
+
 export function assertRequiredEnv() {
   apiUrl();
   mcpPublicUrl();
+  pixRecipient();
 }

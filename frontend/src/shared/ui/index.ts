@@ -9,6 +9,7 @@ export { Heading } from "./heading";
 export { Cluster, Container, Grid, Stack } from "./layout";
 export { Notice } from "./notice";
 export { Pagination } from "./pagination";
+export { QrCode } from "./qr-code";
 export { Text, VisuallyHidden } from "./text";
 export { TextLink } from "./text-link";
 export type { Tone } from "./tones";

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { DoacaoBand } from "@/modules/doacao";
 import { SiteFooter, SiteHeader, SkipLink } from "@/shared/layout";
 import { fontVariables } from "@/shared/theme/fonts";
 import "./globals.css";
@@ -20,6 +22,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="conteudo" className="flex-1 py-8 sm:py-12">
           {children}
         </main>
+        <Suspense fallback={null}>
+          <DoacaoBand />
+        </Suspense>
         <SiteFooter />
       </body>
     </html>
