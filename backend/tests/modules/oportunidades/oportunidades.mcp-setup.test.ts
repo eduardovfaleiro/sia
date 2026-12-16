@@ -9,6 +9,25 @@ useTestDatabase();
 const readOnlyUrl = process.env.READONLY_DATABASE_URL ?? '';
 
 describe('enableReadOnlyLogin', () => {
+  test('recusa liberar outro papel que não o sia_leitura', async () => {
+    const adminUrl = new URL(readOnlyUrl);
+    adminUrl.username = 'postgres';
+
+    await assert.rejects(enableReadOnlyLogin(adminUrl.toString()), /só libera o papel sia_leitura/);
+  });
+
+  test('quando falha, a mensagem de erro não leva a senha (ela iria parar no log público do Actions)', async () => {
+    const brokenUrl = new URL(readOnlyUrl);
+    brokenUrl.password = 'senha-secreta%00quebrada';
+
+    const error = await enableReadOnlyLogin(brokenUrl.toString()).then(
+      () => assert.fail('deveria ter falhado'),
+      (reason: unknown) => reason,
+    );
+
+    assert.doesNotMatch(String(error) + JSON.stringify(error, Object.getOwnPropertyNames(error)), /senha-secreta/);
+  });
+
   test('aceita o usuário no formato do pooler do Supabase (papel.projeto) e libera o papel', async (t) => {
     const poolerUrl = new URL(readOnlyUrl);
     poolerUrl.username = `${poolerUrl.username}.projeto`;
