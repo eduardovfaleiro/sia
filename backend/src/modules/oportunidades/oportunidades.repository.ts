@@ -8,7 +8,6 @@ export type StoredOportunidade = {
   title: string;
   link: string;
   publishedAt: Date;
-  contentHtml: string;
   deadline: string | null;
   status: OportunidadeStatus;
   countries: string[] | null;
@@ -27,7 +26,6 @@ export async function findActiveOportunidades({ page, pageSize }: PageRequest): 
       title: oportunidades.title,
       link: oportunidades.link,
       publishedAt: oportunidades.publishedAt,
-      contentHtml: oportunidades.contentHtml,
       deadline: oportunidadesAi.deadline,
       status: oportunidadesAi.status,
       countries: oportunidadesAi.countries,

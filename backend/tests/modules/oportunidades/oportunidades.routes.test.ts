@@ -57,7 +57,6 @@ describe('GET /oportunidades', () => {
       title: 'Edital – Portugal',
       link: makeWordPressPost().link,
       publishedAt: '2026-10-01T12:00:00.000Z',
-      contentHtml: makeWordPressPost().content.rendered,
       deadline: '2999-01-31',
       status: 'aberta',
       countries: ['PT'],
@@ -65,13 +64,12 @@ describe('GET /oportunidades', () => {
       audience: ['graduacao'],
     });
     assert.deepEqual(
-      { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined, contentHtml: undefined },
+      { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined },
       {
         id: 11,
         title: undefined,
         link: undefined,
         publishedAt: undefined,
-        contentHtml: undefined,
         deadline: null,
         status: 'sem_ficha',
         countries: [],
