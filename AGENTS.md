@@ -43,6 +43,13 @@ Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.
 `standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
 do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
 
+**Produção:** front e API na Vercel (um projeto para cada pasta), banco no Supabase e ingestão no GitHub Actions
+(`.github/workflows/ingestao.yml`: todo dia às 06:00 de Brasília e pelo botão *Run workflow*). O workflow aplica as
+migrations e roda a ingestão com os secrets `DATABASE_URL` (escrita, session pooler, porta 5432) e
+`READONLY_DATABASE_URL` (dá login ao `sia_leitura`); a opção `importar_fichas` carrega as fichas do eval, só na
+primeira carga. Na Vercel, a API conecta só como `sia_leitura` (transaction pooler, porta 6543): nada público tem
+credencial de escrita.
+
 Backend (`cd backend`), com o Postgres em Docker:
 
 ```bash
@@ -55,7 +62,6 @@ npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem ac
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
 npm run mcp               # servidor MCP local (stdio, SQL livre) que o cliente de IA inicia; não rode à mão
-npm run mcp:http          # o MCP remoto sozinho na porta 3334 (a API já o serve em /mcp)
 npm run typecheck         # tsc (não há etapa de build)
 npm test                  # todos os testes (node:test), sem rede; precisa do db:up
 npm run test:watch        # roda de novo a cada mudança
@@ -207,8 +213,9 @@ sem `DATABASE_URL`. Os testes usam o `READONLY_DATABASE_URL` do `.env.test` e o 
 
 O **MCP remoto** (`oportunidades.mcp-remote.ts`, montado por `src/remote-mcp.ts`) é o que o público conecta, pela
 página `/conectar-ia`. Ele roda **dentro da API, em `/mcp`** (`src/app.ts`, o mesmo Express que a Vercel publica pelo
-`export default`), e também sozinho na `MCP_PORT` com `npm run mcp:http`. A checagem de Host e o rate limit valem só
-para `/mcp`, e ele é montado antes do `express.json()`, que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada no primeiro pedido e
+`export default`). A checagem de Host e o rate limit valem só para `/mcp`, e ele é montado antes do `express.json()`,
+que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada
+no primeiro pedido e
 reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
 banco. Duas ferramentas: `listar_oportunidades` (o índice em tabela compacta, `colunas` + linhas, sem link e sem texto,
 com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto e link de até 10 ids). O link curto
@@ -245,7 +252,7 @@ de dev.
     termina.
   - O `Pool` tem `connectionTimeoutMillis` (o padrão do `pg` é esperar para sempre) e um handler de `error` (sem ele,
     um erro numa conexão ociosa derruba o processo).
-- **Configuração sem valor padrão:** portas e URLs (`DATABASE_URL`, `PORT`, `MCP_PORT`, `API_URL`, `MCP_PUBLIC_URL`...)
+- **Configuração sem valor padrão:** portas e URLs (`DATABASE_URL`, `PORT`, `API_URL`, `MCP_PUBLIC_URL`...)
   são obrigatórias; se faltarem, o processo para com erro em vez de assumir `localhost:porta` (`src/shared/env.ts`; no
   front, `src/instrumentation.ts` encerra o servidor ao subir). O build do front não precisa delas. `/health` responde 503 se o
   banco estiver fora do ar.

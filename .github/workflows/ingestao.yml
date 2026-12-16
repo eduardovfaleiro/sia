@@ -1,0 +1,49 @@
+name: Ingestão
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      importar_fichas:
+        description: "Carregar as fichas do evals/oportunidades/fichas-haiku-v1.jsonl (só na primeira carga)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ingestao
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingestao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      READONLY_DATABASE_URL: ${{ secrets.READONLY_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci --omit=dev
+
+      - name: Aplica as migrations
+        run: node src/migrate.ts
+
+      - name: Coleta os posts da UFSC
+        run: node src/ingest.ts
+
+      - name: Carrega as fichas
+        if: ${{ inputs.importar_fichas }}
+        run: node src/import-details.ts evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1
