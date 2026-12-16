@@ -228,7 +228,10 @@ com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto 
 (migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
 `sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
 
-A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. A lista (`GET /oportunidades`) responde
+A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. A lista aceita os filtros
+`situacao` (`em_aberto`, que inclui as sem prazo e as sem ficha; `encerradas`; `todas`, o padrão), `pais` (ISO, `FR`) e
+`bolsa=sim`; `GET /oportunidades/filtros` conta cada opção, cada contagem respeitando os outros filtros. No site, os
+filtros ficam na URL (`/?situacao=encerradas&pais=FR&bolsa=sim&pagina=2`), e o padrão é `em_aberto`. A lista (`GET /oportunidades`) responde
 com `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`: a CDN da Vercel guarda cada página por 1 hora
 e a maioria dos pedidos não chega ao banco (só respostas de sucesso; `/health` nunca é cacheado). Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.

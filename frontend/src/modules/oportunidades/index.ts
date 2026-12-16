@@ -6,5 +6,8 @@ export type {
   OportunidadeAudience,
   OportunidadeScholarship,
   OportunidadeStatus,
+  OportunidadeStatusFilter,
+  OportunidadesFilterOptions,
+  OportunidadesFilters,
   OportunidadesPage,
 } from "./oportunidades.types";
