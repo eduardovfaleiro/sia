@@ -9,7 +9,7 @@ import type {
   OportunidadesFilterOptions,
   OportunidadesFilters as Filters,
 } from "../oportunidades.types";
-import { CountrySelect, type CountryOption } from "./country-select";
+import { CountryMenu, type CountryOption } from "./country-menu";
 
 const STATUS_ORDER: OportunidadeStatusFilter[] = ["em_aberto", "todas"];
 
@@ -64,10 +64,11 @@ function countryOptions(filters: Filters, options: OportunidadesFilterOptions | 
     : counts;
 
   return [
-    { value: "", label: "Todos os países", href: hrefFor({ ...filters, country: null }) },
+    { value: "", name: "Todos os países", total: null, href: hrefFor({ ...filters, country: null }) },
     ...listed.map(({ code, total }) => ({
       value: code,
-      label: `${countryName(code)} (${total})`,
+      name: countryName(code),
+      total,
       href: hrefFor({ ...filters, country: code }),
     })),
   ];
@@ -106,7 +107,7 @@ export function OportunidadesFilters({
         <StatusControl filters={filters} options={options} />
         <div>
           <FilterLabel htmlFor="filtro-pais">País</FilterLabel>
-          <CountrySelect id="filtro-pais" options={countryOptions(filters, options)} value={filters.country ?? ""} />
+          <CountryMenu id="filtro-pais" options={countryOptions(filters, options)} value={filters.country ?? ""} />
         </div>
         <ScholarshipToggle filters={filters} />
       </div>
