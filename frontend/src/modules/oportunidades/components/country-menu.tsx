@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 export type CountryOption = { value: string; name: string; total: number | null; href: string };
@@ -14,12 +15,21 @@ type CountryMenuProps = {
 const optionClasses =
   "flex items-center justify-between gap-3 px-3 py-2 font-bold no-underline outline-none hover:bg-accent focus-visible:bg-accent";
 
+function normalize(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
 export function CountryMenu({ id, options, value }: CountryMenuProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
   const selected = options.find((option) => option.value === value) ?? options[0];
+  const matches = options.filter((option) => normalize(option.name).includes(normalize(query)));
 
   useEffect(() => {
     if (!open) return;
@@ -29,27 +39,53 @@ export function CountryMenu({ id, options, value }: CountryMenuProps) {
     }
 
     document.addEventListener("pointerdown", closeOnOutsideClick);
-    containerRef.current?.querySelector<HTMLElement>('[aria-current="true"], a')?.focus();
+    searchRef.current?.focus();
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [open]);
+
+  function toggle() {
+    setQuery("");
+    setOpen((isOpen) => !isOpen);
+  }
 
   function close() {
     setOpen(false);
     buttonRef.current?.focus();
   }
 
-  function moveFocus(event: KeyboardEvent<HTMLUListElement>) {
-    const links = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>("a")];
-    const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+  function links(): HTMLAnchorElement[] {
+    return [...(listRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
+  }
+
+  function handleSearchKeys(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      links()[0]?.focus();
+    }
+    if (event.key === "Enter" && matches[0]) {
+      event.preventDefault();
+      setOpen(false);
+      router.push(matches[0].href, { scroll: false });
+    }
+  }
+
+  function handleListKeys(event: KeyboardEvent<HTMLUListElement>) {
+    const all = links();
+    const current = all.indexOf(document.activeElement as HTMLAnchorElement);
+    if (event.key === "ArrowUp" && current <= 0) {
+      event.preventDefault();
+      searchRef.current?.focus();
+      return;
+    }
     const targets: Record<string, number> = {
-      ArrowDown: Math.min(current + 1, links.length - 1),
-      ArrowUp: Math.max(current - 1, 0),
+      ArrowDown: Math.min(current + 1, all.length - 1),
+      ArrowUp: current - 1,
       Home: 0,
-      End: links.length - 1,
+      End: all.length - 1,
     };
     if (event.key in targets) {
       event.preventDefault();
-      links[targets[event.key]]?.focus();
+      all[targets[event.key]]?.focus();
     }
   }
 
@@ -67,37 +103,56 @@ export function CountryMenu({ id, options, value }: CountryMenuProps) {
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        onClick={() => setOpen((isOpen) => !isOpen)}
+        onClick={toggle}
         className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-control edge-strong bg-surface px-3 text-left font-bold text-ink shadow-raised-sm"
       >
         <span className="truncate">{selected?.name}</span>
         <span aria-hidden="true">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
-        <ul
+        <div
           id={listId}
-          onKeyDown={moveFocus}
-          className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-box edge-strong bg-surface text-ink shadow-raised"
+          className="absolute inset-x-0 top-full z-20 mt-2 rounded-box edge-strong bg-surface text-ink shadow-raised"
         >
-          {options.map((option) => {
-            const current = option.value === value;
-            return (
-              <li key={option.value} className="border-b-2 border-line last:border-b-0">
-                <Link
-                  href={option.href}
-                  scroll={false}
-                  prefetch={false}
-                  aria-current={current ? "true" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={`${optionClasses} ${current ? "bg-accent" : ""}`}
-                >
-                  <span>{option.name}</span>
-                  {option.total !== null && <span className="font-mono font-regular">{option.total}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+          <input
+            ref={searchRef}
+            type="text"
+            enterKeyHint="go"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleSearchKeys}
+            placeholder="Buscar país…"
+            aria-label="Buscar país"
+            autoComplete="off"
+            className="block w-full border-b-2 border-line bg-surface-muted px-3 py-2 font-bold text-ink outline-none placeholder:font-regular placeholder:text-ink-muted focus-visible:bg-accent"
+          />
+          {matches.length > 0 ? (
+            <ul ref={listRef} onKeyDown={handleListKeys} className="max-h-72 overflow-y-auto">
+              {matches.map((option) => {
+                const current = option.value === value;
+                return (
+                  <li key={option.value} className="border-b-2 border-line last:border-b-0">
+                    <Link
+                      href={option.href}
+                      scroll={false}
+                      prefetch={false}
+                      aria-current={current ? "true" : undefined}
+                      onClick={() => setOpen(false)}
+                      className={`${optionClasses} ${current ? "bg-accent" : ""}`}
+                    >
+                      <span>{option.name}</span>
+                      {option.total !== null && <span className="font-mono font-regular">{option.total}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p role="status" className="px-3 py-3 text-caption text-ink-muted">
+              Nenhum país encontrado.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
