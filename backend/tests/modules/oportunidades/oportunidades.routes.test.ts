@@ -35,7 +35,7 @@ function postsPublishedOn(...days: string[]) {
 }
 
 describe('GET /oportunidades', () => {
-  test('lista as abertas primeiro, com a ficha de cada uma', async (t) => {
+  test('lista as oportunidades das mais recentes para as mais antigas, com a ficha de cada uma', async (t) => {
     await ingestWith(t, {
       pages: [
         [
@@ -51,8 +51,8 @@ describe('GET /oportunidades', () => {
 
     const body = await getPage();
 
-    assert.deepEqual(ids(body), [10, 11]);
-    assert.deepEqual(body.items[0], {
+    assert.deepEqual(ids(body), [11, 10]);
+    assert.deepEqual(body.items[1], {
       id: 10,
       title: 'Edital – Portugal',
       link: makeWordPressPost().link,
@@ -64,7 +64,7 @@ describe('GET /oportunidades', () => {
       audience: ['graduacao'],
     });
     assert.deepEqual(
-      { ...body.items[1], title: undefined, link: undefined, publishedAt: undefined },
+      { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined },
       {
         id: 11,
         title: undefined,
@@ -184,13 +184,13 @@ describe('GET /oportunidades com filtros', () => {
   test('pais mostra as oportunidades que incluem o país, mesmo com outros países juntos', async (t) => {
     await seedWithDetails(t);
 
-    assert.deepEqual(ids(await getPage('?pais=FR')), [10, 11]);
+    assert.deepEqual(ids(await getPage('?pais=FR')), [11, 10]);
   });
 
   test('bolsa=sim mostra só as que têm bolsa', async (t) => {
     await seedWithDetails(t);
 
-    assert.deepEqual(ids(await getPage('?bolsa=sim')), [10, 11]);
+    assert.deepEqual(ids(await getPage('?bolsa=sim')), [11, 10]);
   });
 
   test('combina os filtros, e o total e as páginas contam só o que passou', async (t) => {
@@ -212,10 +212,16 @@ describe('GET /oportunidades com filtros', () => {
 });
 
 describe('ordem da lista', () => {
-  test('abertas primeiro, depois as sem prazo e as sem ficha, por fim as encerradas; mais recentes primeiro em cada grupo', async (t) => {
+  test('todas ficam só por data, das mais recentes para as mais antigas', async (t) => {
     await seedWithDetails(t);
 
-    assert.deepEqual(ids(await getPage()), [14, 10, 15, 12, 13, 11]);
+    assert.deepEqual(ids(await getPage('?situacao=todas')), [15, 14, 13, 12, 11, 10]);
+  });
+
+  test('em_aberto põe as abertas primeiro, depois as sem prazo e as sem ficha; mais recentes primeiro em cada grupo', async (t) => {
+    await seedWithDetails(t);
+
+    assert.deepEqual(ids(await getPage('?situacao=em_aberto')), [14, 10, 15, 12]);
   });
 });
 

@@ -24,7 +24,12 @@ export type StoredOportunidade = {
 
 export type PageRequest = { page: number; pageSize: number };
 
-const statusRank = sql`case ${oportunidadesAi.status} when 'aberta' then 0 when 'encerrada' then 2 else 1 end`;
+const openFirst = sql`case when ${oportunidadesAi.status} = 'aberta' then 0 else 1 end`;
+
+function orderFor(status: OportunidadeStatusFilter): SQL[] {
+  const byDate = [desc(oportunidadesAi.publishedAt), desc(oportunidadesAi.id)];
+  return status === 'em_aberto' ? [openFirst, ...byDate] : byDate;
+}
 
 function statusCondition(status: OportunidadeStatusFilter): SQL | undefined {
   if (status === 'em_aberto') return ne(oportunidadesAi.status, 'encerrada');
@@ -62,7 +67,7 @@ export async function findActiveOportunidades(
     })
     .from(oportunidadesAi)
     .where(filtersCondition(filters))
-    .orderBy(statusRank, desc(oportunidadesAi.publishedAt), desc(oportunidadesAi.id))
+    .orderBy(...orderFor(filters.status))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 }

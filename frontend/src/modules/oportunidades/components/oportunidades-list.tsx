@@ -51,17 +51,17 @@ function OutOfRange({ page, totalPages, filters }: { page: number; totalPages: n
   );
 }
 
-function NoResults({ filters }: { filters: Filters }) {
-  if (!filters.country) {
+function NoResults({ filters, options }: { filters: Filters; options: OportunidadesFilterOptions | null }) {
+  if (options?.statuses.todas === 0 && !filters.country && !filters.scholarshipOnly) {
     return <Notice title="Nenhuma oportunidade encontrada">Ainda não há oportunidades coletadas.</Notice>;
   }
 
   return (
-    <Notice title="Nenhuma oportunidade para esse país">
+    <Notice title="Nenhuma oportunidade com esses filtros">
       <Stack gap="sm" align="start">
-        <Text>Escolha outro país na lista.</Text>
+        <Text>Tente outro país, desligue a bolsa ou escolha a situação “Todas”.</Text>
         <ButtonLink href={hrefFor(DEFAULT_FILTERS)} tone="secondary" size="sm">
-          Ver todos os países
+          Limpar filtros
         </ButtonLink>
       </Stack>
     </Notice>
@@ -92,7 +92,7 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
     return (
       <Stack gap="lg">
         {panel}
-        <NoResults filters={filters} />
+        <NoResults filters={filters} options={options} />
       </Stack>
     );
   }
@@ -114,7 +114,7 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
           {result.total} {result.total === 1 ? "oportunidade" : "oportunidades"} · página {result.page} de{" "}
           {result.totalPages}
         </Text>
-        {hasActiveFilters(filters) && <TextLink href={hrefFor(DEFAULT_FILTERS)}>Ver todos os países</TextLink>}
+        {hasActiveFilters(filters) && <TextLink href={hrefFor(DEFAULT_FILTERS)}>Limpar filtros</TextLink>}
       </Cluster>
       <Stack as="ol" gap="lg" aria-label="Oportunidades">
         {result.items.map((oportunidade) => (

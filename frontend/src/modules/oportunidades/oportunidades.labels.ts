@@ -1,5 +1,10 @@
 import type { Tone } from "@/shared/ui";
-import type { OportunidadeAudience, OportunidadeScholarship, OportunidadeStatus } from "./oportunidades.types";
+import type {
+  OportunidadeAudience,
+  OportunidadeScholarship,
+  OportunidadeStatus,
+  OportunidadeStatusFilter,
+} from "./oportunidades.types";
 
 export const statusLabels: Record<OportunidadeStatus, string> = {
   aberta: "Aberta",
@@ -26,4 +31,10 @@ export const audienceLabels: Record<OportunidadeAudience, string> = {
   pos_graduacao: "Pós-graduação",
   docentes_pesquisadores: "Docentes e pesquisadores",
   outros: "Outros",
+};
+
+export const statusFilterLabels: Record<OportunidadeStatusFilter, string> = {
+  em_aberto: "Em aberto",
+  encerradas: "Encerradas",
+  todas: "Todas",
 };
