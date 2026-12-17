@@ -27,9 +27,7 @@ export type OportunidadesPage = {
 export type OportunidadeStatusFilter = "em_aberto" | "encerradas" | "todas";
 
 export type OportunidadesFilters = {
-  status: OportunidadeStatusFilter;
   country: string | null;
-  scholarshipOnly: boolean;
 };
 
 export type CountryCount = { code: string; total: number };

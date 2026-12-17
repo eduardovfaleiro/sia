@@ -231,8 +231,9 @@ com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto 
 
 A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. A lista aceita os filtros
 `situacao` (`em_aberto`, que inclui as sem prazo e as sem ficha; `encerradas`; `todas`, o padrão), `pais` (ISO, `FR`) e
-`bolsa=sim`; `GET /oportunidades/filtros` conta cada opção, cada contagem respeitando os outros filtros. No site, os
-filtros ficam na URL (`/?situacao=todas&pais=FR&bolsa=sim&pagina=2`); ele oferece só `em_aberto` (o padrão) e `todas`. A lista (`GET /oportunidades`) responde
+`bolsa=sim`; `GET /oportunidades/filtros` conta cada opção, cada contagem respeitando os outros filtros. A ordem é
+abertas, depois sem prazo e sem ficha, por fim encerradas; dentro de cada grupo, as mais recentes primeiro. O site usa só
+o filtro de país, na URL (`/?pais=FR&pagina=2`). A lista (`GET /oportunidades`) responde
 com `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`: a CDN da Vercel guarda cada página por 1 hora
 e a maioria dos pedidos não chega ao banco (só respostas de sucesso; `/health` nunca é cacheado). Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
 de dev.
