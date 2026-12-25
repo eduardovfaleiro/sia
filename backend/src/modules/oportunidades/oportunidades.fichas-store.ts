@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
 import { isResultPost } from './oportunidades.documents.ts';
 import type { Ficha } from './oportunidades.ficha.ts';
@@ -52,14 +52,40 @@ export async function countPendingFichas(version: string): Promise<number> {
   return (await listCurrent()).filter((row) => isPending(row, version)).length;
 }
 
-export async function findPublications(ids: number[]): Promise<(PendingFicha & { savedVersion: string | null })[]> {
+export type StoredSources = { savedVersion: string | null; savedSourcesHash: string | null };
+
+export async function findPublications(ids: number[]): Promise<(PendingFicha & StoredSources)[]> {
   const wanted = new Set(ids);
   const rows = (await listCurrent()).filter((row) => wanted.has(row.id));
-  const versions = new Map(rows.map((row) => [row.id, row.savedSourcesHash === row.sourcesHash ? row.version : null]));
-  return (await loadContents(rows)).map((publication) => ({
-    ...publication,
-    savedVersion: versions.get(publication.id)!,
-  }));
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  return (await loadContents(rows)).map((publication) => {
+    const { version, savedSourcesHash } = rowsById.get(publication.id)!;
+    return { ...publication, savedVersion: version, savedSourcesHash };
+  });
+}
+
+export async function findPublicationIds(): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ id: oportunidades.id, source: oportunidadesRaw.source, wpId: oportunidadesRaw.wpId })
+    .from(oportunidades)
+    .innerJoin(oportunidadesRaw, eq(oportunidadesRaw.id, oportunidades.id))
+    .where(isNull(oportunidades.removedAt));
+  return new Map(rows.map((row) => [`${row.source}:${row.wpId}`, row.id]));
+}
+
+export async function findCurrentFichas(version: string) {
+  const rows = await db
+    .select({ source: oportunidadesRaw.source, wpId: oportunidadesRaw.wpId, stored: getTableColumns(oportunidadesDetails) })
+    .from(oportunidades)
+    .innerJoin(oportunidadesRaw, eq(oportunidadesRaw.id, oportunidades.id))
+    .innerJoin(oportunidadesDetails, eq(oportunidadesDetails.opportunityId, oportunidades.id))
+    .where(and(isNull(oportunidades.removedAt), eq(oportunidadesDetails.schemaVersion, version)))
+    .orderBy(oportunidadesRaw.source, oportunidadesRaw.wpId);
+
+  return rows.map(({ source, wpId, stored }) => {
+    const { opportunityId, extractedAt, rawHash, sourcesHash, model, schemaVersion, ...ficha } = stored;
+    return { source, wpId, rawHash, sourcesHash, model, version: schemaVersion, ficha };
+  });
 }
 
 export async function findLinkablePublications(): Promise<LinkablePublication[]> {
@@ -94,12 +120,15 @@ export async function findLinkablePublications(): Promise<LinkablePublication[]>
 }
 
 export async function savePrincipals(tx: Transaction, principals: Map<number, number | null>): Promise<void> {
-  for (const [id, principalId] of principals) {
-    await tx
-      .update(oportunidades)
-      .set({ principalId })
-      .where(and(eq(oportunidades.id, id), sql`${oportunidades.principalId} is distinct from ${principalId}::int`));
-  }
+  if (principals.size === 0) return;
+
+  const pairs = JSON.stringify(Array.from(principals, ([id, principal_id]) => ({ id, principal_id })));
+  await tx.execute(sql`
+    update oportunidades
+    set principal_id = pares.principal_id
+    from jsonb_to_recordset(${pairs}::jsonb) as pares(id int, principal_id int)
+    where oportunidades.id = pares.id and oportunidades.principal_id is distinct from pares.principal_id
+  `);
 }
 
 async function listCurrent() {

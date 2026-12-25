@@ -88,13 +88,17 @@ export async function importFichas(directory: string, model: string): Promise<Im
       continue;
     }
     const publication = stored.get(key);
-    const problem = findPublicationProblem(publication, item.sourcesHash);
+    const problem =
+      findPublicationProblem(publication) ??
+      (publication!.sourcesHash === item.sourcesHash
+        ? undefined
+        : 'a publicação ou os documentos mudaram desde a exportação');
     if (problem) {
       refused.push({ id: item.id, reasons: [problem] });
-    } else if (publication!.savedVersion === FICHA_VERSION) {
+    } else if (publication!.savedVersion === FICHA_VERSION && publication!.savedSourcesHash === item.sourcesHash) {
       summary.alreadySaved++;
     } else {
-      const reasons = await saveFirstValid(publication!, candidates, model);
+      const reasons = await saveFirstValid(publication!, candidates, { model, sourcesHash: item.sourcesHash });
       if (reasons) refused.push({ id: item.id, reasons });
       else summary.saved++;
     }
@@ -139,17 +143,16 @@ async function readAnswers(directory: string) {
   return { answers, refused };
 }
 
-function findPublicationProblem(publication: Publication | undefined, exportedSourcesHash: string): string | undefined {
+export function findPublicationProblem(publication: Publication | undefined): string | undefined {
   if (!publication) return 'a publicação não está mais no site';
   if (isResultPost(publication.title)) return 'é publicação de resultado';
-  if (publication.sourcesHash !== exportedSourcesHash) return 'a publicação ou os documentos mudaram desde a exportação';
   return undefined;
 }
 
-async function saveFirstValid(
+export async function saveFirstValid(
   publication: Publication,
   candidates: unknown[],
-  model: string,
+  { model, sourcesHash }: { model: string; sourcesHash: string },
 ): Promise<string[] | undefined> {
   const { sourceText } = buildExtractionMessages(toExtractionInput(publication));
   let reasons: string[] | undefined;
@@ -157,7 +160,7 @@ async function saveFirstValid(
   for (const candidate of candidates) {
     try {
       const ficha = parseFicha(candidate, sourceText);
-      const { id, rawHash, sourcesHash } = publication;
+      const { id, rawHash } = publication;
       await saveFicha(id, ficha, { model, version: FICHA_VERSION, rawHash, sourcesHash });
       return undefined;
     } catch (error) {

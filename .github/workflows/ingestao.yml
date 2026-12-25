@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       importar_fichas:
-        description: "Carregar as fichas do evals/oportunidades/fichas-haiku-v1.jsonl (só na primeira carga)"
+        description: "Carregar as fichas do evals/oportunidades (v1 e, se existir, v2; só na primeira carga)"
         type: boolean
         default: false
 
@@ -20,7 +20,7 @@ permissions:
 jobs:
   ingestao:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
@@ -47,6 +47,10 @@ jobs:
       - name: Carrega as fichas
         if: ${{ inputs.importar_fichas }}
         run: node src/import-details.ts evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1
+
+      - name: Carrega as fichas v2
+        if: ${{ inputs.importar_fichas && hashFiles('backend/evals/oportunidades/fichas-v2.jsonl') != '' }}
+        run: node src/fichas-load.ts evals/oportunidades/fichas-v2.jsonl
 
       - name: Extrai as fichas das publicações novas
         env:
