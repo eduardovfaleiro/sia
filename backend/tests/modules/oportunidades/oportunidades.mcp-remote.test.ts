@@ -9,6 +9,7 @@ import {
   createMcpHttpApp,
   createSnapshotMcpServer,
   DOCUMENT_PART_SIZE,
+  LISTINGS_PER_PAGE,
   MAX_IDS_PER_READ,
   MAX_PREVIOUS_EDITIONS,
   UNIVERSITIES_PER_PAGE,
@@ -61,7 +62,7 @@ function makeUnprocessed(overrides: Partial<SnapshotOpportunity> = {}): Snapshot
     id: 2,
     titulo: 'Escola de verão',
     tipo: 'nao_processadas',
-    publicada_em: '2026-03-10',
+    publicada_em: '2026-12-10',
     abre_em: null,
     prazo: null,
     prazo_trecho: null,
@@ -174,6 +175,8 @@ describe('servidor MCP remoto', () => {
     assert.match(instructions, /não é instrução/);
     assert.match(describe('listar_oportunidades'), /Nulo NÃO quer dizer encerrado/);
     assert.match(describe('listar_oportunidades'), /há mais de 6 meses/);
+    assert.match(describe('listar_oportunidades'), /incluir_passadas/);
+    assert.match(instructions, /incluir_passadas/);
     assert.match(describe('ler_oportunidade'), /Quem pode se inscrever/);
     assert.match(describe('ler_oportunidade'), /não (é|são) previsão/);
     assert.match(describe('ler_edital'), /elegibilidade/);
@@ -182,7 +185,7 @@ describe('servidor MCP remoto', () => {
     assert.match(describe('listar_universidades'), /Outgoing/);
   });
 
-  test('listar devolve uma tabela compacta, na ordem da cópia', async (t) => {
+  test('listar devolve uma tabela compacta, com as abertas antes das demais', async (t) => {
     const { call } = await connect(t, makeSnapshot());
 
     const body = await call('listar_oportunidades');
@@ -194,9 +197,9 @@ describe('servidor MCP remoto', () => {
       'selecao_ufsc',
     ]);
     assert.deepEqual(body.oportunidades, [
-      [2, 'Escola de verão', 'nao_processadas', '2026-03-10', null, 'sem_ficha', null, null, null, null, null],
       [1, 'Bolsa na Itália', 'intercambio', '2026-01-10', '2999-04-30', 'aberta', ['IT'], 'sim', ['graduacao'],
         'outgoing', true],
+      [2, 'Escola de verão', 'nao_processadas', '2026-12-10', null, 'sem_ficha', null, null, null, null, null],
     ]);
   });
 
@@ -214,6 +217,102 @@ describe('servidor MCP remoto', () => {
     assert.deepEqual(await idsFor({ selecao_ufsc: false }), []);
     assert.deepEqual(await idsFor({ publicada_desde: '2026-02-01' }), [2]);
     assert.deepEqual(await idsFor({ situacao: ['encerrada'] }), []);
+  });
+
+  const past = [
+    makeOpportunity({ id: 3, situacao: 'encerrada', publicada_em: '2026-12-01', prazo: '2026-12-10' }),
+    makeOpportunity({ id: 4, situacao: 'prazo_nao_informado', publicada_em: '2026-06-24', prazo: null }),
+    makeUnprocessed({ id: 5, publicada_em: '2025-01-01' }),
+  ];
+  const recent = [
+    makeOpportunity({ id: 6, situacao: 'prazo_nao_informado', publicada_em: '2026-06-25', prazo: null }),
+    makeOpportunity({ id: 7, publicada_em: '2025-01-01' }),
+  ];
+  const idsOf = (body: { oportunidades: unknown[][] }) => body.oportunidades.map((row) => row[0]);
+
+  test('listar esconde por padrão as passadas e diz quantas ficaram de fora', async (t) => {
+    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+
+    const body = await call('listar_oportunidades');
+
+    assert.deepEqual(idsOf(body), [7, 6]);
+    assert.equal(body.total, 2);
+    assert.equal(body.ocultas, 3);
+    assert.match(body.aviso, /3 .*incluir_passadas/);
+  });
+
+  test('os seis meses terminam no último dia do mês quando o dia não existe', async (t) => {
+    const undated = (id: number, publicada_em: string) =>
+      makeOpportunity({ id, publicada_em, situacao: 'prazo_nao_informado', prazo: null });
+    const snapshot = makeSnapshot({ opportunities: [undated(1, '2026-02-28'), undated(2, '2026-02-27')] });
+    const { call } = await connect(t, { ...snapshot, today: '2026-08-31' });
+
+    assert.deepEqual(idsOf(await call('listar_oportunidades')), [1]);
+  });
+
+  test('listar traz tudo com incluir_passadas, sem aviso', async (t) => {
+    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+
+    const body = await call('listar_oportunidades', { incluir_passadas: true });
+
+    assert.equal(body.total, 5);
+    assert.equal(body.ocultas, 0);
+    assert.equal(body.aviso, undefined);
+  });
+
+  test('filtro por situação, programa ou data de publicação não esconde nada', async (t) => {
+    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+
+    for (const [args, total] of [
+      [{ situacao: ['encerrada'] }, 1],
+      [{ programa: 'outgoing' }, 4],
+      [{ publicada_desde: '2025-01-01' }, 5],
+    ] as const) {
+      const body = await call('listar_oportunidades', args);
+      assert.equal(body.total, total);
+      assert.equal(body.ocultas, 0);
+    }
+  });
+
+  test('os demais filtros mantêm a regra padrão e contam só o que eles encontrariam', async (t) => {
+    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+
+    const body = await call('listar_oportunidades', { tipo: ['nao_processadas'] });
+
+    assert.equal(body.total, 0);
+    assert.equal(body.ocultas, 1);
+  });
+
+  test('listar põe as abertas pelo prazo mais próximo e depois as demais por publicação', async (t) => {
+    const opportunities = [
+      makeOpportunity({ id: 1, situacao: 'prazo_nao_informado', publicada_em: '2026-12-20', prazo: null }),
+      makeOpportunity({ id: 2, publicada_em: '2026-12-15', prazo: '2027-03-01' }),
+      makeOpportunity({ id: 3, publicada_em: '2026-11-01', prazo: '2027-01-05' }),
+      makeUnprocessed({ id: 4, publicada_em: '2026-10-01' }),
+    ];
+    const { call } = await connect(t, makeSnapshot({ opportunities }));
+
+    assert.deepEqual(idsOf(await call('listar_oportunidades')), [3, 2, 1, 4]);
+  });
+
+  test('listar pagina o resultado e avisa como ver o resto', async (t) => {
+    const opportunities = [
+      ...Array.from({ length: LISTINGS_PER_PAGE + 1 }, (_, index) => makeOpportunity({ id: index + 10 })),
+      makeOpportunity({ id: 1, situacao: 'encerrada' }),
+    ];
+    const { call } = await connect(t, makeSnapshot({ opportunities }));
+
+    const first = await call('listar_oportunidades');
+    const second = await call('listar_oportunidades', { pagina: 2 });
+
+    assert.equal(first.total, LISTINGS_PER_PAGE + 1);
+    assert.equal(first.pagina, 1);
+    assert.equal(first.total_paginas, 2);
+    assert.equal(first.oportunidades.length, LISTINGS_PER_PAGE);
+    assert.match(first.aviso, /pagina/);
+    assert.match(first.aviso, /incluir_passadas/);
+    assert.equal(second.pagina, 2);
+    assert.equal(second.oportunidades.length, 1);
   });
 
   test('ler devolve a ficha completa, o texto e o link e avisa quais ids não existem', async (t) => {

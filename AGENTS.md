@@ -268,7 +268,9 @@ que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view 
 no primeiro pedido e
 reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
 banco. Quatro ferramentas: `listar_oportunidades` (o índice
-em tabela compacta, `colunas` + linhas, sem link e sem texto, com filtros opcionais), `ler_oportunidade` (ficha, texto,
+em tabela compacta, `colunas` + linhas, sem link e sem texto, com filtros opcionais, 100 por página; por padrão só as
+abertas e as sem prazo publicadas há no máximo 6 meses, a regra do "Em aberto" do site, com as demais contadas em
+`ocultas` e visíveis com `incluir_passadas`), `ler_oportunidade` (ficha, texto,
 fontes, link e edições anteriores de até 10 ids), `ler_edital` (o texto de um PDF, em partes) e `listar_universidades`
 (os convênios). O `id` é o interno da view, não o número do post no site: o endereço é o da coluna `link` (não há link
 curto `?p=`). Na frente: validação do `Host`
