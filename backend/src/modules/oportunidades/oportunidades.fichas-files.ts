@@ -61,7 +61,11 @@ export async function exportFichas(
   };
 }
 
-export async function importFichas(directory: string, model: string): Promise<ImportSummary> {
+export async function importFichas(
+  directory: string,
+  model: string,
+  { replace = false }: { replace?: boolean } = {},
+): Promise<ImportSummary> {
   const manifest = manifestSchema.parse(JSON.parse(await readFile(join(directory, MANIFEST_FILE), 'utf8')));
   if (manifest.fichaVersion !== FICHA_VERSION) {
     throw new Error(
@@ -95,7 +99,7 @@ export async function importFichas(directory: string, model: string): Promise<Im
         : 'a publicação ou os documentos mudaram desde a exportação');
     if (problem) {
       refused.push({ id: item.id, reasons: [problem] });
-    } else if (publication!.savedVersion === FICHA_VERSION && publication!.savedSourcesHash === item.sourcesHash) {
+    } else if (!replace && publication!.savedVersion === FICHA_VERSION && publication!.savedSourcesHash === item.sourcesHash) {
       summary.alreadySaved++;
     } else {
       const reasons = await saveFirstValid(publication!, candidates, { model, sourcesHash: item.sourcesHash });

@@ -117,6 +117,22 @@ describe('importFichas', () => {
     assert.deepEqual(await db.select().from(oportunidadesDetails), rows);
   });
 
+  test('com replace, a resposta nova substitui a ficha já gravada', async (t) => {
+    await seed(t);
+    const directory = await folder();
+    await exportAll(directory);
+    const id = await idOf(1);
+    await answer(directory, 'resposta-001.json', { [id]: makeFicha({ summary: 'Antiga' }) });
+    await importFichas(directory, 'm');
+    await answer(directory, 'resposta-002.json', { [id]: makeFicha({ summary: 'Nova' }) });
+
+    const summary = await importFichas(directory, 'm', { replace: true });
+
+    assert.deepEqual([summary.saved, summary.alreadySaved], [1, 0]);
+    const [row] = await db.select().from(oportunidadesDetails);
+    assert.equal(row?.summary, 'Nova');
+  });
+
   test('recusa ficha inválida e id de fora, e aceita a correção num arquivo posterior', async (t) => {
     await seed(t);
     const directory = await folder();
