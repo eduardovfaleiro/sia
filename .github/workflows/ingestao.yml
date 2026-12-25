@@ -47,3 +47,16 @@ jobs:
       - name: Carrega as fichas
         if: ${{ inputs.importar_fichas }}
         run: node src/import-details.ts evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1
+
+      - name: Extrai as fichas das publicações novas
+        env:
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_EXTRA_BODY: ${{ secrets.AI_EXTRA_BODY }}
+        run: node src/extract-fichas.ts
+
+      - name: Coleta as universidades conveniadas
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: node src/ingest-universidades.ts

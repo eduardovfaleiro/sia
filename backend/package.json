@@ -20,6 +20,9 @@
     "schedule": "node --env-file-if-exists=.env src/schedule.ts",
     "reprocess": "node --env-file-if-exists=.env src/reprocess.ts",
     "import-details": "node --env-file-if-exists=.env src/import-details.ts",
+    "extract-fichas": "node --env-file-if-exists=.env src/extract-fichas.ts",
+    "fichas:export": "node --env-file-if-exists=.env src/fichas-export.ts",
+    "fichas:import": "node --env-file-if-exists=.env src/fichas-import.ts",
     "mcp": "node --env-file-if-exists=.env src/mcp.ts",
     "db:readonly-login": "node --env-file-if-exists=.env src/enable-readonly-login.ts",
     "eval:fichas": "node --env-file-if-exists=.env src/eval-fichas.ts"

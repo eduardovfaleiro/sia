@@ -114,8 +114,8 @@ const SYSTEM_PROMPT = [
   '  - Prorrogação: vale a data nova, mesmo que o edital ainda mostre a antiga.',
   '  - Sem ano escrito, deduza pela data de publicação.',
   '- deadlineEvidence: trecho copiado literalmente da fonte que cita o dia do deadline; null se deadline for null.',
-  '- countries: lista de códigos ISO 3166-1 alfa-2 dos países da oportunidade, sem repetição.',
-  `- scholarship: ${SCHOLARSHIP_VALUES.join(' | ')}. sim: há bolsa ou auxílio em dinheiro para quem participa. nao: a participação é paga, mesmo com desconto. Curso apenas gratuito e prêmio não são bolsa.`,
+  '- countries: lista de códigos ISO 3166-1 alfa-2 dos países onde a oportunidade acontece, sem repetição. Atividade online: o país da instituição que oferece (Brasil é BR).',
+  `- scholarship: ${SCHOLARSHIP_VALUES.join(' | ')}. sim: quem participa recebe algum apoio (bolsa, auxílio, passagens, hospedagem, refeições ou isenção de taxas), mesmo que pague outros custos. nao: a participação é paga, mesmo com desconto. Curso online ou de idiomas apenas gratuito e prêmio não são bolsa: nao_informado.`,
   `- audience: lista de ${AUDIENCE_VALUES.join(' | ')}.`,
   `- languages: lista de ${LANGUAGE_VALUES.join(' | ')}. Idiomas ensinados ou certificados; só quando kind é cursos_descontos, senão [].`,
   '- online: true só se a atividade é toda à distância. Híbrido ou não dito: false.',
@@ -137,9 +137,11 @@ const SYSTEM_PROMPT = [
   ),
 ].join('\n');
 
-export async function extractFicha(client: AiClient, input: ExtractionInput): Promise<Extraction> {
-  if (isResultPost(input.title)) throw new ResultPostError(input.title);
-
+export function buildExtractionMessages(input: ExtractionInput): {
+  messages: AiMessage[];
+  sourceText: string;
+  truncated: boolean;
+} {
   const sourceText = buildSourceText(input);
   const messages: AiMessage[] = [
     { role: 'system', content: SYSTEM_PROMPT },
@@ -148,6 +150,13 @@ export async function extractFicha(client: AiClient, input: ExtractionInput): Pr
       content: `Link: ${input.link}\nPublicada em: ${input.publishedAt}\n<fonte>\n${sourceText}\n</fonte>`,
     },
   ];
+  return { messages, sourceText, truncated: isTruncated(input, sourceText) };
+}
+
+export async function extractFicha(client: AiClient, input: ExtractionInput): Promise<Extraction> {
+  if (isResultPost(input.title)) throw new ResultPostError(input.title);
+
+  const { messages, sourceText } = buildExtractionMessages(input);
   const usage: AiUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
 
   for (let attempt = 1; ; attempt++) {
@@ -184,6 +193,16 @@ function buildSourceText({ title, text, documents }: ExtractionInput): string {
     if (body) source += header + body;
   }
   return source;
+}
+
+function isTruncated({ documents }: ExtractionInput, sourceText: string): boolean {
+  if (sourceText.includes(OMISSION_MARK)) return true;
+  return documents.some(
+    (document) =>
+      !isResultPost(document.title) &&
+      document.text !== '' &&
+      !sourceText.includes(removeDelimiters(`## Documento: ${document.title}\n${document.url}\n`)),
+  );
 }
 
 function removeDelimiters(text: string): string {
