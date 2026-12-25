@@ -110,7 +110,7 @@ const SYSTEM_PROMPT = [
   '- opensAt: AAAA-MM-DD ou null. Início das inscrições; nunca depois de deadline.',
   '- deadline: AAAA-MM-DD ou null. O dia em que o estudante perde a chance se não fizer nada. Resultado, recurso, nomeação, pagamento posterior, data do evento e início não contam.',
   '  - Várias etapas (ex.: resumo e depois trabalho completo): o prazo da PRIMEIRA etapa obrigatória.',
-  '  - Várias janelas de inscrição independentes: a primeira que ainda não tinha passado na data de publicação; opensAt é o início dessa mesma janela.',
+  '  - Várias janelas de inscrição independentes (perder uma não impede a outra): o fim da ÚLTIMA janela; opensAt é o início da primeira.',
   '  - Prorrogação: vale a data nova, mesmo que o edital ainda mostre a antiga.',
   '  - Sem ano escrito, deduza pela data de publicação.',
   '- deadlineEvidence: trecho copiado literalmente da fonte que cita o dia do deadline; null se deadline for null.',

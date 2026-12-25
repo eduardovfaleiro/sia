@@ -22,8 +22,8 @@ desconhecido é recusado.
 | `kind` | `intercambio`, `cursos_descontos`, `eventos_premios` ou `null` | `intercambio`: semestre fora, summer school presencial, estágio ou graduação no exterior. `cursos_descontos`: idiomas, cursos online, proficiência, descontos. `eventos_premios`: congressos, palestras, concursos, chamadas de trabalhos. Obrigatório em abertura e retificação. |
 | `program` | `elap`, `outgoing`, `escala_grado`, `uhk`, `rwu`, `offenburg`, `phw` ou `null` | Bolsa específica vence o programa geral (RWU dentro do Outgoing é `rwu`). |
 | `ufscSelection` | booleano | A inscrição ou a seleção passa pela UFSC/SINTER, mesmo que a escolha final seja de fora. |
-| `opensAt` | `AAAA-MM-DD` ou `null` | Início das inscrições (da janela escolhida em `deadline`). Não pode ser depois do prazo. |
-| `deadline` | `AAAA-MM-DD` ou `null` | O dia em que o estudante perde a chance se não fizer nada. Com várias etapas, o prazo da **primeira etapa obrigatória**; com janelas de inscrição independentes, o da primeira que não tinha passado na data de publicação. Prorrogado: a data nova. Resultado, recurso, nomeação, pagamento posterior, evento e início não contam. |
+| `opensAt` | `AAAA-MM-DD` ou `null` | Início das inscrições (com várias janelas, o da primeira). Não pode ser depois do prazo. |
+| `deadline` | `AAAA-MM-DD` ou `null` | O dia em que o estudante perde a chance se não fizer nada. Com várias etapas, o prazo da **primeira etapa obrigatória**; com janelas de inscrição independentes, o fim da **última**. Prorrogado: a data nova. Resultado, recurso, nomeação, pagamento posterior, evento e início não contam. |
 | `deadlineEvidence` | trecho literal ou `null` | Obrigatório com `deadline`, proibido sem. Tem que existir no texto (ignorando espaços, caixa e Markdown) e citar o dia do prazo (e o ano, se escrever o ano). |
 | `countries` | códigos ISO 3166-1 alfa-2, sem repetição | Mesma regra da v1. |
 | `scholarship` | `sim`, `nao`, `nao_informado` | Mesma regra da v1. |

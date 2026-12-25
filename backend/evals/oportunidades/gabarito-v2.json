@@ -52,8 +52,8 @@
       "program": "outgoing",
       "ufscSelection": true,
       "opensAt": "2026-02-01",
-      "deadline": "2026-05-31",
-      "deadlineEvidence": "de 1º de fevereiro a 31 de maio",
+      "deadline": "2026-11-15",
+      "deadlineEvidence": "de 1º de agosto a 15 de novembro de 2026",
       "countries": [],
       "scholarship": "nao_informado",
       "audience": [
@@ -67,14 +67,14 @@
       "eligibleCourses": [],
       "steps": [
         "Ler o edital",
-        "Candidatar-se no sistema de inscrição online da UFSC de 1º de fevereiro a 31 de maio de 2026, para intercâmbio em 2026.2, dentro do prazo da instituição de destino",
+        "Primeira janela: de 1º de fevereiro a 31 de maio de 2026, para intercâmbio em 2026.2, dentro do prazo da instituição de destino",
         "Segunda janela: de 1º de agosto a 15 de novembro de 2026, para intercâmbio em 2027.1"
       ],
       "vacancies": null,
       "contact": "outgoing.sinter@contato.ufsc.br",
       "applyUrl": null
     },
-    "note": "Duas janelas independentes (1/2 a 31/5 e 1/8 a 15/11/2026): vale a primeira que não tinha passado na publicação."
+    "note": "Duas janelas independentes (1/2 a 31/5 e 1/8 a 15/11/2026): vale o fim da última; as duas ficam em steps."
   },
   {
     "source": "sinter",
