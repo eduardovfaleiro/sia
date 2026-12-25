@@ -22,7 +22,7 @@ desconhecido é recusado.
 | `kind` | `intercambio`, `cursos_descontos`, `eventos_premios` ou `null` | `intercambio`: semestre fora, summer school presencial, estágio ou graduação no exterior. `cursos_descontos`: idiomas, cursos online, proficiência, descontos. `eventos_premios`: congressos, palestras, concursos, chamadas de trabalhos e atividades na UFSC sem viagem, como apadrinhar estudantes estrangeiros. Obrigatório em abertura e retificação. |
 | `program` | `elap`, `outgoing`, `escala_grado`, `uhk`, `rwu`, `offenburg`, `phw` ou `null` | Bolsa específica vence o programa geral (RWU dentro do Outgoing é `rwu`). Só na inscrição do próprio programa: atendimento de dúvidas ou bolsa de universidade fora da lista é `null`. |
 | `ufscSelection` | booleano | A inscrição ou a seleção passa pela UFSC/SINTER, mesmo que a escolha final seja de fora. |
-| `opensAt` | `AAAA-MM-DD` ou `null` | Início das inscrições (com várias janelas, o da primeira). Não pode ser depois do prazo. |
+| `opensAt` | `AAAA-MM-DD` ou `null` | Início das inscrições (com várias janelas, o da primeira). Não pode ser depois do prazo. "Prazos variam entre A e B" não informa a abertura. |
 | `deadline` | `AAAA-MM-DD` ou `null` | O dia em que o estudante perde a chance se não fizer nada. Com várias etapas, o prazo da **primeira etapa obrigatória**; com janelas de inscrição independentes, o fim da **última**. Evento com data marcada e sem prazo de inscrição: o último dia do evento. Prorrogado: a data nova. Resultado, recurso, nomeação, pagamento posterior e início das aulas não contam. |
 | `deadlineEvidence` | trecho literal ou `null` | Obrigatório com `deadline`, proibido sem. Tem que existir no texto (ignorando espaços, caixa e Markdown) e citar o dia do prazo (e o ano, se escrever o ano). |
 | `countries` | códigos ISO 3166-1 alfa-2, sem repetição | Mesma regra da v1. |
@@ -31,11 +31,11 @@ desconhecido é recusado.
 | `languages` | `ingles`, `espanhol`, `frances`, `alemao`, `italiano`, `mandarim`, `portugues`, `outro` | Idiomas ensinados ou certificados; só em `cursos_descontos`. |
 | `online` | booleano | A atividade é toda à distância. Híbrido ou não dito: `false`. |
 | `summary` | uma frase | Sempre preenchido. Sem nomes de estudantes. |
-| `benefits` | lista | O que a oportunidade cobre. |
-| `eligibility` | uma frase ou `null` | Quem pode. |
+| `benefits` | lista | O que a pessoa recebe, nunca o que ela paga. |
+| `eligibility` | uma frase ou `null` | Quem pode, com os mínimos que eliminam candidatos (nota ou índice, idioma, área). |
 | `eligibleCourses` | lista | Cursos da UFSC aceitos; vazia se não restringe. |
-| `steps` | lista | Como se inscrever. As datas das outras etapas ou janelas ficam aqui. |
-| `vacancies` | inteiro positivo ou `null` | Número de vagas. |
+| `steps` | lista | Como se inscrever. As datas das outras etapas ou janelas ficam aqui, e os custos do participante no item "Por sua conta: ...". |
+| `vacancies` | inteiro positivo ou `null` | Número de vagas; `null` se o total é nacional ou dividido com outras instituições. |
 | `contact` | e-mail ou `null` | E-mail da organização que aparece no texto (pode ser gmail), nunca o de um estudante. |
 | `applyUrl` | `http(s)` ou `null` | Onde se inscrever, presente no texto (o `;jsessionid=...` pode ser cortado). Página só de informação ou edital não conta. |
 
