@@ -1,11 +1,46 @@
 import {
   countActiveOportunidades,
   countByCountry,
-  countByStatus,
+  countByLanguage,
+  countOptions,
   findActiveOportunidades,
+  findOportunidadeById,
+  findPreviousEditions,
   type PageRequest,
+  type StoredOportunidade,
 } from './oportunidades.repository.ts';
-import type { OportunidadesFilterOptions, OportunidadesFilters, OportunidadesPage } from './oportunidades.types.ts';
+import type { OpportunitySource } from './oportunidades.schema.ts';
+import type {
+  Oportunidade,
+  OportunidadeDetail,
+  OportunidadeSource,
+  OportunidadesFilterOptions,
+  OportunidadesFilters,
+  OportunidadesPage,
+} from './oportunidades.types.ts';
+
+function toOportunidade(stored: StoredOportunidade): Oportunidade {
+  return {
+    id: stored.id,
+    title: stored.title,
+    kind: stored.kind,
+    summary: stored.summary,
+    publishedAt: stored.publishedAt,
+    opensAt: stored.opensAt,
+    deadline: stored.deadline,
+    status: stored.status,
+    countries: stored.countries ?? [],
+    scholarship: stored.scholarship,
+    audience: stored.audience ?? [],
+    ufscSelection: stored.ufscSelection ?? false,
+    languages: stored.languages ?? [],
+    online: stored.online ?? false,
+  };
+}
+
+function toSource({ tipo, titulo, url, texto_disponivel }: OpportunitySource): OportunidadeSource {
+  return { kind: tipo, title: titulo, url, textAvailable: texto_disponivel };
+}
 
 export async function listOportunidades(
   { page, pageSize }: PageRequest,
@@ -17,17 +52,7 @@ export async function listOportunidades(
   ]);
 
   return {
-    items: stored.map((o) => ({
-      id: o.id,
-      title: o.title,
-      link: o.link,
-      publishedAt: o.publishedAt,
-      deadline: o.deadline,
-      status: o.status,
-      countries: o.countries ?? [],
-      scholarship: o.scholarship,
-      audience: o.audience ?? [],
-    })),
+    items: stored.map(toOportunidade),
     page,
     pageSize,
     total,
@@ -35,7 +60,35 @@ export async function listOportunidades(
   };
 }
 
+export async function getOportunidade(id: number): Promise<OportunidadeDetail | null> {
+  const stored = await findOportunidadeById(id);
+  if (!stored) return null;
+
+  const previousEditions = stored.program
+    ? await findPreviousEditions(stored.id, stored.program, stored.publishedAt)
+    : [];
+
+  return {
+    ...toOportunidade(stored),
+    link: stored.link,
+    benefits: stored.benefits ?? [],
+    eligibility: stored.eligibility,
+    eligibleCourses: stored.eligibleCourses ?? [],
+    steps: stored.steps ?? [],
+    vacancies: stored.vacancies,
+    contact: stored.contact,
+    applyUrl: stored.applyUrl,
+    deadlineEvidence: stored.deadlineEvidence,
+    sources: stored.sources.map(toSource),
+    previousEditions,
+  };
+}
+
 export async function listFilterOptions(filters: OportunidadesFilters): Promise<OportunidadesFilterOptions> {
-  const [statuses, countries] = await Promise.all([countByStatus(filters), countByCountry(filters)]);
-  return { statuses, countries };
+  const [totals, countries, languages] = await Promise.all([
+    countOptions(filters),
+    countByCountry(filters),
+    countByLanguage(filters),
+  ]);
+  return { ...totals, countries, languages };
 }

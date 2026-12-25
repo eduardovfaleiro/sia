@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
-import { after, before, describe, test } from 'node:test';
+import { after, before, describe, test, type TestContext } from 'node:test';
 import type { Server } from 'node:http';
+import { sql } from 'drizzle-orm';
 import { app } from '../../../src/app.ts';
-import { importDetails } from '../../../src/modules/oportunidades/oportunidades.details-import.ts';
+import type { Ficha } from '../../../src/modules/oportunidades/oportunidades.ficha.ts';
+import { saveFicha, savePrincipals } from '../../../src/modules/oportunidades/oportunidades.fichas-store.ts';
+import { db } from '../../../src/shared/db.ts';
 import { useTestDatabase } from '../../support/test-database.ts';
-import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { ingestWith } from './oportunidades.seed.ts';
+import { makeFicha } from './oportunidades.ficha-fixtures.ts';
+import { makeWordPressPost, pdfReply } from './oportunidades.fixtures.ts';
+import { idOf, ingestWith } from './oportunidades.seed.ts';
 
 useTestDatabase();
 
@@ -26,6 +30,8 @@ async function getPage(query = '') {
   return res.json();
 }
 
+const CDN_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
+
 const INTERNAL_ID_OFFSET = 9_991;
 
 function ids(page: { items: { id: number }[] }) {
@@ -36,8 +42,28 @@ function postsPublishedOn(...days: string[]) {
   return days.map((day, index) => makeWordPressPost({ id: 10 + index, date_gmt: `${day}T12:00:00` }));
 }
 
+async function save(wpId: number, ficha: Partial<Ficha>) {
+  await saveFicha(await idOf(wpId), makeFicha(ficha), { model: 'm', version: 'v2', rawHash: 'h', sourcesHash: 's' });
+}
+
+type Seed = { publishedOn: string; ficha?: Partial<Ficha> };
+
+async function seed(t: TestContext, entries: Seed[]) {
+  await ingestWith(t, { pages: [postsPublishedOn(...entries.map((entry) => entry.publishedOn))] });
+  for (const [index, { ficha }] of entries.entries()) {
+    if (ficha) await save(10 + index, ficha);
+  }
+}
+
+async function brasiliaDayAgo(interval: string): Promise<string> {
+  const result = await db.execute<{ day: string }>(
+    sql`select ((now() at time zone 'America/Sao_Paulo')::date - ${interval}::interval)::date::text as day`,
+  );
+  return result.rows[0]!.day;
+}
+
 describe('GET /oportunidades', () => {
-  test('lista as oportunidades das mais recentes para as mais antigas, com a ficha de cada uma', async (t) => {
+  test('lista os cards de intercâmbio por padrão, com os campos da ficha', async (t) => {
     await ingestWith(t, {
       pages: [
         [
@@ -46,46 +72,69 @@ describe('GET /oportunidades', () => {
         ],
       ],
     });
-    await importDetails(
-      [{ wpId: 10, countries: ['PT'], deadline: '2999-01-31', scholarship: 'sim', audience: ['graduacao'] }],
-      { schemaVersion: 'v1', model: 'claude-haiku-5-5' },
-    );
+    await save(10, {
+      countries: ['PT'],
+      opensAt: '2026-10-01',
+      deadline: '2999-01-31',
+      scholarship: 'sim',
+      audience: ['graduacao'],
+      ufscSelection: true,
+      summary: 'Intercâmbio em Lisboa',
+    });
 
     const body = await getPage();
 
-    assert.deepEqual(ids(body), [11, 10]);
-    assert.deepEqual(body.items[1], {
-      id: 10001,
-      title: 'Edital – Portugal',
-      link: makeWordPressPost().link,
-      publishedAt: '2026-10-01',
-      deadline: '2999-01-31',
-      status: 'aberta',
-      countries: ['PT'],
-      scholarship: 'sim',
-      audience: ['graduacao'],
-    });
-    assert.deepEqual(
-      { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined },
+    assert.deepEqual(body.items, [
       {
-        id: 10002,
+        id: 10001,
+        title: 'Edital – Portugal',
+        kind: 'intercambio',
+        summary: 'Intercâmbio em Lisboa',
+        publishedAt: '2026-10-01',
+        opensAt: '2026-10-01',
+        deadline: '2999-01-31',
+        status: 'aberta',
+        countries: ['PT'],
+        scholarship: 'sim',
+        audience: ['graduacao'],
+        ufscSelection: true,
+        languages: [],
+        online: false,
+      },
+    ]);
+  });
+
+  test('tipo=nao_processadas mostra as sem ficha, com listas vazias e falso no lugar de nulo', async (t) => {
+    await seed(t, [{ publishedOn: '2026-10-01' }]);
+
+    const [item] = (await getPage('?tipo=nao_processadas')).items;
+
+    assert.deepEqual(
+      { ...item, title: undefined },
+      {
+        id: 10001,
         title: undefined,
-        link: undefined,
-        publishedAt: undefined,
+        kind: 'nao_processadas',
+        summary: null,
+        publishedAt: '2026-10-01',
+        opensAt: null,
         deadline: null,
         status: 'sem_ficha',
         countries: [],
         scholarship: null,
         audience: [],
+        ufscSelection: false,
+        languages: [],
+        online: false,
       },
     );
   });
 
   test('divide em páginas e informa o total', async (t) => {
-    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01', '2026-02-01', '2026-03-01')] });
+    await seed(t, [{ publishedOn: '2026-01-01' }, { publishedOn: '2026-02-01' }, { publishedOn: '2026-03-01' }]);
 
-    const first = await getPage('?page=1&pageSize=2');
-    const second = await getPage('?page=2&pageSize=2');
+    const first = await getPage('?tipo=nao_processadas&page=1&pageSize=2');
+    const second = await getPage('?tipo=nao_processadas&page=2&pageSize=2');
 
     assert.deepEqual(ids(first), [12, 11]);
     assert.deepEqual(
@@ -95,17 +144,17 @@ describe('GET /oportunidades', () => {
   });
 
   test('usa a página 1 com 20 itens quando a página não é informada', async (t) => {
-    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01')] });
+    await seed(t, [{ publishedOn: '2026-01-01' }]);
 
-    const body = await getPage();
+    const body = await getPage('?tipo=nao_processadas');
 
     assert.deepEqual({ ...body, items: ids(body) }, { items: [10], page: 1, pageSize: 20, total: 1, totalPages: 1 });
   });
 
   test('responde página vazia, com o total real, quando a página passa do fim', async (t) => {
-    await ingestWith(t, { pages: [postsPublishedOn('2026-01-01')] });
+    await seed(t, [{ publishedOn: '2026-01-01' }]);
 
-    const body = await getPage('?page=5');
+    const body = await getPage('?tipo=nao_processadas&page=5');
 
     assert.deepEqual(body, { items: [], page: 5, pageSize: 20, total: 1, totalPages: 1 });
   });
@@ -114,7 +163,7 @@ describe('GET /oportunidades', () => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 10 }), makeWordPressPost({ id: 11 })]] });
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 10 })]] });
 
-    const body = await getPage();
+    const body = await getPage('?tipo=nao_processadas');
 
     assert.deepEqual(ids(body), [10]);
     assert.equal(body.total, 1);
@@ -123,7 +172,7 @@ describe('GET /oportunidades', () => {
   test('deixa a CDN guardar a lista por 1 hora e servir a cópia antiga enquanto atualiza', async () => {
     const res = await fetch(`${baseUrl}/oportunidades`);
 
-    assert.equal(res.headers.get('cache-control'), 'public, s-maxage=3600, stale-while-revalidate=86400');
+    assert.equal(res.headers.get('cache-control'), CDN_CACHE);
   });
 
   test('não deixa a CDN guardar respostas de erro', async () => {
@@ -147,118 +196,316 @@ describe('GET /oportunidades', () => {
   }
 });
 
-async function seedWithDetails(t: Parameters<typeof ingestWith>[0]) {
-  await ingestWith(t, { pages: [postsPublishedOn('2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', '2026-06-01')] });
-  await importDetails(
-    [
-      { wpId: 10, countries: ['FR'], deadline: '2999-01-31', scholarship: 'sim', audience: ['graduacao'] },
-      { wpId: 11, countries: ['FR', 'DE'], deadline: '2000-01-31', scholarship: 'sim', audience: ['graduacao'] },
-      { wpId: 12, countries: ['DE'], deadline: null, scholarship: 'nao', audience: ['graduacao'] },
-      { wpId: 13, countries: ['DE'], deadline: '2000-01-31', scholarship: 'nao_informado', audience: ['graduacao'] },
-      { wpId: 14, countries: [], deadline: '2999-01-31', scholarship: 'nao', audience: ['graduacao'] },
-    ],
-    { schemaVersion: 'v1', model: 'claude-haiku-5-5' },
-  );
+async function seedExchanges(t: TestContext) {
+  const recent = await brasiliaDayAgo('1 month');
+  await seed(t, [
+    { publishedOn: recent, ficha: { countries: ['FR'], deadline: '2999-02-28', scholarship: 'sim', ufscSelection: true } },
+    { publishedOn: '2026-02-01', ficha: { countries: ['FR', 'DE'], deadline: '2000-01-31', scholarship: 'sim' } },
+    { publishedOn: await brasiliaDayAgo('2 months'), ficha: { countries: ['DE'], scholarship: 'nao' } },
+    { publishedOn: '2026-04-01', ficha: { countries: ['DE'], deadline: '2000-01-31' } },
+    { publishedOn: '2026-01-01', ficha: { countries: [], deadline: '2999-01-31', scholarship: 'nao' } },
+    { publishedOn: await brasiliaDayAgo('1 year'), ficha: { countries: ['IT'] } },
+  ]);
 }
 
 describe('GET /oportunidades com filtros', () => {
-  test('em_aberto mostra as abertas, as sem prazo e as ainda sem ficha, e esconde as encerradas', async (t) => {
-    await seedWithDetails(t);
+  test('em_aberto esconde as encerradas e as sem prazo antigas; abertas primeiro, pelo prazo mais próximo', async (t) => {
+    await seedExchanges(t);
 
     const body = await getPage('?situacao=em_aberto');
 
-    assert.deepEqual(ids(body), [14, 10, 15, 12]);
-    assert.equal(body.total, 4);
+    assert.deepEqual(ids(body), [14, 10, 12]);
+    assert.equal(body.total, 3);
   });
 
-  test('encerradas mostra só as encerradas', async (t) => {
-    await seedWithDetails(t);
+  test('todas mostra tudo, das publicações mais recentes para as mais antigas', async (t) => {
+    await seedExchanges(t);
 
-    assert.deepEqual(ids(await getPage('?situacao=encerradas')), [13, 11]);
+    assert.deepEqual(ids(await getPage('?situacao=todas')), [10, 12, 13, 11, 14, 15]);
   });
 
   test('todas é o padrão', async (t) => {
-    await seedWithDetails(t);
+    await seedExchanges(t);
 
     assert.deepEqual(ids(await getPage('?situacao=todas')), ids(await getPage()));
   });
 
-  test('pais mostra as oportunidades que incluem o país, mesmo com outros países juntos', async (t) => {
-    await seedWithDetails(t);
+  test('em_aberto ainda mostra a sem prazo publicada há exatamente 6 meses, e não a de um dia antes', async (t) => {
+    await seed(t, [
+      { publishedOn: await brasiliaDayAgo('6 months'), ficha: {} },
+      { publishedOn: await brasiliaDayAgo('6 months 1 day'), ficha: {} },
+    ]);
 
-    assert.deepEqual(ids(await getPage('?pais=FR')), [11, 10]);
+    assert.deepEqual(ids(await getPage('?situacao=em_aberto')), [10]);
+  });
+
+  test('a regra dos 6 meses vale também para as sem ficha', async (t) => {
+    await seed(t, [{ publishedOn: await brasiliaDayAgo('1 month') }, { publishedOn: await brasiliaDayAgo('7 months') }]);
+
+    assert.deepEqual(ids(await getPage('?tipo=nao_processadas&situacao=em_aberto')), [10]);
+    assert.deepEqual(ids(await getPage('?tipo=nao_processadas&situacao=todas')), [10, 11]);
+  });
+
+  test('tipo separa as abas', async (t) => {
+    await seed(t, [
+      { publishedOn: '2026-01-01', ficha: { kind: 'intercambio' } },
+      { publishedOn: '2026-02-01', ficha: { kind: 'cursos_descontos', languages: ['ingles'] } },
+      { publishedOn: '2026-03-01', ficha: { kind: 'eventos_premios', online: true } },
+    ]);
+
+    assert.deepEqual(ids(await getPage('?tipo=intercambio')), [10]);
+    assert.deepEqual(ids(await getPage('?tipo=cursos_descontos')), [11]);
+    assert.deepEqual(ids(await getPage('?tipo=eventos_premios')), [12]);
+  });
+
+  test('pais mostra as oportunidades que incluem o país, mesmo com outros países juntos', async (t) => {
+    await seedExchanges(t);
+
+    assert.deepEqual(ids(await getPage('?pais=FR')), [10, 11]);
   });
 
   test('bolsa=sim mostra só as que têm bolsa', async (t) => {
-    await seedWithDetails(t);
+    await seedExchanges(t);
 
-    assert.deepEqual(ids(await getPage('?bolsa=sim')), [11, 10]);
+    assert.deepEqual(ids(await getPage('?bolsa=sim')), [10, 11]);
+  });
+
+  test('selecao_ufsc=sim mostra só as com seleção da UFSC', async (t) => {
+    await seedExchanges(t);
+
+    assert.deepEqual(ids(await getPage('?selecao_ufsc=sim')), [10]);
+  });
+
+  test('idioma e online filtram os cursos e os eventos', async (t) => {
+    await seed(t, [
+      { publishedOn: '2026-01-01', ficha: { kind: 'cursos_descontos', languages: ['ingles', 'frances'] } },
+      { publishedOn: '2026-02-01', ficha: { kind: 'cursos_descontos', languages: ['espanhol'] } },
+      { publishedOn: '2026-03-01', ficha: { kind: 'eventos_premios', online: true } },
+      { publishedOn: '2026-04-01', ficha: { kind: 'eventos_premios' } },
+    ]);
+
+    assert.deepEqual(ids(await getPage('?tipo=cursos_descontos&idioma=ingles')), [10]);
+    assert.deepEqual(ids(await getPage('?tipo=eventos_premios&online=sim')), [12]);
   });
 
   test('combina os filtros, e o total e as páginas contam só o que passou', async (t) => {
-    await seedWithDetails(t);
+    await seedExchanges(t);
 
     const body = await getPage('?situacao=em_aberto&pais=DE&pageSize=1');
 
     assert.deepEqual({ ...body, items: ids(body) }, { items: [12], page: 1, pageSize: 1, total: 1, totalPages: 1 });
   });
 
-  for (const query of ['?situacao=aberta', '?pais=fr', '?pais=FRA', '?bolsa=nao', '?pais=FR&pais=DE']) {
+  for (const query of [
+    '?situacao=aberta',
+    '?situacao=encerradas',
+    '?tipo=outro',
+    '?pais=fr',
+    '?pais=FRA',
+    '?bolsa=nao',
+    '?selecao_ufsc=nao',
+    '?idioma=latim',
+    '?online=nao',
+    '?pais=FR&pais=DE',
+  ]) {
     test(`recusa filtros inválidos (${query})`, async () => {
-      const res = await fetch(`${baseUrl}/oportunidades${query}`);
+      for (const path of ['/oportunidades', '/oportunidades/filtros']) {
+        const res = await fetch(`${baseUrl}${path}${query}`);
 
-      assert.equal(res.status, 400);
-      assert.match((await res.json()).error, /situacao|pais|bolsa/);
+        assert.equal(res.status, 400);
+        assert.match((await res.json()).error, /situacao|tipo|pais|bolsa|idioma|online|selecao_ufsc/);
+        assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+      }
     });
   }
-});
-
-describe('ordem da lista', () => {
-  test('todas ficam só por data, das mais recentes para as mais antigas', async (t) => {
-    await seedWithDetails(t);
-
-    assert.deepEqual(ids(await getPage('?situacao=todas')), [15, 14, 13, 12, 11, 10]);
-  });
-
-  test('em_aberto põe as abertas primeiro, depois as sem prazo e as sem ficha; mais recentes primeiro em cada grupo', async (t) => {
-    await seedWithDetails(t);
-
-    assert.deepEqual(ids(await getPage('?situacao=em_aberto')), [14, 10, 15, 12]);
-  });
 });
 
 describe('GET /oportunidades/filtros', () => {
   async function getOptions(query = '') {
     const res = await fetch(`${baseUrl}/oportunidades/filtros${query}`);
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get('cache-control'), 'public, s-maxage=3600, stale-while-revalidate=86400');
+    assert.equal(res.headers.get('cache-control'), CDN_CACHE);
     return res.json();
   }
 
-  test('conta cada situação e cada país, com os países mais frequentes primeiro', async (t) => {
-    await seedWithDetails(t);
+  test('traz todas as chaves com zero quando não há nada', async () => {
+    assert.deepEqual(await getOptions(), {
+      kinds: { intercambio: 0, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      statuses: { em_aberto: 0, todas: 0 },
+      countries: [],
+      languages: [],
+      scholarship: 0,
+      ufscSelection: 0,
+      online: 0,
+    });
+  });
+
+  test('conta cada opção, com os países mais frequentes primeiro', async (t) => {
+    await seedExchanges(t);
 
     assert.deepEqual(await getOptions(), {
-      statuses: { em_aberto: 4, encerradas: 2, todas: 6 },
+      kinds: { intercambio: 6, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      statuses: { em_aberto: 3, todas: 6 },
       countries: [
         { code: 'DE', total: 3 },
         { code: 'FR', total: 2 },
+        { code: 'IT', total: 1 },
       ],
+      languages: [],
+      scholarship: 2,
+      ufscSelection: 1,
+      online: 0,
     });
   });
 
-  test('a contagem das situações respeita o país e a bolsa, e a dos países respeita a situação e a bolsa', async (t) => {
-    await seedWithDetails(t);
+  test('cada contagem respeita os outros filtros, e não o próprio', async (t) => {
+    await seedExchanges(t);
 
-    assert.deepEqual(await getOptions('?situacao=em_aberto&pais=FR&bolsa=sim'), {
-      statuses: { em_aberto: 1, encerradas: 1, todas: 2 },
+    assert.deepEqual(await getOptions('?situacao=em_aberto&pais=DE&bolsa=sim'), {
+      kinds: { intercambio: 3, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      statuses: { em_aberto: 0, todas: 1 },
       countries: [{ code: 'FR', total: 1 }],
+      languages: [],
+      scholarship: 0,
+      ufscSelection: 0,
+      online: 0,
     });
   });
 
-  test('recusa filtros inválidos', async () => {
-    const res = await fetch(`${baseUrl}/oportunidades/filtros?pais=Brasil`);
+  test('as abas respeitam só a situação; idiomas e online respeitam a aba', async (t) => {
+    await seed(t, [
+      { publishedOn: '2026-01-01', ficha: { kind: 'cursos_descontos', languages: ['ingles', 'frances'] } },
+      { publishedOn: '2026-02-01', ficha: { kind: 'cursos_descontos', languages: ['ingles'], online: true } },
+      { publishedOn: '2026-03-01', ficha: { kind: 'eventos_premios', online: true, deadline: '2000-01-31' } },
+    ]);
 
-    assert.equal(res.status, 400);
+    const body = await getOptions('?tipo=cursos_descontos&idioma=frances');
+
+    assert.deepEqual(body.kinds, { intercambio: 0, cursos_descontos: 2, eventos_premios: 1, nao_processadas: 0 });
+    assert.deepEqual(body.statuses, { em_aberto: 0, todas: 1 });
+    assert.deepEqual(body.languages, [
+      { code: 'ingles', total: 2 },
+      { code: 'frances', total: 1 },
+    ]);
+    assert.equal(body.online, 0);
   });
+});
+
+describe('GET /oportunidades/:id', () => {
+  const EDITAL = 'https://sinter.ufsc.br/files/edital.pdf';
+
+  async function getDetail(id: number | string) {
+    const res = await fetch(`${baseUrl}/oportunidades/${id}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), CDN_CACHE);
+    return res.json();
+  }
+
+  test('devolve a ficha completa com o link e as fontes', async (t) => {
+    const post = makeWordPressPost({
+      id: 10,
+      date_gmt: '2026-10-01T12:00:00',
+      content: { rendered: `<a href="${EDITAL}">Edital</a>` },
+    });
+    await ingestWith(t, { pages: [[post]], documents: { [EDITAL]: pdfReply('Texto') } });
+    const details = {
+      benefits: ['Bolsa'],
+      eligibility: 'Ter 40% do curso',
+      eligibleCourses: ['Engenharia'],
+      steps: ['Inscrever-se'],
+      vacancies: 3,
+      contact: 'sinter@contato.ufsc.br',
+      applyUrl: 'https://exemplo.org/inscricao',
+      deadline: '2999-01-31',
+      deadlineEvidence: 'até 31/01/2999',
+    };
+    await save(10, details);
+
+    assert.deepEqual(await getDetail(10001), {
+      id: 10001,
+      title: post.title.rendered,
+      kind: 'intercambio',
+      summary: 'Resumo',
+      publishedAt: '2026-10-01',
+      opensAt: null,
+      status: 'aberta',
+      countries: [],
+      scholarship: 'nao_informado',
+      audience: [],
+      ufscSelection: false,
+      languages: [],
+      online: false,
+      link: post.link,
+      ...details,
+      sources: [
+        { kind: 'publicacao', title: post.title.rendered, url: post.link, textAvailable: true },
+        { kind: 'edital', title: 'Edital', url: EDITAL, textAvailable: true },
+      ],
+      previousEditions: [],
+    });
+  });
+
+  test('sem ficha, devolve listas vazias e nulos', async (t) => {
+    await seed(t, [{ publishedOn: '2026-10-01' }]);
+
+    const body = await getDetail(10001);
+
+    assert.deepEqual(
+      [body.benefits, body.eligibleCourses, body.steps, body.previousEditions, body.eligibility, body.vacancies],
+      [[], [], [], [], null, null],
+    );
+  });
+
+  test('edições anteriores são do mesmo programa, publicadas antes, as 5 mais recentes primeiro', async (t) => {
+    const elap = { program: 'elap' } as const;
+    await seed(t, [
+      { publishedOn: '2020-01-01', ficha: elap },
+      { publishedOn: '2021-01-01', ficha: elap },
+      { publishedOn: '2022-01-01', ficha: elap },
+      { publishedOn: '2023-01-01', ficha: elap },
+      { publishedOn: '2024-01-01', ficha: elap },
+      { publishedOn: '2025-01-01', ficha: { ...elap, opensAt: '2025-01-02', deadline: '2025-02-01' } },
+      { publishedOn: '2025-06-01', ficha: { program: 'uhk' } },
+      { publishedOn: '2026-01-01', ficha: elap },
+      { publishedOn: '2026-06-01', ficha: elap },
+    ]);
+
+    const { previousEditions } = await getDetail(await idOf(17));
+
+    assert.deepEqual(ids({ items: previousEditions }), [15, 14, 13, 12, 11]);
+    assert.deepEqual(
+      { ...previousEditions[0], title: undefined },
+      { id: await idOf(15), title: undefined, opensAt: '2025-01-02', deadline: '2025-02-01' },
+    );
+  });
+
+  test('sem programa não há edições anteriores', async (t) => {
+    await seed(t, [
+      { publishedOn: '2025-01-01', ficha: {} },
+      { publishedOn: '2026-01-01', ficha: {} },
+    ]);
+
+    assert.deepEqual((await getDetail(10002)).previousEditions, []);
+  });
+
+  test('responde 404 para a publicação que foi agrupada em outra', async (t) => {
+    await seed(t, [
+      { publishedOn: '2026-01-01', ficha: {} },
+      { publishedOn: '2026-02-01', ficha: { publicationKind: 'retificacao' } },
+    ]);
+    const [main, amendment] = [await idOf(10), await idOf(11)];
+    await db.transaction((tx) => savePrincipals(tx, new Map([[amendment, main]])));
+
+    assert.equal((await fetch(`${baseUrl}/oportunidades/${amendment}`)).status, 404);
+  });
+
+  for (const id of ['999999', '0', '-1', 'abc', '1.5', '1e3', '2147483648', '99999999999999999999']) {
+    test(`responde 404 em JSON, sem cache (${id})`, async () => {
+      const res = await fetch(`${baseUrl}/oportunidades/${id}`);
+
+      assert.equal(res.status, 404);
+      assert.equal(typeof (await res.json()).error, 'string');
+      assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+    });
+  }
 });

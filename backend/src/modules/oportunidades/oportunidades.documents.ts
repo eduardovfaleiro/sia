@@ -56,8 +56,14 @@ export async function readDocument(url: string): Promise<DocumentReading> {
     if (error instanceof ExternalHttpError && !isTransientError(error)) {
       return unavailable(`o servidor respondeu HTTP ${error.status}`);
     }
+    if (isUnknownHost(error)) return unavailable('o host do documento não existe (erro de DNS)');
     throw error;
   }
+}
+
+function isUnknownHost(error: unknown): boolean {
+  const cause = error instanceof Error ? error.cause : undefined;
+  return cause instanceof Error && 'code' in cause && cause.code === 'ENOTFOUND';
 }
 
 function unavailable(reason: string): DocumentReading {

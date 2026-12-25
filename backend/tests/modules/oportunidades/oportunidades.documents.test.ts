@@ -257,4 +257,24 @@ describe('readDocument', () => {
       assert.equal(fetchMock.mock.callCount(), 3);
     });
   }
+
+  const networkFailure = (code: string) => () => {
+    throw new TypeError('fetch failed', { cause: Object.assign(new Error(`getaddrinfo ${code}`), { code }) });
+  };
+
+  test('fica indisponível, depois de 3 tentativas, quando o host do PDF não existe mais', async (t) => {
+    const fetchMock = mockFetch(t, networkFailure('ENOTFOUND'));
+
+    const reading = await settleWithFakeClock(t, readDocument(PDF_URL));
+
+    assert.equal(reading.status, 'indisponivel');
+    assert.match(reading.status === 'indisponivel' ? reading.reason : '', /DNS/);
+    assert.equal(fetchMock.mock.callCount(), 3);
+  });
+
+  test('continua lançando quando a falha de DNS é temporária', async (t) => {
+    mockFetch(t, networkFailure('EAI_AGAIN'));
+
+    await assert.rejects(settleWithFakeClock(t, readDocument(PDF_URL)), /fetch failed/);
+  });
 });

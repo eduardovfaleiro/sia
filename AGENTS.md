@@ -140,8 +140,7 @@ replay (job):   reprocessing → bruto → transform → banco
 - **routes:** HTTP. O Express 5 encaminha erros de handlers async ao `errorHandler` sem precisar de try/catch.
 - **service:** regra de negócio. Converte o que o repository devolve no formato da API (`Oportunidade`).
 - **repository:** o único que consulta o banco para a API. Lê só a view `oportunidades_ia` (o ouro), que já esconde
-  os removidos e dá a publicação como dia em Brasília; ele define a ordem (`publicada_em` desc, depois `id` desc).
-  Filtros e paginação entram aqui.
+  os removidos e dá a publicação como dia em Brasília; ele define a ordem. Filtros, contagens e paginação entram aqui.
 - **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC e da SINTER). Devolve os posts **crus**
   (`WordPressPost`) e o total informado pela API, sem transformar nada. Cada requisição (pedido **e** leitura do JSON)
   passa pela `retry` (`shared/retry.ts`): até 3 tentativas, backoff exponencial com jitter e `Retry-After` obedecido
@@ -251,23 +250,36 @@ página `/conectar-ia`. Ele roda **dentro da API, em `/mcp`** (`src/app.ts`, o m
 que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada
 no primeiro pedido e
 reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
-banco. Duas ferramentas: `listar_oportunidades` (o índice em tabela compacta, `colunas` + linhas, sem link e sem texto,
-com filtros opcionais por situação, país e data) e `ler_oportunidade` (texto e link de até 10 ids). O link curto
-`https://oportunidadesinternacionais.ufsc.br/?p=<id>` redireciona para o post. Na frente: validação do `Host`
+banco. Quatro ferramentas: `listar_oportunidades` (o índice
+em tabela compacta, `colunas` + linhas, sem link e sem texto, com filtros opcionais), `ler_oportunidade` (ficha, texto,
+fontes, link e edições anteriores de até 10 ids), `ler_edital` (o texto de um PDF, em partes) e `listar_universidades`
+(os convênios). O `id` é o interno da view, não o número do post no site: o endereço é o da coluna `link` (não há link
+curto `?p=`). Na frente: validação do `Host`
 (`MCP_ALLOWED_HOSTS`, contra DNS rebinding) e rate limit por IP (`MCP_REQUESTS_PER_MINUTE`; atrás de proxy, ajuste
 `MCP_TRUST_PROXY` para o número de proxies, senão todos os pedidos parecem vir do mesmo IP). Mesma exceção ao
 `index.ts` do MCP local. A regra "post antigo sem prazo quase sempre já passou" está no comentário da coluna `situacao`
 (migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
 `sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
 
-A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. A lista aceita os filtros
-`situacao` (`em_aberto`, que inclui as sem prazo e as sem ficha; `encerradas`; `todas`, o padrão), `pais` (ISO, `FR`) e
-`bolsa=sim`; `GET /oportunidades/filtros` conta cada opção, cada contagem respeitando os outros filtros. A ordem é
-por data (mais recentes primeiro); só em `em_aberto` as abertas vêm antes das sem prazo e sem ficha. O site oferece
-situação (`em_aberto`, o padrão, e `todas`), país e bolsa, na URL (`/?situacao=todas&pais=FR&bolsa=sim&pagina=2`). A lista (`GET /oportunidades`) responde
-com `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`: a CDN da Vercel guarda cada página por 1 hora
-e a maioria dos pedidos não chega ao banco (só respostas de sucesso; `/health` nunca é cacheado). Sem ingestão, `GET /oportunidades` responde `[]`. Rode `npm run ingest` para popular o banco
-de dev.
+A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. São três rotas:
+
+- `GET /oportunidades`: os cards, paginados, sem a coluna `texto`. Filtros: `tipo` (`intercambio`, o padrão,
+  `cursos_descontos`, `eventos_premios`, `nao_processadas`), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
+  (ISO, `FR`), `bolsa=sim`, `selecao_ufsc=sim`, `idioma` (`ingles`...) e `online=sim`.
+- `GET /oportunidades/filtros`: conta cada opção. Cada contagem respeita os **outros** filtros, não o próprio; a das
+  abas (`kinds`) respeita só a situação, porque trocar de aba descarta os filtros dela. Todas as chaves vêm sempre,
+  mesmo com 0; países e idiomas listam só os que têm alguma oportunidade.
+- `GET /oportunidades/:id`: a ficha completa, o link, as fontes e até 5 edições anteriores do mesmo programa (publicadas
+  antes, mais recentes primeiro). `404` em JSON se o id não existe ou não é um inteiro do banco.
+
+`em_aberto` é tudo que não está encerrado, **menos** o que não tem prazo (`prazo_nao_informado` ou `sem_ficha`) e foi
+publicado há mais de 6 meses (data de Brasília): quase sempre já passou, e continua visível em `todas`. Em `em_aberto`
+as abertas vêm primeiro, pelo prazo mais próximo, e depois as sem prazo pela publicação mais recente; em `todas`, só a
+publicação mais recente. O site usa `em_aberto` por padrão e guarda os filtros na URL
+(`/?situacao=todas&pais=FR&bolsa=sim&pagina=2`). As três rotas respondem com
+`Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`: a CDN da Vercel guarda cada resposta por 1 hora
+e a maioria dos pedidos não chega ao banco (só respostas de sucesso; `/health` nunca é cacheado). Sem ingestão,
+`GET /oportunidades` responde a página vazia. Rode `npm run ingest` para popular o banco de dev.
 
 ## Particularidades que pegam desprevenido
 
