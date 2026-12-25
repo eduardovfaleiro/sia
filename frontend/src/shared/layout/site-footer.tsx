@@ -1,6 +1,9 @@
+import { feedbackHref } from "@/shared/feedback";
 import { Band, Container, Stack, Text, TextLink } from "@/shared/ui";
 
 export function SiteFooter() {
+  const feedbackUrl = feedbackHref("Site em geral");
+
   return (
     <Band as="footer" tone="inverse" edge="top">
       <Container>
@@ -18,6 +21,13 @@ export function SiteFooter() {
           <Text size="caption">
             Projeto independente, sem vínculo oficial com a UFSC. Confira sempre a publicação original.
           </Text>
+          {feedbackUrl && (
+            <Text size="caption">
+              <TextLink href={feedbackUrl} external>
+                Achou um problema no site? Avise
+              </TextLink>
+            </Text>
+          )}
         </Stack>
       </Container>
     </Band>

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
+import { feedbackHref } from "@/shared/feedback";
 import { Heading, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchOportunidade } from "../oportunidades.api";
-import { feedbackHref } from "../oportunidades.feedback";
 import { kindLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
 import { parseOportunidadeId } from "../oportunidades.route-id";
 import { loadSafely } from "../oportunidades.safe-load";
@@ -30,7 +30,7 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
   const oportunidade = result.data;
   if (!oportunidade) notFound();
 
-  const feedbackUrl = feedbackHref(oportunidade);
+  const feedbackUrl = feedbackHref(`${oportunidade.title} (/oportunidades/${id})`);
 
   return (
     <Stack as="section" gap="xl">
