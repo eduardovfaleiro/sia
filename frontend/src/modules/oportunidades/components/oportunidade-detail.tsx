@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Heading, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchOportunidade } from "../oportunidades.api";
+import { feedbackHref } from "../oportunidades.feedback";
 import { kindLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
 import { parseOportunidadeId } from "../oportunidades.route-id";
 import { loadSafely } from "../oportunidades.safe-load";
@@ -29,6 +30,8 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
   const oportunidade = result.data;
   if (!oportunidade) notFound();
 
+  const feedbackUrl = feedbackHref(oportunidade);
+
   return (
     <Stack as="section" gap="xl">
       <Stack gap="md" align="start">
@@ -46,11 +49,20 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
       <ApplicationSection {...oportunidade} />
       <OportunidadeDocuments oportunidade={oportunidade} />
       <EditionsSection {...oportunidade} />
-      <Text size="caption" tone="muted">
-        {oportunidade.kind === "nao_processadas"
-          ? UNPROCESSED_EXPLANATION
-          : "Estes dados foram organizados por IA e podem ter erros. Valem os da publicação oficial."}
-      </Text>
+      <Stack gap="sm">
+        <Text size="caption" tone="muted">
+          {oportunidade.kind === "nao_processadas"
+            ? UNPROCESSED_EXPLANATION
+            : "Estes dados foram organizados por IA e podem ter erros. Valem os da publicação oficial."}
+        </Text>
+        {feedbackUrl && (
+          <Text>
+            <TextLink href={feedbackUrl} external>
+              Algo errado aqui? Avise
+            </TextLink>
+          </Text>
+        )}
+      </Stack>
     </Stack>
   );
 }
