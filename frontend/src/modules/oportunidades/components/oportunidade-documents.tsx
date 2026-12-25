@@ -27,7 +27,8 @@ function documentLinks({ sources, link }: OportunidadeDetail): DocumentLink[] {
 }
 
 export function OportunidadeDocuments({ oportunidade }: { oportunidade: OportunidadeDetail }) {
-  const applyHref = safeHttpUrl(oportunidade.applyUrl);
+  const isClosed = oportunidade.status === "encerrada";
+  const applyHref = isClosed ? null : safeHttpUrl(oportunidade.applyUrl);
   const documents = documentLinks(oportunidade);
   if (!applyHref && documents.length === 0) return null;
 
