@@ -19,7 +19,7 @@ desconhecido é recusado.
 | Campo | Valor | Regra |
 |---|---|---|
 | `publicationKind` | `abertura`, `retificacao`, `resultado`, `noticia` | `abertura`: anuncia uma oportunidade. `retificacao`: muda ou prorroga uma oportunidade. `noticia`: não é oportunidade. `abertura` vira card; `retificacao` também vira quando a abertura não foi publicada (quem decide é o banco; a ficha só classifica). |
-| `kind` | `intercambio`, `cursos_descontos`, `eventos_premios` ou `null` | `intercambio`: semestre fora, summer school presencial, estágio ou graduação no exterior. `cursos_descontos`: idiomas, cursos online, proficiência, descontos. `eventos_premios`: congressos, palestras, concursos, chamadas de trabalhos. Obrigatório em abertura e retificação. |
+| `kind` | `intercambio`, `cursos_descontos`, `eventos_premios` ou `null` | `intercambio`: semestre fora, summer school presencial, estágio ou graduação no exterior. `cursos_descontos`: idiomas, cursos online, proficiência, descontos. `eventos_premios`: congressos, palestras, concursos, chamadas de trabalhos e atividades na UFSC sem viagem, como apadrinhar estudantes estrangeiros. Obrigatório em abertura e retificação. |
 | `program` | `elap`, `outgoing`, `escala_grado`, `uhk`, `rwu`, `offenburg`, `phw` ou `null` | Bolsa específica vence o programa geral (RWU dentro do Outgoing é `rwu`). |
 | `ufscSelection` | booleano | A inscrição ou a seleção passa pela UFSC/SINTER, mesmo que a escolha final seja de fora. |
 | `opensAt` | `AAAA-MM-DD` ou `null` | Início das inscrições (com várias janelas, o da primeira). Não pode ser depois do prazo. |

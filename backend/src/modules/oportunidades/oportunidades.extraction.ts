@@ -104,7 +104,7 @@ const SYSTEM_PROMPT = [
   '',
   'Campos:',
   `- publicationKind: ${PUBLICATION_KIND_VALUES.join(' | ')}. abertura: anuncia uma oportunidade. retificacao: muda ou prorroga uma oportunidade. resultado: divulga selecionados ou classificação. noticia: não é oportunidade.`,
-  `- kind: ${KIND_VALUES.join(' | ')} | null. intercambio: semestre fora, summer school presencial, estágio ou graduação no exterior. cursos_descontos: idiomas, cursos online, proficiência, descontos. eventos_premios: congressos, palestras, concursos, chamadas de trabalhos. Obrigatório em abertura e retificacao.`,
+  `- kind: ${KIND_VALUES.join(' | ')} | null. intercambio: semestre fora, summer school presencial, estágio ou graduação no exterior. cursos_descontos: idiomas, cursos online, proficiência, descontos. eventos_premios: congressos, palestras, concursos, chamadas de trabalhos e atividades na UFSC sem viagem, como apadrinhar estudantes estrangeiros. Obrigatório em abertura e retificacao.`,
   `- program: ${PROGRAM_VALUES.join(' | ')} | null. Uma bolsa específica vence o programa geral (RWU dentro do Outgoing é rwu).`,
   '- ufscSelection: true se a inscrição ou a seleção passa pela UFSC ou pela SINTER, mesmo que a escolha final seja de fora.',
   '- opensAt: AAAA-MM-DD ou null. Início das inscrições; nunca depois de deadline.',
