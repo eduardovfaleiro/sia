@@ -1,35 +1,20 @@
-import { unstable_rethrow } from "next/navigation";
 import { ButtonLink, Cluster, Notice, Pagination, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchFilterOptions, fetchOportunidadesPage } from "../oportunidades.api";
-import { DEFAULT_FILTERS, hasActiveFilters, hrefFor, parseFilters, parsePage } from "../oportunidades.search-params";
-import type { OportunidadesFilters as Filters, OportunidadesFilterOptions, OportunidadesPage } from "../oportunidades.types";
+import { loadSafely } from "../oportunidades.safe-load";
+import {
+  clearFilters,
+  hasActiveFilters,
+  hasNarrowingFilters,
+  hrefFor,
+  parseFilters,
+  parsePage,
+} from "../oportunidades.search-params";
+import type { OportunidadesFilters as Filters } from "../oportunidades.types";
 import { OportunidadeCard } from "./oportunidade-card";
 import { OportunidadesFilters } from "./oportunidades-filters";
+import { Unavailable } from "./unavailable";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-async function loadSafely<T>(load: () => Promise<T>): Promise<T | null> {
-  try {
-    return await load();
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error(error);
-    return null;
-  }
-}
-
-function Unavailable({ href }: { href: string }) {
-  return (
-    <Notice tone="danger" title="Não foi possível carregar as oportunidades" role="alert">
-      <Stack gap="sm" align="start">
-        <Text>O serviço de dados não respondeu. Tente de novo em instantes.</Text>
-        <ButtonLink href={href} tone="secondary" size="sm">
-          Tentar de novo
-        </ButtonLink>
-      </Stack>
-    </Notice>
-  );
-}
 
 function OutOfRange({ page, totalPages, filters }: { page: number; totalPages: number; filters: Filters }) {
   return (
@@ -51,18 +36,30 @@ function OutOfRange({ page, totalPages, filters }: { page: number; totalPages: n
   );
 }
 
-function NoResults({ filters, options }: { filters: Filters; options: OportunidadesFilterOptions | null }) {
-  if (options?.statuses.todas === 0 && !filters.country && !filters.scholarshipOnly) {
-    return <Notice title="Nenhuma oportunidade encontrada">Ainda não há oportunidades coletadas.</Notice>;
+function NoResults({ filters }: { filters: Filters }) {
+  const onlyOpen = filters.status === "em_aberto";
+  const narrowed = hasNarrowingFilters(filters);
+
+  if (!onlyOpen && !narrowed) {
+    return <Notice title="Nenhuma oportunidade encontrada">Ainda não há oportunidades desse tipo.</Notice>;
   }
 
   return (
-    <Notice title="Nenhuma oportunidade com esses filtros">
+    <Notice title={onlyOpen ? "Nenhuma oportunidade em aberto aqui" : "Nenhuma oportunidade com esses filtros"}>
       <Stack gap="sm" align="start">
-        <Text>Tente outro país, desligue a bolsa ou escolha a situação “Todas”.</Text>
-        <ButtonLink href={hrefFor(DEFAULT_FILTERS)} tone="secondary" size="sm">
-          Limpar filtros
-        </ButtonLink>
+        <Text>
+          {onlyOpen
+            ? "Você está vendo só as oportunidades em aberto. Veja também as que já encerraram."
+            : "Tente desligar ou trocar algum filtro."}
+        </Text>
+        <Cluster gap="md">
+          {onlyOpen && (
+            <ButtonLink href={hrefFor({ ...filters, status: "todas" })} tone="secondary" size="sm">
+              Ver “Todas”
+            </ButtonLink>
+          )}
+          {narrowed && <TextLink href={hrefFor(clearFilters(filters))}>Limpar filtros</TextLink>}
+        </Cluster>
       </Stack>
     </Notice>
   );
@@ -73,35 +70,37 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
   const page = parsePage(params);
   const filters = parseFilters(params);
   const [result, options] = await Promise.all([
-    loadSafely<OportunidadesPage>(() => fetchOportunidadesPage(page, filters)),
-    loadSafely<OportunidadesFilterOptions>(() => fetchFilterOptions(filters)),
+    loadSafely(() => fetchOportunidadesPage(page, filters)),
+    loadSafely(() => fetchFilterOptions(filters)),
   ]);
 
-  const panel = <OportunidadesFilters filters={filters} options={options} />;
+  const panel = <OportunidadesFilters filters={filters} options={options.ok ? options.data : null} />;
 
-  if (!result) {
+  if (!result.ok) {
     return (
       <Stack gap="lg">
         {panel}
-        <Unavailable href={hrefFor(filters, page)} />
+        <Unavailable title="Não foi possível carregar as oportunidades" href={hrefFor(filters, page)} />
       </Stack>
     );
   }
 
-  if (result.total === 0) {
+  const { items, total, totalPages } = result.data;
+
+  if (total === 0) {
     return (
       <Stack gap="lg">
         {panel}
-        <NoResults filters={filters} options={options} />
+        <NoResults filters={filters} />
       </Stack>
     );
   }
 
-  if (page > result.totalPages) {
+  if (page > totalPages) {
     return (
       <Stack gap="lg">
         {panel}
-        <OutOfRange page={page} totalPages={result.totalPages} filters={filters} />
+        <OutOfRange page={page} totalPages={totalPages} filters={filters} />
       </Stack>
     );
   }
@@ -111,21 +110,20 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
       {panel}
       <Cluster justify="between" gap="sm">
         <Text size="caption" font="mono" label>
-          {result.total} {result.total === 1 ? "oportunidade" : "oportunidades"} · página {result.page} de{" "}
-          {result.totalPages}
+          {total} {total === 1 ? "oportunidade" : "oportunidades"} · página {result.data.page} de {totalPages}
         </Text>
-        {hasActiveFilters(filters) && <TextLink href={hrefFor(DEFAULT_FILTERS)}>Limpar filtros</TextLink>}
+        {hasActiveFilters(filters) && <TextLink href={hrefFor(clearFilters(filters))}>Limpar filtros</TextLink>}
       </Cluster>
       <Stack as="ol" gap="lg" aria-label="Oportunidades">
-        {result.items.map((oportunidade) => (
+        {items.map((oportunidade) => (
           <li key={oportunidade.id}>
             <OportunidadeCard oportunidade={oportunidade} />
           </li>
         ))}
       </Stack>
       <Pagination
-        currentPage={result.page}
-        totalPages={result.totalPages}
+        currentPage={result.data.page}
+        totalPages={totalPages}
         hrefForPage={(target) => hrefFor(filters, target)}
       />
     </Stack>

@@ -1,18 +1,37 @@
-import type { OportunidadeStatusFilter, OportunidadesFilters } from "./oportunidades.types";
+import { kindLabels, languageLabels, statusFilterLabels } from "./oportunidades.labels";
+import type {
+  OportunidadeKind,
+  OportunidadeLanguage,
+  OportunidadeStatusFilter,
+  OportunidadesFilters,
+} from "./oportunidades.types";
 
 type SearchParamValue = string | string[] | undefined;
 type SearchParams = Record<string, SearchParamValue>;
 
-export const DEFAULT_FILTERS: OportunidadesFilters = { status: "em_aberto", country: null, scholarshipOnly: false };
+export type FilterName = "country" | "scholarshipOnly" | "ufscSelectionOnly" | "language" | "onlineOnly";
 
-const STATUS_FILTERS: readonly OportunidadeStatusFilter[] = ["em_aberto", "todas"];
+export const KINDS = Object.keys(kindLabels) as OportunidadeKind[];
+
+export const STATUS_FILTERS = Object.keys(statusFilterLabels) as OportunidadeStatusFilter[];
+
+export const KIND_FILTERS: Record<OportunidadeKind, readonly FilterName[]> = {
+  intercambio: ["country", "scholarshipOnly", "ufscSelectionOnly"],
+  cursos_descontos: ["language"],
+  eventos_premios: ["country", "onlineOnly"],
+  nao_processadas: [],
+};
+
+const DEFAULT_KIND: OportunidadeKind = "intercambio";
+
+const DEFAULT_STATUS: OportunidadeStatusFilter = "em_aberto";
 
 function first(value: SearchParamValue): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function isStatusFilter(value: string | undefined): value is OportunidadeStatusFilter {
-  return value !== undefined && (STATUS_FILTERS as readonly string[]).includes(value);
+function oneOf<T extends string>(values: readonly T[], value: string | undefined): T | null {
+  return values.find((candidate) => candidate === value) ?? null;
 }
 
 export function parsePage(params: SearchParams): number {
@@ -23,36 +42,86 @@ export function parsePage(params: SearchParams): number {
   return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
 
-export function parseFilters(params: SearchParams): OportunidadesFilters {
-  const status = first(params.situacao);
-  const country = first(params.pais);
+export function filtersForKind(filters: OportunidadesFilters, kind: OportunidadeKind): OportunidadesFilters {
+  const has = (name: FilterName) => KIND_FILTERS[kind].includes(name);
   return {
-    status: isStatusFilter(status) ? status : DEFAULT_FILTERS.status,
-    country: country !== undefined && /^[A-Z]{2}$/.test(country) ? country : null,
-    scholarshipOnly: first(params.bolsa) === "sim",
+    kind,
+    status: filters.status,
+    country: has("country") ? filters.country : null,
+    scholarshipOnly: has("scholarshipOnly") && filters.scholarshipOnly,
+    ufscSelectionOnly: has("ufscSelectionOnly") && filters.ufscSelectionOnly,
+    language: has("language") ? filters.language : null,
+    onlineOnly: has("onlineOnly") && filters.onlineOnly,
   };
 }
 
-export function hasActiveFilters(filters: OportunidadesFilters): boolean {
-  return (
-    filters.status !== DEFAULT_FILTERS.status ||
-    filters.country !== DEFAULT_FILTERS.country ||
-    filters.scholarshipOnly !== DEFAULT_FILTERS.scholarshipOnly
+export function parseFilters(params: SearchParams): OportunidadesFilters {
+  const country = first(params.pais);
+  const kind = oneOf(KINDS, first(params.tipo)) ?? DEFAULT_KIND;
+  const languages = Object.keys(languageLabels) as OportunidadeLanguage[];
+
+  return filtersForKind(
+    {
+      kind,
+      status: oneOf(STATUS_FILTERS, first(params.situacao)) ?? DEFAULT_STATUS,
+      country: country !== undefined && /^[A-Z]{2}$/.test(country) ? country : null,
+      scholarshipOnly: first(params.bolsa) === "sim",
+      ufscSelectionOnly: first(params.selecao_ufsc) === "sim",
+      language: oneOf(languages, first(params.idioma)),
+      onlineOnly: first(params.online) === "sim",
+    },
+    kind,
   );
+}
+
+export function clearFilters(filters: OportunidadesFilters): OportunidadesFilters {
+  return {
+    kind: filters.kind,
+    status: DEFAULT_STATUS,
+    country: null,
+    scholarshipOnly: false,
+    ufscSelectionOnly: false,
+    language: null,
+    onlineOnly: false,
+  };
+}
+
+export function hasNarrowingFilters(filters: OportunidadesFilters): boolean {
+  return (
+    filters.country !== null ||
+    filters.scholarshipOnly ||
+    filters.ufscSelectionOnly ||
+    filters.language !== null ||
+    filters.onlineOnly
+  );
+}
+
+export function hasActiveFilters(filters: OportunidadesFilters): boolean {
+  return filters.status !== DEFAULT_STATUS || hasNarrowingFilters(filters);
+}
+
+function narrowingQuery(filters: OportunidadesFilters, query: URLSearchParams): URLSearchParams {
+  if (filters.country) query.set("pais", filters.country);
+  if (filters.scholarshipOnly) query.set("bolsa", "sim");
+  if (filters.ufscSelectionOnly) query.set("selecao_ufsc", "sim");
+  if (filters.language) query.set("idioma", filters.language);
+  if (filters.onlineOnly) query.set("online", "sim");
+  return query;
 }
 
 export function hrefFor(filters: OportunidadesFilters, page = 1): string {
   const query = new URLSearchParams();
-  if (filters.status !== DEFAULT_FILTERS.status) query.set("situacao", filters.status);
-  if (filters.country) query.set("pais", filters.country);
-  if (filters.scholarshipOnly) query.set("bolsa", "sim");
+  if (filters.kind !== DEFAULT_KIND) query.set("tipo", filters.kind);
+  if (filters.status !== DEFAULT_STATUS) query.set("situacao", filters.status);
+  narrowingQuery(filters, query);
   if (page > 1) query.set("pagina", String(page));
   return query.size > 0 ? `/?${query}` : "/";
 }
 
+export function hrefForKind(kind: OportunidadeKind): string {
+  return kind === DEFAULT_KIND ? "/" : `/?tipo=${kind}`;
+}
+
 export function apiQuery(filters: OportunidadesFilters): URLSearchParams {
-  const query = new URLSearchParams({ situacao: filters.status });
-  if (filters.country) query.set("pais", filters.country);
-  if (filters.scholarshipOnly) query.set("bolsa", "sim");
-  return query;
+  return narrowingQuery(filters, new URLSearchParams({ tipo: filters.kind, situacao: filters.status }));
 }

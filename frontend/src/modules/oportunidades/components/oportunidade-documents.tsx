@@ -1,0 +1,55 @@
+import { ButtonLink, Cluster, Stack, Text } from "@/shared/ui";
+import { safeHttpUrl } from "../oportunidades.format";
+import type { OportunidadeDetail, OportunidadeSource } from "../oportunidades.types";
+
+type DocumentLink = { href: string; label: string; textAvailable: boolean };
+
+const documentLabels: Record<Exclude<OportunidadeSource["kind"], "publicacao">, string> = {
+  edital: "Abrir edital",
+  retificacao: "Abrir retificação",
+};
+
+function documentLinks({ sources, link }: OportunidadeDetail): DocumentLink[] {
+  const documents = (["edital", "retificacao"] as const).flatMap((kind) => {
+    const ofKind = sources.filter((source) => source.kind === kind);
+    return ofKind.flatMap((source) => {
+      const href = safeHttpUrl(source.url);
+      const label = ofKind.length > 1 ? `${documentLabels[kind]}: ${source.title}` : documentLabels[kind];
+      return href ? [{ href, label, textAvailable: source.textAvailable }] : [];
+    });
+  });
+
+  const publicationHref = safeHttpUrl(link);
+  if (!publicationHref) return documents;
+
+  const textAvailable = sources.find((source) => source.kind === "publicacao")?.textAvailable ?? true;
+  return [...documents, { href: publicationHref, label: "Ver publicação original", textAvailable }];
+}
+
+export function OportunidadeDocuments({ oportunidade }: { oportunidade: OportunidadeDetail }) {
+  const applyHref = safeHttpUrl(oportunidade.applyUrl);
+  const documents = documentLinks(oportunidade);
+  if (!applyHref && documents.length === 0) return null;
+
+  return (
+    <Cluster gap="md" align="start">
+      {applyHref && (
+        <ButtonLink href={applyHref} external>
+          Inscrever-se
+        </ButtonLink>
+      )}
+      {documents.map((document) => (
+        <Stack key={`${document.label}-${document.href}`} gap="sm" align="start">
+          <ButtonLink href={document.href} external tone="secondary">
+            {document.label}
+          </ButtonLink>
+          {!document.textAvailable && (
+            <Text size="caption" tone="muted">
+              O texto deste documento não pôde ser lido aqui.
+            </Text>
+          )}
+        </Stack>
+      ))}
+    </Cluster>
+  );
+}

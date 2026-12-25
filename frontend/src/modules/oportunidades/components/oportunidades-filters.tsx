@@ -1,71 +1,29 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { Box, VisuallyHidden } from "@/shared/ui";
+import { Box, CheckLink, FilterBar, FilterMenu, Stack, Tabs, Text, type FilterMenuOption } from "@/shared/ui";
 import { countryName } from "../oportunidades.format";
-import { statusFilterLabels } from "../oportunidades.labels";
-import { hrefFor } from "../oportunidades.search-params";
-import type {
-  OportunidadeStatusFilter,
-  OportunidadesFilterOptions,
-  OportunidadesFilters as Filters,
-} from "../oportunidades.types";
-import { CountryMenu, type CountryOption } from "./country-menu";
+import { kindLabels, languageLabels, statusFilterLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
+import { filtersForKind, hrefFor, KIND_FILTERS, KINDS, STATUS_FILTERS } from "../oportunidades.search-params";
+import type { OportunidadesFilterOptions, OportunidadesFilters as Filters } from "../oportunidades.types";
 
-const STATUS_ORDER: OportunidadeStatusFilter[] = ["em_aberto", "todas"];
+type Options = OportunidadesFilterOptions | null;
 
-const optionBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap px-4 text-caption font-bold label-case no-underline select-none";
-const segmentLayout = "min-w-0 flex-1 flex-col gap-0 px-1 py-1 sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:py-0";
-const optionOn = "relative z-10 bg-accent text-accent-ink edge-strong shadow-raised-sm";
-const optionOff = "bg-surface text-ink-muted edge-thin hover:text-ink";
-
-function FilterLabel({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
-  const className = "mb-2 block text-caption font-bold label-case";
-  return htmlFor ? (
-    <label htmlFor={htmlFor} className={className}>
-      {children}
-    </label>
-  ) : (
-    <span className={className}>{children}</span>
-  );
+function withSelected<T extends { code: string; total: number }>(counts: T[], selected: T["code"] | null) {
+  if (!selected || counts.some((count) => count.code === selected)) return counts;
+  return [...counts, { code: selected, total: 0 }];
 }
 
-function StatusControl({ filters, options }: { filters: Filters; options: OportunidadesFilterOptions | null }) {
-  return (
-    <div>
-      <FilterLabel>Situação</FilterLabel>
-      <nav aria-label="Situação" className="flex">
-        {STATUS_ORDER.map((status, index) => {
-          const active = filters.status === status;
-          return (
-            <Link
-              key={status}
-              href={hrefFor({ ...filters, status })}
-              scroll={false}
-              aria-current={active ? "true" : undefined}
-              className={[optionBase, segmentLayout, index > 0 && "-ml-0.5", active ? optionOn : optionOff]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {statusFilterLabels[status]}
-              {options && <span className="font-mono font-regular opacity-75">{options.statuses[status]}</span>}
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
-  );
+function statusOptions(filters: Filters, options: Options): FilterMenuOption[] {
+  return STATUS_FILTERS.map((status) => ({
+    value: status,
+    name: statusFilterLabels[status],
+    total: options?.statuses[status] ?? null,
+    href: hrefFor({ ...filters, status }),
+  }));
 }
 
-function countryOptions(filters: Filters, options: OportunidadesFilterOptions | null): CountryOption[] {
-  const counts = options?.countries ?? [];
-  const listed = filters.country && !counts.some((c) => c.code === filters.country)
-    ? [...counts, { code: filters.country, total: 0 }]
-    : counts;
-
+function countryOptions(filters: Filters, options: Options): FilterMenuOption[] {
   return [
     { value: "", name: "Todos os países", total: null, href: hrefFor({ ...filters, country: null }) },
-    ...listed.map(({ code, total }) => ({
+    ...withSelected(options?.countries ?? [], filters.country).map(({ code, total }) => ({
       value: code,
       name: countryName(code),
       total,
@@ -74,43 +32,83 @@ function countryOptions(filters: Filters, options: OportunidadesFilterOptions | 
   ];
 }
 
-function ScholarshipToggle({ filters }: { filters: Filters }) {
-  const active = filters.scholarshipOnly;
-  return (
-    <div>
-      <FilterLabel>Bolsa</FilterLabel>
-      <Link
-        href={hrefFor({ ...filters, scholarshipOnly: !active })}
-        scroll={false}
-        className={[optionBase, "w-full sm:w-auto", active ? optionOn : optionOff].join(" ")}
-      >
-        <span aria-hidden="true" className="grid size-4.5 place-items-center edge-thin bg-surface text-ink">
-          {active ? "✓" : ""}
-        </span>
-        Com bolsa
-        <VisuallyHidden>{active ? " (ligado)" : " (desligado)"}</VisuallyHidden>
-      </Link>
-    </div>
-  );
+function languageOptions(filters: Filters, options: Options): FilterMenuOption[] {
+  return [
+    { value: "", name: "Todos os idiomas", total: null, href: hrefFor({ ...filters, language: null }) },
+    ...withSelected(options?.languages ?? [], filters.language).map(({ code, total }) => ({
+      value: code,
+      name: languageLabels[code],
+      total,
+      href: hrefFor({ ...filters, language: code }),
+    })),
+  ];
 }
 
-export function OportunidadesFilters({
-  filters,
-  options,
-}: {
-  filters: Filters;
-  options: OportunidadesFilterOptions | null;
-}) {
+function visibleKinds(current: Filters["kind"], options: Options) {
+  return KINDS.filter((kind) => kind !== "nao_processadas" || kind === current || options?.kinds[kind] !== 0);
+}
+
+export function OportunidadesFilters({ filters, options }: { filters: Filters; options: Options }) {
+  const available = KIND_FILTERS[filters.kind];
+
   return (
-    <Box as="section" tone="muted" border="thin" aria-label="Filtros">
-      <div className="grid gap-4 sm:grid-cols-[auto_1fr_auto] sm:items-end sm:gap-6">
-        <StatusControl filters={filters} options={options} />
-        <div>
-          <FilterLabel htmlFor="filtro-pais">País</FilterLabel>
-          <CountryMenu id="filtro-pais" options={countryOptions(filters, options)} value={filters.country ?? ""} />
-        </div>
-        <ScholarshipToggle filters={filters} />
-      </div>
-    </Box>
+    <Stack gap="md">
+      <Tabs
+        label="Tipo de oportunidade"
+        tabs={visibleKinds(filters.kind, options).map((kind) => ({
+          href: hrefFor(filtersForKind(filters, kind)),
+          label: kindLabels[kind],
+          count: options?.kinds[kind],
+          current: kind === filters.kind,
+        }))}
+      />
+      <Box as="section" tone="muted" border="thin" aria-label="Filtros">
+        <FilterBar>
+          <FilterMenu label="Situação" options={statusOptions(filters, options)} value={filters.status} />
+          {available.includes("country") && (
+            <FilterMenu
+              key="country"
+              label="País"
+              options={countryOptions(filters, options)}
+              value={filters.country ?? ""}
+              search={{ label: "Buscar país", placeholder: "Buscar país…", empty: "Nenhum país encontrado." }}
+            />
+          )}
+          {available.includes("language") && (
+            <FilterMenu
+              key="language"
+              label="Idioma"
+              options={languageOptions(filters, options)}
+              value={filters.language ?? ""}
+            />
+          )}
+          {available.includes("scholarshipOnly") && (
+            <CheckLink
+              href={hrefFor({ ...filters, scholarshipOnly: !filters.scholarshipOnly })}
+              checked={filters.scholarshipOnly}
+              label="Só com bolsa"
+              count={options?.scholarship}
+            />
+          )}
+          {available.includes("ufscSelectionOnly") && (
+            <CheckLink
+              href={hrefFor({ ...filters, ufscSelectionOnly: !filters.ufscSelectionOnly })}
+              checked={filters.ufscSelectionOnly}
+              label="Só seleção da UFSC"
+              count={options?.ufscSelection}
+            />
+          )}
+          {available.includes("onlineOnly") && (
+            <CheckLink
+              href={hrefFor({ ...filters, onlineOnly: !filters.onlineOnly })}
+              checked={filters.onlineOnly}
+              label="Só online"
+              count={options?.online}
+            />
+          )}
+        </FilterBar>
+      </Box>
+      {filters.kind === "nao_processadas" && <Text>{UNPROCESSED_EXPLANATION}</Text>}
+    </Stack>
   );
 }

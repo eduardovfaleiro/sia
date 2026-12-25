@@ -1,10 +1,32 @@
 import type { Tone } from "@/shared/ui";
 import type {
-  OportunidadeAudience,
+  OportunidadeKind,
+  OportunidadeLanguage,
   OportunidadeScholarship,
   OportunidadeStatus,
   OportunidadeStatusFilter,
 } from "./oportunidades.types";
+
+export const kindLabels: Record<OportunidadeKind, string> = {
+  intercambio: "Intercâmbio",
+  cursos_descontos: "Cursos e descontos",
+  eventos_premios: "Eventos e prêmios",
+  nao_processadas: "Não processadas",
+};
+
+export const UNPROCESSED_EXPLANATION =
+  "Publicações recentes que ainda não foram organizadas. Confira os detalhes no site oficial.";
+
+export const languageLabels: Record<OportunidadeLanguage, string> = {
+  ingles: "Inglês",
+  espanhol: "Espanhol",
+  frances: "Francês",
+  alemao: "Alemão",
+  italiano: "Italiano",
+  mandarim: "Mandarim",
+  portugues: "Português",
+  outro: "Outro",
+};
 
 export const statusLabels: Record<OportunidadeStatus, string> = {
   aberta: "Aberta",
@@ -20,21 +42,12 @@ export const statusTones: Record<OportunidadeStatus, Tone> = {
   sem_ficha: "surface",
 };
 
-export const scholarshipLabels: Record<OportunidadeScholarship, string> = {
+export const scholarshipLabels: Record<Exclude<OportunidadeScholarship, "nao_informado">, string> = {
   sim: "Sim",
   nao: "Não",
-  nao_informado: "Não informado",
-};
-
-export const audienceLabels: Record<OportunidadeAudience, string> = {
-  graduacao: "Graduação",
-  pos_graduacao: "Pós-graduação",
-  docentes_pesquisadores: "Docentes e pesquisadores",
-  outros: "Outros",
 };
 
 export const statusFilterLabels: Record<OportunidadeStatusFilter, string> = {
   em_aberto: "Em aberto",
-  encerradas: "Encerradas",
   todas: "Todas",
 };

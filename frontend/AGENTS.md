@@ -44,8 +44,14 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 
 ## Rotas
 
-- `/`: lista paginada (`?pagina=N`, 20 por página) a partir de `GET ${API_URL}/oportunidades?page&pageSize`.
-  Página inválida vira 1; fora do intervalo mostra aviso com links para a primeira e a última.
+- `/`: lista paginada (`?pagina=N`, 20 por página) em abas por tipo (`?tipo=`), a partir de `GET ${API_URL}/oportunidades`
+  e `/oportunidades/filtros`. Cada aba tem seus filtros (`KIND_FILTERS` em `oportunidades.search-params.ts`); trocar de
+  aba descarta da URL os que a aba nova não tem. A aba "Não processadas" (publicações sem ficha) só filtra por situação e
+  some quando está vazia. Página inválida vira 1; fora do intervalo mostra aviso com links para a
+  primeira e a última.
+- `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do
+  segmento; com `cacheComponents` a resposta já começou, então o status é 200 com `noindex`. Links vindos dos dados só
+  viram `href` se forem http(s) (`safeHttpUrl`).
 - `/conectar-ia`: passo a passo para adicionar o servidor MCP remoto no Claude e no ChatGPT. O endereço vem de
   `MCP_PUBLIC_URL` (em dev, `http://localhost:3333/mcp`), lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:

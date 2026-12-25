@@ -1,0 +1,54 @@
+import { notFound } from "next/navigation";
+import { Heading, Stack, Text, TextLink } from "@/shared/ui";
+import { fetchOportunidade } from "../oportunidades.api";
+import { kindLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
+import { parseOportunidadeId } from "../oportunidades.route-id";
+import { loadSafely } from "../oportunidades.safe-load";
+import { hrefForKind } from "../oportunidades.search-params";
+import { OportunidadeBadges } from "./oportunidade-badges";
+import { OportunidadeDocuments } from "./oportunidade-documents";
+import {
+  ApplicationSection,
+  BenefitsSection,
+  EditionsSection,
+  EligibilitySection,
+  ScheduleSection,
+} from "./oportunidade-sections";
+import { Unavailable } from "./unavailable";
+
+export async function OportunidadeDetailView({ params }: { params: Promise<{ id: string }> }) {
+  const id = parseOportunidadeId((await params).id);
+  if (id === null) notFound();
+
+  const result = await loadSafely(() => fetchOportunidade(id));
+  if (!result.ok) {
+    return <Unavailable title="Não foi possível carregar esta oportunidade" href={`/oportunidades/${id}`} />;
+  }
+
+  const oportunidade = result.data;
+  if (!oportunidade) notFound();
+
+  return (
+    <Stack as="section" gap="xl">
+      <Stack gap="md" align="start">
+        <TextLink href={hrefForKind(oportunidade.kind)}>← Voltar para {kindLabels[oportunidade.kind]}</TextLink>
+        <OportunidadeBadges oportunidade={oportunidade} />
+        <Heading level={1} size="title">
+          {oportunidade.title}
+        </Heading>
+        {oportunidade.summary && <Text size="lead">{oportunidade.summary}</Text>}
+      </Stack>
+      <BenefitsSection {...oportunidade} />
+      <EligibilitySection {...oportunidade} />
+      <ScheduleSection {...oportunidade} />
+      <ApplicationSection {...oportunidade} />
+      <OportunidadeDocuments oportunidade={oportunidade} />
+      <EditionsSection {...oportunidade} />
+      <Text size="caption" tone="muted">
+        {oportunidade.kind === "nao_processadas"
+          ? UNPROCESSED_EXPLANATION
+          : "Estes dados foram organizados por IA e podem ter erros. Valem os da publicação oficial."}
+      </Text>
+    </Stack>
+  );
+}

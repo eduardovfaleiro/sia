@@ -25,7 +25,7 @@ const sizeClasses: Record<HeadingSize, string> = {
 export function Heading({ level, size = defaultSizes[level], id, children }: HeadingProps) {
   const Element = `h${level}` as const;
   return (
-    <Element id={id} className={cx("font-display text-balance", sizeClasses[size])}>
+    <Element id={id} className={cx("font-display text-balance wrap-anywhere", sizeClasses[size])}>
       {children}
     </Element>
   );

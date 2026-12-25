@@ -1,56 +1,37 @@
-import { Badge, Box, Cluster, FieldList, Heading, Stack, Text, TextLink, VisuallyHidden, type Field } from "@/shared/ui";
+import { Box, FieldList, Heading, Stack, TextLink, type Field } from "@/shared/ui";
 import { formatCountries, formatDate } from "../oportunidades.format";
-import { audienceLabels, scholarshipLabels, statusLabels, statusTones } from "../oportunidades.labels";
+import { languageLabels, scholarshipLabels } from "../oportunidades.labels";
 import type { Oportunidade } from "../oportunidades.types";
+import { OportunidadeBadges } from "./oportunidade-badges";
 
-function extractedFields(oportunidade: Oportunidade): Field[] {
-  if (oportunidade.status === "sem_ficha") return [];
+function cardFields({ deadline, countries, scholarship, languages }: Oportunidade): Field[] {
+  const fields: Field[] = [];
 
-  const fields: Field[] = [
-    {
-      label: "Prazo",
-      value: oportunidade.deadline ? (
-        <time dateTime={oportunidade.deadline}>{formatDate(oportunidade.deadline)}</time>
-      ) : (
-        "Não informado"
-      ),
-    },
-    {
-      label: "Países",
-      value: oportunidade.countries.length > 0 ? formatCountries(oportunidade.countries) : "Não informado",
-    },
-  ];
-
-  if (oportunidade.scholarship) {
-    fields.push({ label: "Bolsa", value: scholarshipLabels[oportunidade.scholarship] });
+  if (deadline) {
+    fields.push({ label: "Prazo", value: <time dateTime={deadline}>{formatDate(deadline)}</time> });
   }
-
-  if (oportunidade.audience.length > 0) {
-    fields.push({ label: "Público", value: oportunidade.audience.map((item) => audienceLabels[item]).join(", ") });
+  if (countries.length > 0) {
+    fields.push({ label: "Países", value: formatCountries(countries) });
+  }
+  if (scholarship && scholarship !== "nao_informado") {
+    fields.push({ label: "Bolsa", value: scholarshipLabels[scholarship] });
+  }
+  if (languages.length > 0) {
+    fields.push({ label: "Idioma", value: languages.map((language) => languageLabels[language]).join(", ") });
   }
 
   return fields;
 }
 
 export function OportunidadeCard({ oportunidade }: { oportunidade: Oportunidade }) {
-  const fields = extractedFields(oportunidade);
+  const fields = cardFields(oportunidade);
 
   return (
     <Box as="article" elevated>
       <Stack gap="md">
-        <Cluster justify="between" align="center" gap="sm">
-          <Badge tone={statusTones[oportunidade.status]}>
-            <VisuallyHidden>Situação: </VisuallyHidden>
-            {statusLabels[oportunidade.status]}
-          </Badge>
-          <Text as="span" size="caption" font="mono" tone="muted">
-            Publicada em <time dateTime={oportunidade.publishedAt}>{formatDate(oportunidade.publishedAt)}</time>
-          </Text>
-        </Cluster>
+        <OportunidadeBadges oportunidade={oportunidade} />
         <Heading level={2} size="subtitle">
-          <TextLink href={oportunidade.link} external>
-            {oportunidade.title}
-          </TextLink>
+          <TextLink href={`/oportunidades/${oportunidade.id}`}>{oportunidade.title}</TextLink>
         </Heading>
         {fields.length > 0 && <FieldList fields={fields} />}
       </Stack>
