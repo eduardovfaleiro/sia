@@ -509,3 +509,101 @@ describe('GET /oportunidades/:id', () => {
     });
   }
 });
+
+describe('GET /oportunidades/agenda.ics', () => {
+  async function getCalendar(path: string) {
+    const res = await fetch(`${baseUrl}/oportunidades${path}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'text/calendar; charset=utf-8');
+    assert.equal(res.headers.get('cache-control'), CDN_CACHE);
+    return (await res.text()).replaceAll('\r\n ', '');
+  }
+
+  const eventIds = (calendar: string) =>
+    [...calendar.matchAll(/UID:oportunidade-(\d+)-prazo@sia/g)].map((match) => Number(match[1]) - INTERNAL_ID_OFFSET);
+
+  async function seedDeadlines(t: TestContext) {
+    await seed(t, [
+      {
+        publishedOn: '2026-01-01',
+        ficha: { countries: ['FR'], deadline: '2999-02-28', scholarship: 'sim', ufscSelection: true },
+      },
+      {
+        publishedOn: '2026-02-01',
+        ficha: { kind: 'cursos_descontos', languages: ['ingles'], deadline: '2999-01-31' },
+      },
+      { publishedOn: '2026-03-01', ficha: { kind: 'eventos_premios', online: true, deadline: '2999-03-31' } },
+      { publishedOn: '2026-04-01', ficha: { deadline: '2000-01-31' } },
+      { publishedOn: '2026-05-01', ficha: {} },
+      { publishedOn: '2026-06-01' },
+    ]);
+  }
+
+  test('sem tipo, traz as abertas com prazo de todas as abas, pelo prazo mais próximo', async (t) => {
+    await seedDeadlines(t);
+
+    assert.deepEqual(eventIds(await getCalendar('/agenda.ics')), [11, 10, 12]);
+  });
+
+  test('aceita os mesmos filtros da lista', async (t) => {
+    await seedDeadlines(t);
+
+    for (const [query, expected] of [
+      ['tipo=intercambio', [10]],
+      ['pais=FR', [10]],
+      ['bolsa=sim', [10]],
+      ['selecao_ufsc=sim', [10]],
+      ['idioma=ingles', [11]],
+      ['online=sim', [12]],
+      ['situacao=todas', [11, 10, 12]],
+    ] as const) {
+      assert.deepEqual(eventIds(await getCalendar(`/agenda.ics?${query}`)), expected, query);
+    }
+  });
+
+  test('usa o link oficial e o trecho do prazo, e inclui o prazo de hoje em Brasília', async (t) => {
+    const today = await brasiliaDayAgo('0 days');
+    await seed(t, [{ publishedOn: '2026-01-01', ficha: { deadline: today, deadlineEvidence: 'até hoje às 17h' } }]);
+    const { link } = await (await fetch(`${baseUrl}/oportunidades/10001`)).json();
+
+    const calendar = await getCalendar('/agenda.ics');
+
+    assert.ok(calendar.includes(`URL:${link}\r\n`));
+    assert.match(calendar, /até hoje às 17h/);
+    assert.match(calendar, new RegExp(`DTSTART;VALUE=DATE:${today.replaceAll('-', '')}`));
+    assert.doesNotMatch(calendar, /Falta 1 semana/);
+  });
+
+  test('sem nada para mostrar, responde um calendário vazio', async () => {
+    const calendar = await getCalendar('/agenda.ics');
+
+    assert.match(calendar, /^BEGIN:VCALENDAR\r\n[^]*END:VCALENDAR\r\n$/);
+    assert.doesNotMatch(calendar, /VEVENT/);
+  });
+
+  test('recusa filtros inválidos, sem cache', async () => {
+    const res = await fetch(`${baseUrl}/oportunidades/agenda.ics?tipo=outro`);
+
+    assert.equal(res.status, 400);
+    assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+  });
+
+  test('/:id/agenda.ics traz só aquela oportunidade', async (t) => {
+    await seedDeadlines(t);
+
+    assert.deepEqual(eventIds(await getCalendar(`/${await idOf(10)}/agenda.ics`)), [10]);
+  });
+
+  test('/:id/agenda.ics responde 404 sem prazo aberto ou sem a oportunidade', async (t) => {
+    await seedDeadlines(t);
+    const closedOrUnknown = [await idOf(13), await idOf(14), await idOf(15), 999999, 'abc', '2147483648'];
+
+    for (const id of closedOrUnknown) {
+      const res = await fetch(`${baseUrl}/oportunidades/${id}/agenda.ics`);
+
+      assert.equal(res.status, 404, String(id));
+      assert.equal(typeof (await res.json()).error, 'string');
+      assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
+    }
+  });
+});

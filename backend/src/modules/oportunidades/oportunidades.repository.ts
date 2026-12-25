@@ -1,8 +1,10 @@
 import { and, arrayContains, desc, eq, sql, type SQL } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
+import type { CalendarOpportunity } from './oportunidades.calendar.ts';
 import type { Ficha } from './oportunidades.ficha.ts';
 import { oportunidadesAi } from './oportunidades.schema.ts';
 import type {
+  CalendarFilters,
   CountryCount,
   LanguageCount,
   OportunidadeKind,
@@ -22,8 +24,10 @@ const stillRelevant = sql`(
   )
 )`;
 
-const conditionFor: Record<keyof OportunidadesFilters, (filters: OportunidadesFilters) => SQL | undefined> = {
-  kind: ({ kind }) => eq(oportunidadesAi.kind, kind),
+type RowFilters = CalendarFilters & { status: OportunidadesFilters['status'] };
+
+const conditionFor: Record<keyof RowFilters, (filters: RowFilters) => SQL | undefined> = {
+  kind: ({ kind }) => (kind ? eq(oportunidadesAi.kind, kind) : undefined),
   status: ({ status }) => (status === 'em_aberto' ? stillRelevant : undefined),
   country: ({ country }) => (country ? arrayContains(oportunidadesAi.countries, [country]) : undefined),
   scholarshipOnly: ({ scholarshipOnly }) => (scholarshipOnly ? eq(oportunidadesAi.scholarship, 'sim') : undefined),
@@ -33,8 +37,8 @@ const conditionFor: Record<keyof OportunidadesFilters, (filters: OportunidadesFi
   onlineOnly: ({ onlineOnly }) => (onlineOnly ? eq(oportunidadesAi.online, true) : undefined),
 };
 
-function matching(filters: OportunidadesFilters, ignored?: keyof OportunidadesFilters): SQL {
-  const names = Object.keys(conditionFor) as (keyof OportunidadesFilters)[];
+function matching(filters: RowFilters, ignored?: keyof RowFilters): SQL {
+  const names = Object.keys(conditionFor) as (keyof RowFilters)[];
   const conditions = names.filter((name) => name !== ignored).map((name) => conditionFor[name](filters));
   return and(...conditions) ?? sql`true`;
 }
@@ -96,6 +100,26 @@ export async function findOportunidadeById(id: number) {
     .from(oportunidadesAi)
     .where(eq(oportunidadesAi.id, id));
   return found;
+}
+
+export async function findOpenDeadlines(selection: CalendarFilters | { id: number }): Promise<CalendarOpportunity[]> {
+  const selected =
+    'id' in selection ? eq(oportunidadesAi.id, selection.id) : matching({ ...selection, status: 'todas' });
+
+  const found = await db
+    .select({
+      id: oportunidadesAi.id,
+      title: oportunidadesAi.title,
+      summary: oportunidadesAi.summary,
+      link: oportunidadesAi.link,
+      deadline: oportunidadesAi.deadline,
+      deadlineEvidence: oportunidadesAi.deadlineEvidence,
+    })
+    .from(oportunidadesAi)
+    .where(and(eq(oportunidadesAi.status, 'aberta'), selected))
+    .orderBy(oportunidadesAi.deadline, oportunidadesAi.id);
+
+  return found.flatMap((row) => (row.deadline ? [{ ...row, deadline: row.deadline }] : []));
 }
 
 export async function findPreviousEditions(id: number, program: NonNullable<Ficha['program']>, publishedAt: string) {

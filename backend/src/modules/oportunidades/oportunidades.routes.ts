@@ -1,6 +1,12 @@
 import { Router, type Request, type Response } from 'express';
 import { KIND_VALUES, LANGUAGE_VALUES } from './oportunidades.ficha.ts';
-import { getOportunidade, listFilterOptions, listOportunidades } from './oportunidades.service.ts';
+import {
+  getDeadlinesCalendar,
+  getOportunidade,
+  getOportunidadeCalendar,
+  listFilterOptions,
+  listOportunidades,
+} from './oportunidades.service.ts';
 import type { OportunidadesFilters } from './oportunidades.types.ts';
 
 export const oportunidadesRouter: Router = Router();
@@ -49,8 +55,21 @@ function parseFilters(query: Request['query']): OportunidadesFilters | null {
   };
 }
 
+function parseId(raw: string): number | null {
+  const id = positiveInteger(raw, 0);
+  return id !== null && id <= MAX_DATABASE_INTEGER ? id : null;
+}
+
 function sendCached(res: Response, body: object) {
   res.set('Cache-Control', CDN_CACHE).json(body);
+}
+
+function sendCalendar(res: Response, calendar: string) {
+  res.set({ 'Cache-Control': CDN_CACHE, 'Content-Type': 'text/calendar; charset=utf-8' }).send(calendar);
+}
+
+function sendNotFound(res: Response) {
+  res.status(404).json({ error: 'Oportunidade não encontrada' });
 }
 
 oportunidadesRouter.get('/', async (req: Request, res: Response) => {
@@ -83,14 +102,37 @@ oportunidadesRouter.get('/filtros', async (req: Request, res: Response) => {
   sendCached(res, await listFilterOptions(filters));
 });
 
+oportunidadesRouter.get('/agenda.ics', async (req: Request, res: Response) => {
+  const filters = parseFilters(req.query);
+  if (!filters) {
+    res.status(400).json({ error: FILTERS_ERROR });
+    return;
+  }
+
+  const kind = req.query.tipo === undefined ? null : filters.kind;
+  sendCalendar(res, await getDeadlinesCalendar({ ...filters, kind }));
+});
+
 oportunidadesRouter.get('/:id', async (req: Request<{ id: string }>, res: Response) => {
-  const id = positiveInteger(req.params.id, 0);
-  const found = id !== null && id <= MAX_DATABASE_INTEGER ? await getOportunidade(id) : null;
+  const id = parseId(req.params.id);
+  const found = id === null ? null : await getOportunidade(id);
 
   if (!found) {
-    res.status(404).json({ error: 'Oportunidade não encontrada' });
+    sendNotFound(res);
     return;
   }
 
   sendCached(res, found);
+});
+
+oportunidadesRouter.get('/:id/agenda.ics', async (req: Request<{ id: string }>, res: Response) => {
+  const id = parseId(req.params.id);
+  const calendar = id === null ? null : await getOportunidadeCalendar(id);
+
+  if (calendar === null) {
+    sendNotFound(res);
+    return;
+  }
+
+  sendCalendar(res, calendar);
 });

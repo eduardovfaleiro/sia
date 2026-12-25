@@ -81,6 +81,8 @@ export type OportunidadesFilters = {
   onlineOnly: boolean;
 };
 
+export type CalendarFilters = Omit<OportunidadesFilters, 'kind' | 'status'> & { kind: OportunidadeKind | null };
+
 export type CountryCount = { code: string; total: number };
 
 export type LanguageCount = { code: OportunidadeLanguage; total: number };

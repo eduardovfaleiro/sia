@@ -280,7 +280,7 @@ curto `?p=`). Na frente: validação do `Host`
 (migration 0006) e na descrição da ferramenta. O `src/migrate.ts` (serviço `migrate` do Docker) dá login ao
 `sia_leitura` quando `READONLY_DATABASE_URL` está definida; o `npm run db:migrate` (drizzle-kit) não faz isso.
 
-A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. São três rotas:
+A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. São três rotas de dados e duas de agenda:
 
 - `GET /oportunidades`: os cards, paginados, sem a coluna `texto`. Filtros: `tipo` (`intercambio`, o padrão,
   `cursos_descontos`, `eventos_premios`, `nao_processadas`), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
@@ -290,6 +290,9 @@ A API lê só da view `oportunidades_ia`, então em produção conecta como `sia
   mesmo com 0; países e idiomas listam só os que têm alguma oportunidade.
 - `GET /oportunidades/:id`: a ficha completa, o link, as fontes e até 5 edições anteriores do mesmo programa (publicadas
   antes, mais recentes primeiro). `404` em JSON se o id não existe ou não é um inteiro do banco.
+- `GET /oportunidades/agenda.ics` e `/:id/agenda.ics`: os prazos abertos em iCalendar (`oportunidades.calendar.ts`),
+  com os filtros da lista (sem `tipo`, todas as abas). Cada um vira "Último dia" e, sete dias antes, "Falta 1 semana":
+  um evento à parte porque o Google Agenda ignora alarmes de agendas assinadas.
 
 `em_aberto` é tudo que não está encerrado, **menos** o que não tem prazo (`prazo_nao_informado` ou `sem_ficha`) e foi
 publicado há mais de 6 meses (data de Brasília): quase sempre já passou, e continua visível em `todas`. Em `em_aberto`

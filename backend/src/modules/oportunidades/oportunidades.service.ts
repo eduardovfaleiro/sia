@@ -1,9 +1,11 @@
+import { buildCalendar } from './oportunidades.calendar.ts';
 import {
   countActiveOportunidades,
   countByCountry,
   countByLanguage,
   countOptions,
   findActiveOportunidades,
+  findOpenDeadlines,
   findOportunidadeById,
   findPreviousEditions,
   type PageRequest,
@@ -11,6 +13,7 @@ import {
 } from './oportunidades.repository.ts';
 import type { OpportunitySource } from './oportunidades.schema.ts';
 import type {
+  CalendarFilters,
   Oportunidade,
   OportunidadeDetail,
   OportunidadeSource,
@@ -82,6 +85,15 @@ export async function getOportunidade(id: number): Promise<OportunidadeDetail | 
     sources: stored.sources.map(toSource),
     previousEditions,
   };
+}
+
+export async function getDeadlinesCalendar(filters: CalendarFilters): Promise<string> {
+  return buildCalendar(await findOpenDeadlines(filters), new Date());
+}
+
+export async function getOportunidadeCalendar(id: number): Promise<string | null> {
+  const found = await findOpenDeadlines({ id });
+  return found.length > 0 ? buildCalendar(found, new Date()) : null;
 }
 
 export async function listFilterOptions(filters: OportunidadesFilters): Promise<OportunidadesFilterOptions> {
