@@ -1,0 +1,26 @@
+name: Verificação
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHECK_API_URL: https://sia-ufsc-api.vercel.app
+      CHECK_SITE_URL: https://sia-ufsc.vercel.app
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Confere o site, a API, a agenda e o MCP
+        run: node backend/src/check-production.ts

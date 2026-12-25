@@ -72,6 +72,7 @@ npm run fichas:import -- <pasta> --model <modelo>      # valida e grava as respo
 npm run fichas:dump -- <arquivo.jsonl>                 # salva as fichas v2 do banco num arquivo
 npm run fichas:load -- <arquivo.jsonl>                 # carrega esse arquivo em outro banco
 npm run eval:fichas       # compara a extração com o gabarito (evals/oportunidades/README-v2.md); gasta a chave de API
+npm run check:production  # confere site, API, agenda e MCP no ar (CHECK_API_URL e CHECK_SITE_URL)
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
 npm run mcp               # servidor MCP local (stdio, SQL livre) que o cliente de IA inicia; não rode à mão
 npm run typecheck         # tsc (não há etapa de build)
@@ -232,6 +233,12 @@ outra exceção à regra do `index.ts`.
 substitui `universidades_convenios` numa transação; recusa se vier menos da metade do que já existe. É um job separado
 para uma falha nele não derrubar a ingestão das oportunidades: roda no fim do workflow do GitHub Actions, mas não no
 agendador local.
+
+**Detecção de problemas** (`modules/verificacao/`, `.github/workflows/verificacao.yml`): a cada 6 horas confere, só por
+HTTP, o site, a API e o banco, a agenda, o MCP, se há oportunidades em aberto, se acumulam publicações sem ficha, prazos
+distantes demais e links de inscrição que sumiram (404/410). Achou problema, o workflow falha e o GitHub avisa por
+e-mail. A ingestão que falha avisa do mesmo jeito. Erro de conteúdo vem dos leitores: `frontend/src/shared/feedback.ts`
+monta o link do formulário, escondido enquanto `FEEDBACK_FORM_URL` for nulo.
 
 A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): uma linha por oportunidade, das **duas
 origens**, com o **id interno** (os posts antigos de `oportunidades` têm id igual ao número do post; os demais, não:

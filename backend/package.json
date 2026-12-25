@@ -27,6 +27,7 @@
     "fichas:load": "node --env-file-if-exists=.env src/fichas-load.ts",
     "mcp": "node --env-file-if-exists=.env src/mcp.ts",
     "db:readonly-login": "node --env-file-if-exists=.env src/enable-readonly-login.ts",
+    "check:production": "node --env-file-if-exists=.env src/check-production.ts",
     "eval:fichas": "node --env-file-if-exists=.env src/eval-fichas.ts"
   },
   "repository": {
