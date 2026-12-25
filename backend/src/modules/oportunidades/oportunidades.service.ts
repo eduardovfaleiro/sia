@@ -1,13 +1,14 @@
 import { buildCalendar } from './oportunidades.calendar.ts';
+import { pickPreviousEditions } from './oportunidades.editions.ts';
 import {
   countActiveOportunidades,
   countByCountry,
   countByLanguage,
   countOptions,
   findActiveOportunidades,
+  findEditions,
   findOpenDeadlines,
   findOportunidadeById,
-  findPreviousEditions,
   type PageRequest,
   type StoredOportunidade,
 } from './oportunidades.repository.ts';
@@ -67,9 +68,7 @@ export async function getOportunidade(id: number): Promise<OportunidadeDetail | 
   const stored = await findOportunidadeById(id);
   if (!stored) return null;
 
-  const previousEditions = stored.program
-    ? await findPreviousEditions(stored.id, stored.program, stored.publishedAt)
-    : [];
+  const editions = stored.program ? await findEditions(stored.program) : [];
 
   return {
     ...toOportunidade(stored),
@@ -83,7 +82,12 @@ export async function getOportunidade(id: number): Promise<OportunidadeDetail | 
     applyUrl: stored.applyUrl,
     deadlineEvidence: stored.deadlineEvidence,
     sources: stored.sources.map(toSource),
-    previousEditions,
+    previousEditions: pickPreviousEditions(stored, editions).map(({ id, title, opensAt, deadline }) => ({
+      id,
+      title,
+      opensAt,
+      deadline,
+    })),
   };
 }
 

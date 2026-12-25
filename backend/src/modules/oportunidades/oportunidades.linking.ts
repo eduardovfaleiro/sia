@@ -87,7 +87,15 @@ function isSameOpening(a: Profile, b: Profile, generalDocuments: Set<string>): b
   const corroborated =
     sameProgram || sameDeadline || isEqualAndKnown(a.edition, b.edition) || isEqualAndKnown(a.notice, b.notice);
 
-  return sameTitle || (sameProgram && sameDeadline) || (corroborated && sharesDocument(a, b, generalDocuments));
+  const samePage = sameProgram && (pointsToCurrentPage(a, b) || pointsToCurrentPage(b, a));
+
+  return sameTitle || samePage || (sameProgram && sameDeadline) || (corroborated && sharesDocument(a, b, generalDocuments));
+}
+
+function pointsToCurrentPage(opening: Profile, page: Profile): boolean {
+  if (opening.deadline !== null || page.deadline === null || !opening.linkedUrls.has(page.url)) return false;
+  const untilDeadline = Date.parse(page.deadline) - opening.time;
+  return untilDeadline >= 0 && untilDeadline <= RETIFICATION_WINDOW_MS;
 }
 
 function findRetified(retification: Profile, groups: Group[], generalDocuments: Set<string>): Group | undefined {

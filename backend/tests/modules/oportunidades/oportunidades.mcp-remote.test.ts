@@ -5,13 +5,13 @@ import type { AddressInfo } from 'node:net';
 import { promisify } from 'node:util';
 import { describe, test, type TestContext } from 'node:test';
 import { Client, InMemoryTransport, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { MAX_PREVIOUS_EDITIONS } from '../../../src/modules/oportunidades/oportunidades.editions.ts';
 import {
   createMcpHttpApp,
   createSnapshotMcpServer,
   DOCUMENT_PART_SIZE,
   LISTINGS_PER_PAGE,
   MAX_IDS_PER_READ,
-  MAX_PREVIOUS_EDITIONS,
   UNIVERSITIES_PER_PAGE,
 } from '../../../src/modules/oportunidades/oportunidades.mcp-remote.ts';
 import type {

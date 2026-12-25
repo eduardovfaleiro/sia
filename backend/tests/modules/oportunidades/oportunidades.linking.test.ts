@@ -105,6 +105,21 @@ describe('linkPublications', () => {
     );
   });
 
+  test('abertura sem prazo que aponta para a página fixa do programa entra na edição atual dela', () => {
+    const elap = { program: 'elap' };
+    const linkedUrls = ['https://sinter.ufsc.br/elap/'];
+
+    assert.deepEqual(
+      mains(
+        publication(1, '2015-03-28', 'ELAP', { ...elap, link: 'https://sinter.ufsc.br/elap/?lang=pt', deadline: '2026-03-01' }),
+        publication(2, '2025-02-02', 'Bolsas de estudo no Canadá – ELAP 2025', { ...elap, linkedUrls }),
+        publication(3, '2026-01-30', 'Bolsas de estudo no Canadá – ELAP 2026', { ...elap, linkedUrls }),
+        publication(4, '2026-01-31', 'Bolsas de estudo no Canadá', { linkedUrls }),
+      ),
+      { 1: null, 2: null, 3: 1, 4: null },
+    );
+  });
+
   test('retificação com edição no título não vai para outra edição', () => {
     const uhk = { program: 'uhk' };
 

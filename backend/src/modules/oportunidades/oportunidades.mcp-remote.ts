@@ -3,10 +3,10 @@ import { hostHeaderValidation, toNodeHandler } from '@modelcontextprotocol/node'
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import * as z from 'zod';
+import { MAX_PREVIOUS_EDITIONS, pickPreviousEditions } from './oportunidades.editions.ts';
 import type { Snapshot, SnapshotOpportunity, SnapshotUniversity } from './oportunidades.snapshot.ts';
 
 export const MAX_IDS_PER_READ = 10;
-export const MAX_PREVIOUS_EDITIONS = 5;
 export const DOCUMENT_PART_SIZE = 20_000;
 export const UNIVERSITIES_PER_PAGE = 100;
 export const LISTINGS_PER_PAGE = 100;
@@ -223,14 +223,19 @@ function withDocumentIds(snapshot: Snapshot, opportunity: SnapshotOpportunity) {
   });
 }
 
-function previousEditions(snapshot: Snapshot, { id, programa }: SnapshotOpportunity) {
-  if (!programa) return [];
-  const newestFirst = [...snapshot.opportunities.values()];
-  return newestFirst
-    .slice(newestFirst.findIndex((entry) => entry.id === id) + 1)
-    .filter((entry) => entry.programa === programa)
-    .slice(0, MAX_PREVIOUS_EDITIONS)
-    .map(({ id, titulo, abre_em, prazo }) => ({ id, titulo, abre_em, prazo }));
+function previousEditions(snapshot: Snapshot, current: SnapshotOpportunity) {
+  if (!current.programa) return [];
+  const toEdition = (entry: SnapshotOpportunity) => ({
+    id: entry.id,
+    publishedAt: entry.publicada_em,
+    deadline: entry.prazo,
+    entry,
+  });
+  const sameProgram = [...snapshot.opportunities.values()].filter((entry) => entry.programa === current.programa);
+
+  return pickPreviousEditions(toEdition(current), sameProgram.map(toEdition)).map(
+    ({ entry: { id, titulo, abre_em, prazo } }) => ({ id, titulo, abre_em, prazo }),
+  );
 }
 
 function splitIntoParts(text: string, size: number): string[] {

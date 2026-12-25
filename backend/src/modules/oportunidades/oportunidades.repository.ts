@@ -14,7 +14,6 @@ import type {
 
 export type PageRequest = { page: number; pageSize: number };
 
-const MAX_PREVIOUS_EDITIONS = 5;
 
 const stillRelevant = sql`(
   ${oportunidadesAi.status} = 'aberta'
@@ -122,23 +121,17 @@ export async function findOpenDeadlines(selection: CalendarFilters | { id: numbe
   return found.flatMap((row) => (row.deadline ? [{ ...row, deadline: row.deadline }] : []));
 }
 
-export async function findPreviousEditions(id: number, program: NonNullable<Ficha['program']>, publishedAt: string) {
+export async function findEditions(program: NonNullable<Ficha['program']>) {
   return db
     .select({
       id: oportunidadesAi.id,
       title: oportunidadesAi.title,
+      publishedAt: oportunidadesAi.publishedAt,
       opensAt: oportunidadesAi.opensAt,
       deadline: oportunidadesAi.deadline,
     })
     .from(oportunidadesAi)
-    .where(
-      and(
-        eq(oportunidadesAi.program, program),
-        sql`(${oportunidadesAi.publishedAt}, ${oportunidadesAi.id}) < (${publishedAt}::date, ${id}::int)`,
-      ),
-    )
-    .orderBy(desc(oportunidadesAi.publishedAt), desc(oportunidadesAi.id))
-    .limit(MAX_PREVIOUS_EDITIONS);
+    .where(eq(oportunidadesAi.program, program));
 }
 
 export async function countActiveOportunidades(filters: OportunidadesFilters): Promise<number> {
