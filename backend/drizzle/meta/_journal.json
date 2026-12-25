@@ -64,6 +64,20 @@
       "when": 1798238905072,
       "tag": "0008_adiciona_origens_e_documentos",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798239409118,
+      "tag": "0009_adiciona_ficha_v2_e_convenios",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798239438005,
+      "tag": "0010_recria_views_do_ouro",
+      "breakpoints": true
     }
   ]
 }

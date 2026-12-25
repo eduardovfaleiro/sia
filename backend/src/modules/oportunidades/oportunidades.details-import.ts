@@ -46,6 +46,7 @@ export async function importDetails(rows: OportunidadeDetails[], source: Details
           rawHash: sql`excluded.hash_bruto`,
           extractedAt: sql`now()`,
         },
+        setWhere: sql`${oportunidadesDetails.schemaVersion} <> 'v2'`,
       });
 
     return { imported: values.length };

@@ -1,11 +1,14 @@
-export type Continent =
-  | 'africa'
-  | 'america-central'
-  | 'america-do-norte'
-  | 'america-do-sul'
-  | 'asia'
-  | 'europa'
-  | 'oceania';
+export const CONTINENTS = [
+  'africa',
+  'america-central',
+  'america-do-norte',
+  'america-do-sul',
+  'asia',
+  'europa',
+  'oceania',
+] as const;
+
+export type Continent = (typeof CONTINENTS)[number];
 
 export type Convenio = {
   institution: string;

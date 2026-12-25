@@ -43,8 +43,8 @@ describe('runReadOnlyQuery', () => {
     const result = await runReadOnlyQuery(pool, 'select id, prazo from oportunidades_ia order by id', limits);
 
     assert.deepEqual(result.rows, [
-      { id: 1, prazo: '2027-04-30' },
-      { id: 2, prazo: null },
+      { id: 10001, prazo: '2027-04-30' },
+      { id: 10002, prazo: null },
     ]);
     assert.equal(result.totalRows, 2);
     assert.equal(result.truncated, false);
@@ -75,7 +75,7 @@ describe('runReadOnlyQuery', () => {
 
     const result = await runReadOnlyQuery(pool, 'select id from oportunidades_ia order by id', { ...limits, maxRows: 2 });
 
-    assert.deepEqual(result.rows, [{ id: 1 }, { id: 2 }]);
+    assert.deepEqual(result.rows, [{ id: 10001 }, { id: 10002 }]);
     assert.equal(result.totalRows, 3);
     assert.equal(result.truncated, true);
   });

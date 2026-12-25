@@ -12,9 +12,13 @@ import {
   text,
   timestamp,
   unique,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { AUDIENCE_VALUES, SCHOLARSHIP_VALUES } from './oportunidades.details.ts';
+import { KIND_VALUES, LANGUAGE_VALUES, PROGRAM_VALUES, PUBLICATION_KIND_VALUES } from './oportunidades.ficha.ts';
 import { PUBLICATION_SOURCES } from './oportunidades.source.ts';
+import type { Continent } from '../universidades/index.ts';
+import type { Ficha } from './oportunidades.ficha.ts';
 import type { OportunidadeAudience, OportunidadeScholarship, OportunidadeStatus } from './oportunidades.types.ts';
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -96,12 +100,22 @@ export const oportunidades = pgTable(
     createdAt: timestamptz('criado_em').notNull().defaultNow(),
     updatedAt: timestamptz('atualizado_em').notNull().defaultNow(),
     removedAt: timestamptz('removida_em'),
+    isResult: boolean('eh_resultado').notNull().default(false),
+    principalId: integer('principal_id').references((): AnyPgColumn => oportunidadesRaw.id, { onDelete: 'set null' }),
   },
-  (t) => [check('atualizado_apos_criado', sql`${t.updatedAt} >= ${t.createdAt}`)],
+  (t) => [
+    check('atualizado_apos_criado', sql`${t.updatedAt} >= ${t.createdAt}`),
+    check('principal_e_outra_publicacao', sql`${t.principalId} <> ${t.id}`),
+  ],
 );
 
 export const scholarshipStatus = pgEnum('situacao_bolsa', SCHOLARSHIP_VALUES);
 export const audienceGroup = pgEnum('publico_alvo', AUDIENCE_VALUES);
+
+export const publicationKind = pgEnum('tipo_publicacao', PUBLICATION_KIND_VALUES);
+export const opportunityKind = pgEnum('tipo_oportunidade', KIND_VALUES);
+export const exchangeProgram = pgEnum('programa', PROGRAM_VALUES);
+export const courseLanguage = pgEnum('idioma', LANGUAGE_VALUES);
 
 export const oportunidadesDetails = pgTable(
   'oportunidades_fichas',
@@ -117,8 +131,31 @@ export const oportunidadesDetails = pgTable(
     model: text('modelo').notNull(),
     rawHash: text('hash_bruto').notNull(),
     extractedAt: timestamptz('extraida_em').notNull().defaultNow(),
+    publicationKind: publicationKind('tipo_publicacao'),
+    kind: opportunityKind('tipo'),
+    program: exchangeProgram('programa'),
+    ufscSelection: boolean('selecao_ufsc'),
+    opensAt: date('abre_em', { mode: 'string' }),
+    deadlineEvidence: text('prazo_trecho'),
+    languages: courseLanguage('idiomas').array(),
+    online: boolean('online'),
+    summary: text('resumo'),
+    benefits: text('beneficios').array(),
+    eligibility: text('quem_pode'),
+    eligibleCourses: text('cursos_aceitos').array(),
+    steps: text('passos').array(),
+    vacancies: integer('vagas'),
+    contact: text('contato'),
+    applyUrl: text('inscricao_url'),
+    sourcesHash: text('hash_fontes'),
   },
-  (t) => [check('paises_em_codigo_iso', sql`array_to_string(${t.countries}, ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'`)],
+  (t) => [
+    check('paises_em_codigo_iso', sql`array_to_string(${t.countries}, ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'`),
+    check(
+      'ficha_v2_completa',
+      sql`${t.schemaVersion} <> 'v2' or (${t.publicationKind} is not null and ${t.summary} is not null)`,
+    ),
+  ],
 );
 
 export const documentStatus = pgEnum('situacao_documento', ['disponivel', 'indisponivel']);
@@ -155,14 +192,60 @@ export const oportunidadesDocumentLinks = pgTable(
   (t) => [primaryKey({ columns: [t.opportunityId, t.documentId] })],
 );
 
+export type OpportunitySource = {
+  tipo: 'publicacao' | 'edital' | 'retificacao';
+  titulo: string;
+  url: string;
+  texto_disponivel: boolean;
+};
+
 export const oportunidadesAi = pgView('oportunidades_ia', {
   id: integer('id').notNull(),
   title: text('titulo').notNull(),
+  kind: text('tipo').$type<NonNullable<Ficha['kind']> | 'nao_processadas'>().notNull(),
+  summary: text('resumo'),
   link: text('link').notNull(),
   publishedAt: date('publicada_em', { mode: 'string' }).notNull(),
+  opensAt: date('abre_em', { mode: 'string' }),
   deadline: date('prazo', { mode: 'string' }),
+  deadlineEvidence: text('prazo_trecho'),
   status: text('situacao').$type<OportunidadeStatus>().notNull(),
   countries: text('paises').array(),
   scholarship: text('bolsa').$type<OportunidadeScholarship>(),
   audience: text('publico').array().$type<OportunidadeAudience[]>(),
+  program: text('programa').$type<NonNullable<Ficha['program']>>(),
+  ufscSelection: boolean('selecao_ufsc'),
+  languages: text('idiomas').array().$type<Ficha['languages']>(),
+  online: boolean('online'),
+  benefits: text('beneficios').array(),
+  eligibility: text('quem_pode'),
+  eligibleCourses: text('cursos_aceitos').array(),
+  steps: text('passos').array(),
+  vacancies: integer('vagas'),
+  contact: text('contato'),
+  applyUrl: text('inscricao_url'),
+  sources: jsonb('fontes').$type<OpportunitySource[]>().notNull(),
+  text: text('texto').notNull(),
+}).existing();
+
+export const editaisAi = pgView('editais_ia', {
+  opportunityId: integer('oportunidade_id').notNull(),
+  documentId: integer('documento_id').notNull(),
+  title: text('titulo').notNull(),
+  url: text('url').notNull(),
+  text: text('texto').notNull(),
+}).existing();
+
+export const universidadesAi = pgView('universidades_ia', {
+  id: integer('id').notNull(),
+  institution: text('instituicao').notNull(),
+  country: text('pais').notNull(),
+  continent: text('continente').$type<Continent>().notNull(),
+  area: text('area'),
+  website: text('site'),
+  startsAt: date('inicio', { mode: 'string' }),
+  endsAt: date('termino', { mode: 'string' }),
+  notes: text('observacoes'),
+  acceptsExchange: boolean('aceita_intercambio').notNull(),
+  location: text('localizacao'),
 }).existing();

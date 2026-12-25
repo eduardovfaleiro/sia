@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
+import { isResultPost } from './oportunidades.documents.ts';
 import { upsertOportunidades } from './oportunidades.ingestion.ts';
 import { oportunidades, oportunidadesRaw, oportunidadesReprocessings } from './oportunidades.schema.ts';
 import type { WordPressPost } from './oportunidades.source.ts';
@@ -37,6 +38,7 @@ export async function runReprocessing(): Promise<ReprocessingSummary> {
           modifiedAt: oportunidades.modifiedAt,
           contentHtml: oportunidades.contentHtml,
           contentText: oportunidades.contentText,
+          isResult: oportunidades.isResult,
         })
         .from(oportunidadesRaw)
         .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.id))
@@ -91,6 +93,7 @@ type CurrentRow = {
   modifiedAt: Date | null;
   contentHtml: string | null;
   contentText: string | null;
+  isResult: boolean | null;
 };
 
 function sameContent(clean: CleanOportunidade, current: CurrentRow): boolean {
@@ -99,6 +102,7 @@ function sameContent(clean: CleanOportunidade, current: CurrentRow): boolean {
     clean.link === current.link &&
     clean.contentHtml === current.contentHtml &&
     clean.contentText === current.contentText &&
+    isResultPost(clean.title) === current.isResult &&
     clean.publishedAt.getTime() === current.publishedAt?.getTime() &&
     clean.modifiedAt.getTime() === current.modifiedAt?.getTime()
   );

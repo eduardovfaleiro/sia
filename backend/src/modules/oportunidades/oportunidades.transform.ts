@@ -44,7 +44,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
-function decodeHtmlEntities(text: string): string {
+export function decodeHtmlEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (original, code: string) => {
     if (code[0] === '#') {
       const isHex = code[1]?.toLowerCase() === 'x';

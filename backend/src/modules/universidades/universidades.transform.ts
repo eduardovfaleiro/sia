@@ -1,52 +1,13 @@
 import type { Continent, Convenio } from './universidades.types.ts';
 
-const COUNTRY_CODES: Record<string, string> = {
-  'África do Sul': 'ZA',
-  'Alemanha': 'DE',
-  'Angola': 'AO',
-  'Argentina': 'AR',
-  'Austrália': 'AU',
-  'Áustria': 'AT',
-  'Bélgica': 'BE',
-  'Cabo Verde': 'CV',
-  'Canadá': 'CA',
-  'Chile': 'CL',
-  'China': 'CN',
-  'Colômbia': 'CO',
-  'Costa do Marfim': 'CI',
-  'Cuba': 'CU',
-  'Emirados Árabes Unidos': 'AE',
-  'Equador': 'EC',
-  'Espanha': 'ES',
-  'Estados Unidos': 'US',
-  'França': 'FR',
-  'Guiné-Bissau': 'GW',
-  'Holanda': 'NL',
-  'India': 'IN',
-  'Indonésia': 'ID',
-  'Irlanda': 'IE',
-  'Itália': 'IT',
-  'Japão': 'JP',
-  'México': 'MX',
-  'Moçambique': 'MZ',
-  'Noruega': 'NO',
-  'Paquistão': 'PK',
-  'Paraguai': 'PY',
-  'Peru': 'PE',
-  'Polônia': 'PL',
-  'Portugal': 'PT',
-  'Reino Unido': 'GB',
-  'República Democrática do Congo': 'CD',
-  'República Dominicana': 'DO',
-  'República Tcheca': 'CZ',
-  'Romênia': 'RO',
-  'Rússia': 'RU',
-  'Suécia': 'SE',
-  'Suíça': 'CH',
-  'Timor-Leste': 'TL',
-  'Turquia': 'TR',
-  'Uruguai': 'UY',
-};
+const SITE_ALIASES: [name: string, code: string][] = [
+  ['Holanda', 'NL'],
+  ['India', 'IN'],
+  ['República Democrática do Congo', 'CD'],
+  ['República Tcheca', 'CZ'],
+];
+
+const COUNTRY_CODES = new Map([...portugueseCountryNames(), ...SITE_ALIASES]);
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -76,13 +37,26 @@ export function parseConveniosPage(html: string, continent: Continent): Convenio
   return convenios;
 }
 
+function portugueseCountryNames(): [name: string, code: string][] {
+  const displayNames = new Intl.DisplayNames('pt-BR', { type: 'region', fallback: 'none' });
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+
+  return letters
+    .flatMap((first) => letters.map((second) => first + second))
+    .filter((code) => Intl.getCanonicalLocales(`und-${code}`)[0] === `und-${code}`)
+    .flatMap((code) => {
+      const name = displayNames.of(code);
+      return name ? [[name, code] as [string, string]] : [];
+    });
+}
+
 function listSection(html: string): string {
   const start = html.indexOf(LIST_START);
   return start === -1 ? '' : html.slice(start);
 }
 
 function toCountryCode(name: string): string {
-  const code = COUNTRY_CODES[name];
+  const code = COUNTRY_CODES.get(name);
   if (!code) throw new Error(`País desconhecido na página de convênios: "${name}"`);
   return code;
 }

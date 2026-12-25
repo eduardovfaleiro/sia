@@ -61,7 +61,7 @@ describe('view oportunidades_ia', () => {
 
     assert.deepEqual(result.rows, [
       {
-        id: 1,
+        id: 10001,
         titulo: 'Bolsa – Itália',
         link: makeWordPressPost({ id: 1 }).link,
         publicada_em: '2026-11-02',
@@ -86,10 +86,10 @@ describe('view oportunidades_ia', () => {
     );
 
     assert.deepEqual(await situationById(), {
-      1: 'aberta',
-      2: 'encerrada',
-      3: 'prazo_nao_informado',
-      4: 'sem_ficha',
+      10001: 'aberta',
+      10002: 'encerrada',
+      10003: 'prazo_nao_informado',
+      10004: 'sem_ficha',
     });
   });
 
@@ -109,17 +109,17 @@ describe('view oportunidades_ia', () => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]] });
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });
 
-    assert.deepEqual(Object.keys(await situationById()), ['1']);
+    assert.deepEqual(Object.keys(await situationById()), ['10001']);
   });
 
-  test('não mostra o que veio da SINTER, e o id continua sendo o número do post no site', async (t) => {
+  test('mostra também o que veio da SINTER, cada publicação com o seu id interno', async (t) => {
     await ingestWith(t, {
       pages: [[makeWordPressPost({ id: 1 })]],
       sinter: { posts: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]], pages: [makeWordPressPost({ id: 3 })] },
     });
     await importDetails([details(1)], haiku);
 
-    assert.deepEqual(await situationById(), { 1: 'aberta' });
+    assert.deepEqual(await situationById(), { 10001: 'aberta', 10002: 'sem_ficha', 10003: 'sem_ficha', 10004: 'sem_ficha' });
   });
 
   test('cada coluna tem uma descrição para a IA', async () => {
@@ -144,7 +144,7 @@ describe('papel sia_leitura', () => {
 
     const result = await asReadOnlyRole(sql`select id from oportunidades_ia`);
 
-    assert.deepEqual(result.rows, [{ id: 1 }]);
+    assert.deepEqual(result.rows, [{ id: 10001 }]);
   });
 
   test('não lê as tabelas', async () => {

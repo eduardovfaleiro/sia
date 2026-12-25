@@ -104,3 +104,22 @@ describe('parseConveniosPage', () => {
     assert.throws(() => parseOne({ 'Disponibilidade para Intercâmbio': undefined }), /Disponibilidade/);
   });
 });
+
+describe('nomes de países', () => {
+  const codeOf = (name: string) => parseConveniosPage(makePage({ [name]: [makeTable()] }), 'europa')[0]?.country;
+
+  test('reconhece qualquer país pelo nome em português', () => {
+    assert.equal(codeOf('Coreia do Sul'), 'KR');
+    assert.equal(codeOf('Marrocos'), 'MA');
+    assert.equal(codeOf('Alemanha'), 'DE');
+    assert.equal(codeOf('Reino Unido'), 'GB');
+    assert.equal(codeOf('Rússia'), 'RU');
+  });
+
+  test('reconhece os nomes que só o site usa', () => {
+    assert.deepEqual(
+      ['Holanda', 'República Tcheca', 'India', 'República Democrática do Congo'].map(codeOf),
+      ['NL', 'CZ', 'IN', 'CD'],
+    );
+  });
+});

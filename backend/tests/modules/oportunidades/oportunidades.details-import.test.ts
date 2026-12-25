@@ -32,7 +32,7 @@ describe('importDetails', () => {
     assert.deepEqual(summary, { imported: 1 });
     const row = await findDetails(1);
     assert.deepEqual(
-      { ...row, extractedAt: undefined },
+      { ...Object.fromEntries(Object.entries(row!).filter(([, value]) => value !== null)), extractedAt: undefined },
       {
         opportunityId: raw?.id,
         countries: ['IT'],
@@ -51,12 +51,12 @@ describe('importDetails', () => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });
     await importDetails([details(1)], haiku);
 
-    await importDetails([details(1, { deadline: null, audience: [] })], { schemaVersion: 'v2', model: 'claude-opus-5-5' });
+    await importDetails([details(1, { deadline: null, audience: [] })], { schemaVersion: 'v1.1', model: 'claude-opus-5-5' });
 
     const row = await findDetails(1);
     assert.equal(row?.deadline, null);
     assert.deepEqual(row?.audience, []);
-    assert.equal(row?.schemaVersion, 'v2');
+    assert.equal(row?.schemaVersion, 'v1.1');
     assert.equal(row?.model, 'claude-opus-5-5');
   });
 

@@ -11,17 +11,19 @@ import { config } from '../../../src/shared/config.ts';
 const migrationsFolder = join(import.meta.dirname, '../../../drizzle');
 const database = `sia_migracao_${process.pid}`;
 const LAST_OLD_MIGRATION = 7;
+const SOURCES_MIGRATION = 8;
 
 const server = new Client({ connectionString: config.databaseUrl });
 let client: Client;
 let oldMigrationsFolder: string;
+let sourcesMigrationsFolder: string;
 
-async function copyOldMigrations(): Promise<string> {
+async function copyMigrationsUpTo(last: number): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), 'sia-migracoes-'));
   await cp(migrationsFolder, folder, { recursive: true });
   const journalFile = join(folder, 'meta/_journal.json');
   const journal = JSON.parse(await readFile(journalFile, 'utf8')) as { entries: { idx: number }[] };
-  journal.entries = journal.entries.filter((entry) => entry.idx <= LAST_OLD_MIGRATION);
+  journal.entries = journal.entries.filter((entry) => entry.idx <= last);
   await writeFile(journalFile, JSON.stringify(journal));
   return folder;
 }
@@ -54,7 +56,8 @@ describe('migration das origens, com dados já gravados', () => {
     url.pathname = database;
     client = new Client({ connectionString: url.href });
     await client.connect();
-    oldMigrationsFolder = await copyOldMigrations();
+    oldMigrationsFolder = await copyMigrationsUpTo(LAST_OLD_MIGRATION);
+    sourcesMigrationsFolder = await copyMigrationsUpTo(SOURCES_MIGRATION);
   });
 
   after(async () => {
@@ -62,6 +65,7 @@ describe('migration das origens, com dados já gravados', () => {
     await server.query(`drop database ${database}`);
     await server.end();
     await rm(oldMigrationsFolder, { recursive: true, force: true });
+    await rm(sourcesMigrationsFolder, { recursive: true, force: true });
   });
 
   test('mantém os ids, as fichas e a view, e passa a numerar os novos a partir de 10001', async () => {
@@ -80,7 +84,7 @@ describe('migration das origens, com dados já gravados', () => {
     const docsBefore = await viewDocsAndGrants();
     const detailsBefore = await rows('select paises, prazo, bolsa, publico, versao_ficha, modelo, hash_bruto, extraida_em from oportunidades_fichas');
 
-    await migrate(drizzle(client), { migrationsFolder });
+    await migrate(drizzle(client), { migrationsFolder: sourcesMigrationsFolder });
 
     assert.deepEqual(await rows('select id, origem, wp_id, hash from oportunidades_bruto order by id'), [
       { id: 7000, origem: 'oportunidades', wp_id: 7000, hash: 'h2' },

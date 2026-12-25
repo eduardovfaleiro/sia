@@ -6,7 +6,7 @@ Este arquivo orienta agentes de IA (Claude Code e outros) que trabalham neste re
 
 Projeto de aprendizado: extrair as oportunidades internacionais de graduação da UFSC
 (https://oportunidadesinternacionais.ufsc.br/tag/graduacao/) e exibi-las numa página simples. A ingestão também coleta
-https://sinter.ufsc.br, que por enquanto fica fora do que o público vê. O dono do repositório é
+https://sinter.ufsc.br (só o que serve à graduação chega ao público) e a lista de universidades conveniadas. O dono do repositório é
 também o cliente, trabalha em sprints de 2 semanas e está aprendendo backend, engenharia de dados e engenharia de IA.
 
 - **Papel do agente:** mentor de arquitetura, tecnologias e testes. Explique o porquê das decisões e os trade-offs,
@@ -62,6 +62,7 @@ npm run db:up             # sobe os Postgres de dev (5433) e de teste (5435) e e
 npm run dev               # API em http://localhost:3333, com reload
 npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
 npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
+npm run ingest:universidades # busca as universidades conveniadas da SINTER e substitui a lista
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
@@ -169,8 +170,9 @@ fixas listadas em `oportunidades.source.ts`; posts e páginas dividem a mesma nu
 
 Como uma execução funciona:
 
-1. Cria a linha da execução (`em_andamento`) e busca os posts de todas as origens **fora** de transação (é rede).
-   Tudo ou nada: se uma origem falha depois das retentativas, nada é gravado.
+1. Cria a linha da execução (`em_andamento`) e busca os posts de todas as origens e os PDFs dos editais **fora** de
+   transação (é rede). Tudo ou nada: se uma origem ou a leitura de um documento falha depois das retentativas, nada é
+   gravado (decisão do dono: falha passageira aborta a execução).
 2. Remove ids repetidos entre páginas, por origem. Falha sem alterar nada se nenhuma origem trouxe posts, ou se uma
    origem com publicações vigentes no banco voltou vazia.
 3. **Numa transação:** compara o hash de cada post com o do bruto e grava só o que é novo ou mudou (upsert em lote,
@@ -194,27 +196,44 @@ preserva `removida_em` (um post sem linha na limpa volta vigente, e a próxima i
 novo) e registra cada execução em `oportunidades_reprocessamentos`, separada das ingestões porque não é uma coleta.
 
 `oportunidades_documentos` guarda o texto dos PDFs, um por `url`: `disponivel` exige texto e hash, `indisponivel` exige
-o `motivo`. `oportunidades_documentos_vinculos` liga publicação e documento, com o texto do link.
+o `motivo`. `oportunidades_documentos_vinculos` liga publicação e documento, com o texto do link. Quem preenche é a
+ingestão (`oportunidades.documents-ingestion.ts`), com no máximo 6 leituras ao mesmo tempo: lê o que ainda não está
+guardado, os indisponíveis e os documentos de publicações dos últimos 6 meses (para perceber edital trocado). Um
+documento que já estava disponível e hoje falha de vez mantém o texto. **Publicação de resultado (`isResultPost` no
+título) e link cujo texto anuncia resultado nunca são baixados:** os PDFs têm nomes de estudantes.
+`oportunidades.eh_resultado` guarda a marca, corrigida a cada ingestão e reprocessamento.
 
-`oportunidades_fichas` guarda a ficha extraída por IA de cada post (chave `oportunidade_id`; o JSONL importado traz o
-número do post da origem `oportunidades`). A ficha tem países em código ISO 3166, prazo como `date` e bolsa e público como
-enums. Ela fica separada da camada limpa porque é cara de refazer e pode falhar. Só a mais recente fica.
-`hash_bruto` e `versao_ficha` dizem se ela está desatualizada: o post mudou (hash diferente do bruto) ou a regra
-mudou (versão diferente). As regras e o gabarito do eval ficam em `backend/evals/oportunidades/`. Hoje as fichas
-entram por `npm run import-details` (validadas por `parseDetails`), ainda sem job que chame o modelo.
+`oportunidades_fichas` guarda a ficha extraída por IA de cada post (chave `oportunidade_id`, o id interno). A v2 tem
+todos os campos de `oportunidades.ficha.ts`; `saveFicha`, `findPendingFichas` e `savePrincipals` ficam em
+`oportunidades.fichas-store.ts`. Ela fica separada da camada limpa porque é cara de refazer e pode falhar. Só a mais
+recente fica. `versao_ficha` e `hash_fontes` (hash do bruto + hashes dos documentos disponíveis) dizem se ela está
+desatualizada. As fichas v1 (JSONL, `npm run import-details`, validadas por `parseDetails`; o JSONL traz o número do
+post da origem `oportunidades`) continuam valendo para país, prazo, bolsa e público, mas contam como não processadas
+(`tipo_publicacao` nulo), e a importação nunca sobrescreve uma v2.
 
-A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): junta `oportunidades`, a ficha e o
-`conteudo_texto`, mostra **só a origem `oportunidades`** (o `id` dela é o número do post no site, o `wp_id`, que o link
-curto usa), esconde os removidos e calcula `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
-com a data de hoje **em Brasília** (`now() at time zone 'America/Sao_Paulo'`, nunca `current_date`, que depende do fuso
-da sessão). A documentação para a IA mora no próprio banco, em `comment on view/column`: o servidor MCP a lê de lá, e
-um teste exige descrição em toda coluna. O papel `sia_leitura` (sem login por enquanto) só tem `SELECT` nessa view.
-A view, os comentários e o papel estão numa migration escrita à mão (`drizzle-kit generate --custom`), porque o
-Drizzle não gera nenhum dos três: ao mudar colunas que a view usa, recrie-a numa nova migration manual. Papéis valem
+`oportunidades.principal_id` liga uma retificação ou republicação à publicação principal (nulo: é a principal).
+
+**Universidades conveniadas** (`modules/universidades/`): `npm run ingest:universidades` busca as páginas da SINTER e
+substitui `universidades_convenios` numa transação; recusa se vier menos da metade do que já existe. É um job separado
+para uma falha nele não derrubar a ingestão das oportunidades, e ainda não está no agendador nem no GitHub Actions.
+
+A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): uma linha por oportunidade, das **duas
+origens**, com o **id interno** (os posts antigos de `oportunidades` têm id igual ao número do post; os demais, não:
+para o endereço, use `link`). Entram as publicações vigentes sem `principal_id` que sejam abertura ou retificação,
+mais as ainda não processadas que não sejam resultado; da SINTER, fica de fora o que tem `publico` sem `graduacao`.
+`prazo`, `prazo_trecho` e `abre_em` vêm da publicação do grupo com prazo (a retificação vence; depois, a mais
+recente), `fontes` reúne publicações e editais do grupo, e o resto vem da principal. `tipo` é a aba
+(`nao_processadas` enquanto não há ficha v2). `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
+usa a data de hoje **em Brasília** (`now() at time zone 'America/Sao_Paulo'`, nunca `current_date`, que depende do
+fuso da sessão). Há ainda `editais_ia` (texto dos PDFs disponíveis das oportunidades do ouro) e `universidades_ia`
+(convênios). A documentação para a IA mora no próprio banco, em `comment on view/column`: o servidor MCP a lê de lá, e
+um teste exige descrição em toda coluna. O papel `sia_leitura` só tem `SELECT` nessas três views.
+As views, os comentários e o papel estão em migrations escritas à mão (`drizzle-kit generate --custom`), porque o
+Drizzle não gera nenhum dos três: ao mudar colunas que uma view usa, recrie-a numa nova migration manual. Papéis valem
 para o servidor Postgres inteiro, não para um banco: por isso a criação é condicional (`if not exists`).
 No Supabase, a migration 0007 tira de `anon`, `authenticated` e `service_role` os acessos que o Supabase dá
 automaticamente a tudo no `public` (sem isso, as tabelas ficariam abertas pela Data API); ela só age se o papel `anon`
-existir, então no Postgres local não faz nada.
+existir, então no Postgres local não faz nada. A 0010 faz o mesmo com o que criou depois.
 
 O **servidor MCP** (`src/mcp.ts` + `oportunidades.mcp.ts`) oferece uma ferramenta, `consultar(sql)`, sobre essa view.
 Defesa em profundidade, cada camada com teste: conexão própria como `sia_leitura` (`READONLY_DATABASE_URL`, pool de 2,

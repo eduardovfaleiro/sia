@@ -17,7 +17,7 @@ export function useTestDatabase() {
   });
 
   beforeEach(async () => {
-    await db.execute(sql`truncate oportunidades_ingestoes, oportunidades_reprocessamentos, oportunidades_bruto, oportunidades, oportunidades_fichas, oportunidades_documentos, oportunidades_documentos_vinculos restart identity cascade`);
+    await db.execute(sql`truncate oportunidades_ingestoes, oportunidades_reprocessamentos, oportunidades_bruto, oportunidades, oportunidades_fichas, oportunidades_documentos, oportunidades_documentos_vinculos, universidades_convenios restart identity cascade`);
   });
 
   after(closeConnection);

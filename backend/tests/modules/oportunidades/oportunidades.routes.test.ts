@@ -26,8 +26,10 @@ async function getPage(query = '') {
   return res.json();
 }
 
+const INTERNAL_ID_OFFSET = 9_991;
+
 function ids(page: { items: { id: number }[] }) {
-  return page.items.map((o) => o.id);
+  return page.items.map((o) => o.id - INTERNAL_ID_OFFSET);
 }
 
 function postsPublishedOn(...days: string[]) {
@@ -53,7 +55,7 @@ describe('GET /oportunidades', () => {
 
     assert.deepEqual(ids(body), [11, 10]);
     assert.deepEqual(body.items[1], {
-      id: 10,
+      id: 10001,
       title: 'Edital – Portugal',
       link: makeWordPressPost().link,
       publishedAt: '2026-10-01',
@@ -66,7 +68,7 @@ describe('GET /oportunidades', () => {
     assert.deepEqual(
       { ...body.items[0], title: undefined, link: undefined, publishedAt: undefined },
       {
-        id: 11,
+        id: 10002,
         title: undefined,
         link: undefined,
         publishedAt: undefined,

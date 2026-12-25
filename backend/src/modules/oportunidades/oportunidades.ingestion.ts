@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
+import {
+  findPostDocuments,
+  readPendingDocuments,
+  saveDocumentLinks,
+  saveDocuments,
+} from './oportunidades.documents-ingestion.ts';
+import { isResultPost, type DocumentLink } from './oportunidades.documents.ts';
 import { oportunidades, oportunidadesIngestions, oportunidadesRaw } from './oportunidades.schema.ts';
 import {
   fetchSinterPosts,
@@ -10,7 +17,7 @@ import {
   type TagPosts,
   type WordPressPost,
 } from './oportunidades.source.ts';
-import { toCleanOportunidade, type CleanOportunidade } from './oportunidades.transform.ts';
+import { decodeHtmlEntities, toCleanOportunidade, type CleanOportunidade } from './oportunidades.transform.ts';
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -52,13 +59,20 @@ export async function runIngestion(): Promise<IngestionSummary> {
     }
 
     const complete = collections.every(({ posts, reportedTotal }) => posts.length >= reportedTotal);
+    const documents = new Map(collections.flatMap(({ posts }) => posts.map((post) => [post, findPostDocuments(post)])));
+    const readings = await readPendingDocuments([...documents.values()]);
 
     return await db.transaction(async (tx) => {
       await rejectEmptiedSources(tx, collections);
 
+      await saveDocuments(tx, readings);
+
       const summary: IngestionSummary = { received: 0, inserted: 0, updated: 0, unchanged: 0, removed: 0, complete };
       for (const { source, posts, received } of collections) {
         const counts = await savePosts(tx, source, posts, ingestion.id);
+        const ids = await internalIds(tx, source, posts);
+        await markResults(tx, ids);
+        await saveDocumentLinks(tx, linksById(ids, documents));
         summary.received += received;
         summary.inserted += counts.inserted;
         summary.updated += counts.updated;
@@ -107,6 +121,37 @@ async function rejectEmptiedSources(tx: Transaction, collections: Collection[]):
 
 function idsFrom(tx: Transaction, source: PublicationSource) {
   return tx.select({ id: oportunidadesRaw.id }).from(oportunidadesRaw).where(eq(oportunidadesRaw.source, source));
+}
+
+async function internalIds(
+  tx: Transaction,
+  source: PublicationSource,
+  posts: WordPressPost[],
+): Promise<Map<number, WordPressPost>> {
+  const rows = await tx
+    .select({ id: oportunidadesRaw.id, wpId: oportunidadesRaw.wpId })
+    .from(oportunidadesRaw)
+    .where(and(eq(oportunidadesRaw.source, source), inArray(oportunidadesRaw.wpId, posts.map((post) => post.id))));
+  const ids = new Map(rows.map((row) => [row.wpId, row.id]));
+  return new Map(posts.map((post) => [ids.get(post.id)!, post]));
+}
+
+async function markResults(tx: Transaction, posts: Map<number, WordPressPost>): Promise<void> {
+  if (posts.size === 0) return;
+
+  const resultIds = [...posts].filter(([, post]) => isResultPost(decodeHtmlEntities(post.title.rendered))).map(([id]) => id);
+  const marked = inArray(oportunidades.id, resultIds);
+  await tx
+    .update(oportunidades)
+    .set({ isResult: sql`${marked}` })
+    .where(and(inArray(oportunidades.id, [...posts.keys()]), sql`${oportunidades.isResult} <> (${marked})`));
+}
+
+function linksById(
+  posts: Map<number, WordPressPost>,
+  documents: Map<WordPressPost, { links: DocumentLink[] }>,
+): Map<number, DocumentLink[]> {
+  return new Map(Array.from(posts, ([id, post]) => [id, documents.get(post)!.links]));
 }
 
 async function savePosts(
@@ -182,7 +227,7 @@ export async function upsertOportunidades(
 
   await tx
     .insert(oportunidades)
-    .values(rows)
+    .values(rows.map((row) => ({ ...row, isResult: isResultPost(row.title) })))
     .onConflictDoUpdate({
       target: oportunidades.id,
       set: {
@@ -192,6 +237,7 @@ export async function upsertOportunidades(
         modifiedAt: sql`excluded.modificada_em`,
         contentHtml: sql`excluded.conteudo_html`,
         contentText: sql`excluded.conteudo_texto`,
+        isResult: sql`excluded.eh_resultado`,
         updatedAt: sql`now()`,
         ...(restore ? { removedAt: sql`null` } : {}),
       },
