@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Box, FieldList, Heading, List, Stack, Text, TextLink, type Field } from "@/shared/ui";
+import { factFields } from "../oportunidades.facts";
 import { formatDate } from "../oportunidades.format";
 import type { OportunidadeDetail, OportunidadeEdition } from "../oportunidades.types";
 
@@ -22,6 +23,15 @@ function dateFields(opensAt: string | null, deadline: string | null): Field[] {
   return dates.flatMap(({ label, date }) =>
     date ? [{ label, value: <time dateTime={date}>{formatDate(date)}</time> }] : [],
   );
+}
+
+export function FactsSection({ oportunidade }: { oportunidade: OportunidadeDetail }) {
+  const { vacancies } = oportunidade;
+  const facts = factFields(oportunidade);
+  const fields = vacancies === null ? facts : [...facts, { label: "Vagas", value: String(vacancies) }];
+  if (fields.length === 0) return null;
+
+  return <FieldList fields={fields} />;
 }
 
 export function BenefitsSection({ benefits }: OportunidadeDetail) {

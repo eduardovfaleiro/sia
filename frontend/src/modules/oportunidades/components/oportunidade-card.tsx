@@ -1,26 +1,15 @@
 import { Box, FieldList, Heading, Stack, TextLink, type Field } from "@/shared/ui";
-import { formatCountries, formatDate } from "../oportunidades.format";
-import { languageLabels, scholarshipLabels } from "../oportunidades.labels";
+import { factFields } from "../oportunidades.facts";
+import { formatDate } from "../oportunidades.format";
 import type { Oportunidade } from "../oportunidades.types";
 import { OportunidadeBadges } from "./oportunidade-badges";
 
-function cardFields({ deadline, countries, scholarship, languages }: Oportunidade): Field[] {
-  const fields: Field[] = [];
+function cardFields(oportunidade: Oportunidade): Field[] {
+  const { deadline } = oportunidade;
+  const facts = factFields(oportunidade);
+  if (!deadline) return facts;
 
-  if (deadline) {
-    fields.push({ label: "Prazo", value: <time dateTime={deadline}>{formatDate(deadline)}</time> });
-  }
-  if (countries.length > 0) {
-    fields.push({ label: "Países", value: formatCountries(countries) });
-  }
-  if (scholarship && scholarship !== "nao_informado") {
-    fields.push({ label: "Bolsa", value: scholarshipLabels[scholarship] });
-  }
-  if (languages.length > 0) {
-    fields.push({ label: "Idioma", value: languages.map((language) => languageLabels[language]).join(", ") });
-  }
-
-  return fields;
+  return [{ label: "Prazo", value: <time dateTime={deadline}>{formatDate(deadline)}</time> }, ...facts];
 }
 
 export function OportunidadeCard({ oportunidade }: { oportunidade: Oportunidade }) {

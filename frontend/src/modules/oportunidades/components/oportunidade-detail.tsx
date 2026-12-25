@@ -12,6 +12,7 @@ import {
   BenefitsSection,
   EditionsSection,
   EligibilitySection,
+  FactsSection,
   ScheduleSection,
 } from "./oportunidade-sections";
 import { Unavailable } from "./unavailable";
@@ -38,6 +39,7 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
         </Heading>
         {oportunidade.summary && <Text size="lead">{oportunidade.summary}</Text>}
       </Stack>
+      <FactsSection oportunidade={oportunidade} />
       <BenefitsSection {...oportunidade} />
       <EligibilitySection {...oportunidade} />
       <ScheduleSection {...oportunidade} />

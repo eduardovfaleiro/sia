@@ -32,7 +32,7 @@ export const statusLabels: Record<OportunidadeStatus, string> = {
   aberta: "Aberta",
   encerrada: "Encerrada",
   prazo_nao_informado: "Prazo não informado",
-  sem_ficha: "Não analisada",
+  sem_ficha: "Não processada",
 };
 
 export const statusTones: Record<OportunidadeStatus, Tone> = {
