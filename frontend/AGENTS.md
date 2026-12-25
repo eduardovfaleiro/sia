@@ -60,3 +60,6 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
   (`claudeInstallUrl`, formato em https://claude.com/docs/connectors/building/directory-vs-custom). O endereço é lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
   confira lá quando os menus mudarem.
+- `/llms.txt` (`conectar-ia.llms.ts`), `/robots.txt` e `/sitemap.xml`: como buscadores e IAs descobrem o site e o MCP.
+  O sitemap lista todas as oportunidades com ficha e guarda a lista por um dia. O domínio vem do `Host`
+  (`shared/public-origin.ts`). Mudou uma ferramenta do MCP? Atualize o `llms.txt`.

@@ -3,8 +3,9 @@ import { ConectarIaGuide } from "@/modules/conectar-ia";
 import { Container } from "@/shared/ui";
 
 export const metadata: Metadata = {
-  title: "Conectar com IA",
-  description: "Como conectar o Claude ou o ChatGPT às oportunidades internacionais da UFSC.",
+  title: "Conectar com IA (MCP)",
+  description: 
+    "Servidor MCP gratuito com intercâmbios, bolsas e editais internacionais da UFSC: como conectar no Claude e no ChatGPT.",
 };
 
 export default function ConectarIaPage() {

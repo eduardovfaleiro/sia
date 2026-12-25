@@ -28,10 +28,14 @@ async function fetchJson<T>(path: string, query: URLSearchParams): Promise<T> {
   return readJson(path, await requestApi(`${path}?${query}`));
 }
 
-export function fetchOportunidadesPage(page: number, filters: OportunidadesFilters): Promise<OportunidadesPage> {
+export function fetchOportunidadesPage(
+  page: number,
+  filters: OportunidadesFilters,
+  pageSize = PAGE_SIZE,
+): Promise<OportunidadesPage> {
   const query = apiQuery(filters);
   query.set("page", String(page));
-  query.set("pageSize", String(PAGE_SIZE));
+  query.set("pageSize", String(pageSize));
   return fetchJson("/oportunidades", query);
 }
 

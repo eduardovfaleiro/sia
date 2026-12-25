@@ -1,16 +1,8 @@
-import { headers } from "next/headers";
+import { readPublicOrigin } from "@/shared/public-origin";
 import { ButtonLink, CodeBlock, Cluster, CopyButton, Heading, Stack, Tabs, Text } from "@/shared/ui";
 import { ALERT_CHOICES, alertChoiceHref, parseAlertChoice, subscriptionLinks } from "../oportunidades.alerts";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-async function readPublicOrigin() {
-  const requestHeaders = await headers();
-  return {
-    protocol: requestHeaders.get("x-forwarded-proto") ?? "https",
-    host: requestHeaders.get("host") ?? "",
-  };
-}
 
 export function DeadlineAlertsIntro() {
   return (

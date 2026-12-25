@@ -11,6 +11,7 @@ export { OportunidadesList } from "./components/oportunidades-list";
 export { OportunidadesListFallback } from "./components/oportunidades-list-fallback";
 export { forwardDeadlinesCalendar, forwardOportunidadeCalendar } from "./oportunidades.calendar-proxy";
 export { oportunidadeMetadata } from "./oportunidades.metadata";
+export { listOportunidadePaths } from "./oportunidades.sitemap";
 export type {
   Oportunidade,
   OportunidadeAudience,
