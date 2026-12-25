@@ -24,7 +24,7 @@ export function SiteFooter() {
           {feedbackUrl && (
             <Text size="caption">
               <TextLink href={feedbackUrl} external>
-                Achou um problema no site? Avise
+                Achou um problema ou tem uma sugestão? Conte para a gente
               </TextLink>
             </Text>
           )}
