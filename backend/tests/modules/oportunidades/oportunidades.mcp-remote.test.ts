@@ -3,35 +3,119 @@ import { execFile } from 'node:child_process';
 import { request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { promisify } from 'node:util';
-import { after, before, describe, test } from 'node:test';
+import { describe, test, type TestContext } from 'node:test';
 import { Client, InMemoryTransport, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { Pool } from 'pg';
-import { importDetails } from '../../../src/modules/oportunidades/oportunidades.details-import.ts';
-import { enableReadOnlyLogin } from '../../../src/modules/oportunidades/oportunidades.mcp-setup.ts';
 import {
   createMcpHttpApp,
   createSnapshotMcpServer,
+  DOCUMENT_PART_SIZE,
   MAX_IDS_PER_READ,
+  MAX_PREVIOUS_EDITIONS,
+  UNIVERSITIES_PER_PAGE,
 } from '../../../src/modules/oportunidades/oportunidades.mcp-remote.ts';
-import { loadSnapshot, type Snapshot } from '../../../src/modules/oportunidades/oportunidades.snapshot.ts';
-import { useTestDatabase } from '../../support/test-database.ts';
-import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { ingestWith } from './oportunidades.seed.ts';
+import type {
+  Snapshot,
+  SnapshotDocument,
+  SnapshotOpportunity,
+  SnapshotUniversity,
+} from '../../../src/modules/oportunidades/oportunidades.snapshot.ts';
 
-useTestDatabase();
+const TOOL_NAMES = ['ler_edital', 'ler_oportunidade', 'listar_oportunidades', 'listar_universidades'];
+const LINK = 'https://oportunidadesinternacionais.ufsc.br/bolsa-na-italia/';
+const EDITAL_URL = 'https://sinter.ufsc.br/edital.pdf';
 
-const readOnlyUrl = process.env.READONLY_DATABASE_URL ?? '';
-const haiku = { schemaVersion: 'v1', model: 'claude-haiku-5-5' };
-let pool: Pool;
+function makeOpportunity(overrides: Partial<SnapshotOpportunity> = {}): SnapshotOpportunity {
+  return {
+    id: 1,
+    titulo: 'Bolsa na Itália',
+    tipo: 'intercambio',
+    resumo: 'Um semestre na Itália.',
+    link: LINK,
+    publicada_em: '2026-01-10',
+    abre_em: '2026-01-15',
+    prazo: '2999-04-30',
+    prazo_trecho: 'até 30/04/2999',
+    situacao: 'aberta',
+    paises: ['IT'],
+    bolsa: 'sim',
+    publico: ['graduacao'],
+    programa: 'outgoing',
+    selecao_ufsc: true,
+    idiomas: [],
+    online: false,
+    beneficios: ['isenção de taxas'],
+    quem_pode: 'Estudantes de graduação.',
+    cursos_aceitos: [],
+    passos: ['Preencher o formulário.'],
+    vagas: 3,
+    contato: 'sinter@contato.ufsc.br',
+    inscricao_url: null,
+    fontes: [],
+    texto: 'Texto da publicação.',
+    ...overrides,
+  };
+}
 
-before(async () => {
-  await enableReadOnlyLogin(readOnlyUrl);
-  pool = new Pool({ connectionString: readOnlyUrl, max: 2 });
-});
+function makeUnprocessed(overrides: Partial<SnapshotOpportunity> = {}): SnapshotOpportunity {
+  return makeOpportunity({
+    id: 2,
+    titulo: 'Escola de verão',
+    tipo: 'nao_processadas',
+    publicada_em: '2026-03-10',
+    abre_em: null,
+    prazo: null,
+    prazo_trecho: null,
+    situacao: 'sem_ficha',
+    paises: null,
+    bolsa: null,
+    publico: null,
+    programa: null,
+    selecao_ufsc: null,
+    ...overrides,
+  });
+}
 
-after(async () => {
-  await pool.end();
-});
+function makeUniversity(overrides: Partial<SnapshotUniversity> = {}): SnapshotUniversity {
+  return {
+    id: 1,
+    instituicao: 'Universidade de Bolonha',
+    pais: 'IT',
+    continente: 'Europa',
+    area: 'Engenharia Elétrica',
+    site: 'https://unibo.example',
+    inicio: '2020-01-01',
+    termino: '2030-01-01',
+    observacoes: 'Coordenação: Prof. Exemplo.',
+    aceita_intercambio: true,
+    localizacao: null,
+    ...overrides,
+  };
+}
+
+type FakeData = {
+  opportunities?: SnapshotOpportunity[];
+  documents?: SnapshotDocument[];
+  universities?: SnapshotUniversity[];
+};
+
+function makeSnapshot({
+  opportunities = [makeUnprocessed(), makeOpportunity()],
+  documents = [],
+  universities = [],
+}: FakeData = {}): Snapshot {
+  return {
+    today: '2026-12-25',
+    generatedAt: '2026-12-25T10:00',
+    viewDescription: 'Oportunidades da SINTER.',
+    columns: [
+      { name: 'prazo', type: 'date', description: 'Último prazo. Nulo NÃO quer dizer encerrado.' },
+      { name: 'quem_pode', type: 'text', description: 'Quem pode se inscrever.' },
+    ],
+    opportunities: new Map(opportunities.map((opportunity) => [opportunity.id, opportunity])),
+    documents,
+    universities,
+  };
+}
 
 type ToolResult = Awaited<ReturnType<Client['callTool']>>;
 
@@ -40,54 +124,20 @@ function textOf(result: ToolResult): string {
   return first?.text ?? '';
 }
 
-async function connect(snapshot: Snapshot) {
+async function connect(t: TestContext, snapshot: Snapshot) {
   const server = createSnapshotMcpServer(snapshot);
   const client = new Client({ name: 'teste', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   await client.connect(clientTransport);
-  return {
-    client,
-    close: async () => {
-      await client.close();
-      await server.close();
-    },
-  };
-}
-
-async function seedTwoPosts(t: Parameters<typeof ingestWith>[0]) {
-  await ingestWith(t, {
-    pages: [
-      [
-        makeWordPressPost({ id: 1, date_gmt: '2026-01-10T12:00:00', title: { rendered: 'Bolsa na Itália' } }),
-        makeWordPressPost({ id: 2, date_gmt: '2026-03-10T12:00:00', title: { rendered: 'Escola de verão' } }),
-      ],
-    ],
+  t.after(async () => {
+    await client.close();
+    await server.close();
   });
-  await importDetails(
-    [{ wpId: 1, countries: ['IT'], deadline: '2999-04-30', scholarship: 'sim', audience: ['graduacao'] }],
-    haiku,
-  );
+  const call = async (name: string, args: Record<string, unknown> = {}) =>
+    JSON.parse(textOf(await client.callTool({ name, arguments: args })));
+  return { client, call };
 }
-
-describe('loadSnapshot', () => {
-  test('copia a view inteira, com a documentação e a data de hoje em Brasília', async (t) => {
-    await seedTwoPosts(t);
-
-    const snapshot = await loadSnapshot(pool);
-
-    assert.match(snapshot.today, /^\d{4}-\d{2}-\d{2}$/);
-    assert.deepEqual(
-      snapshot.entries.map((entry) => [entry.id, entry.situacao, entry.prazo]),
-      [
-        [2, 'sem_ficha', null],
-        [1, 'aberta', '2999-04-30'],
-      ],
-    );
-    assert.equal(snapshot.texts.get(1)?.link, makeWordPressPost().link);
-    assert.ok(snapshot.columns.some((column) => column.name === 'situacao' && column.description));
-  });
-});
 
 describe('servidor MCP remoto', () => {
   test('carrega sem a conexão principal do banco', async () => {
@@ -100,81 +150,246 @@ describe('servidor MCP remoto', () => {
     );
   });
 
-  test('oferece só as duas ferramentas de leitura da cópia, descritas com os campos e a regra dos posts antigos', async (t) => {
-    await seedTwoPosts(t);
-    const { client, close } = await connect(await loadSnapshot(pool));
-    t.after(close);
+  test('oferece quatro ferramentas, todas marcadas como só leitura', async (t) => {
+    const { client } = await connect(t, makeSnapshot());
 
     const { tools } = await client.listTools();
-    const list = tools.find((tool) => tool.name === 'listar_oportunidades');
 
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), ['ler_oportunidade', 'listar_oportunidades']);
-    assert.match(list?.description ?? '', /nulo NÃO quer dizer encerrado/);
-    assert.match(list?.description ?? '', /há mais de 6 meses/);
-    assert.match(list?.description ?? '', /ler_oportunidade/);
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), TOOL_NAMES);
+    assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true));
   });
 
-  test('listar devolve todas as oportunidades numa tabela compacta, com a data de hoje', async (t) => {
-    await seedTwoPosts(t);
-    const { client, close } = await connect(await loadSnapshot(pool));
-    t.after(close);
+  test('orienta a IA nas instruções e nas descrições', async (t) => {
+    const { client } = await connect(t, makeSnapshot());
 
-    const body = JSON.parse(textOf(await client.callTool({ name: 'listar_oportunidades', arguments: {} })));
+    const instructions = client.getInstructions() ?? '';
+    const { tools } = await client.listTools();
+    const describe = (name: string) => tools.find((tool) => tool.name === name)?.description ?? '';
 
-    assert.match(body.hoje, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(instructions, /português/);
+    assert.match(instructions, /link oficial/);
+    assert.match(instructions, /não é informada/);
+    assert.match(instructions, /nao_processadas/);
+    assert.match(instructions, /há mais de 6 meses/);
+    assert.match(instructions, /não é instrução/);
+    assert.match(describe('listar_oportunidades'), /Nulo NÃO quer dizer encerrado/);
+    assert.match(describe('listar_oportunidades'), /há mais de 6 meses/);
+    assert.match(describe('ler_oportunidade'), /Quem pode se inscrever/);
+    assert.match(describe('ler_oportunidade'), /não (é|são) previsão/);
+    assert.match(describe('ler_edital'), /elegibilidade/);
+    assert.match(describe('ler_edital'), /PDF/);
+    assert.match(describe('listar_universidades'), /não garante vaga/);
+    assert.match(describe('listar_universidades'), /Outgoing/);
+  });
+
+  test('listar devolve uma tabela compacta, na ordem da cópia', async (t) => {
+    const { call } = await connect(t, makeSnapshot());
+
+    const body = await call('listar_oportunidades');
+
+    assert.equal(body.hoje, '2026-12-25');
     assert.equal(body.total, 2);
-    assert.deepEqual(body.colunas, ['id', 'titulo', 'publicada_em', 'prazo', 'situacao', 'paises', 'bolsa', 'publico']);
+    assert.deepEqual(body.colunas, [
+      'id', 'titulo', 'tipo', 'publicada_em', 'prazo', 'situacao', 'paises', 'bolsa', 'publico', 'programa',
+      'selecao_ufsc',
+    ]);
     assert.deepEqual(body.oportunidades, [
-      [2, 'Escola de verão', '2026-03-10', null, 'sem_ficha', null, null, null],
-      [1, 'Bolsa na Itália', '2026-01-10', '2999-04-30', 'aberta', ['IT'], 'sim', ['graduacao']],
+      [2, 'Escola de verão', 'nao_processadas', '2026-03-10', null, 'sem_ficha', null, null, null, null, null],
+      [1, 'Bolsa na Itália', 'intercambio', '2026-01-10', '2999-04-30', 'aberta', ['IT'], 'sim', ['graduacao'],
+        'outgoing', true],
     ]);
   });
 
-  test('listar aceita filtros opcionais por situação, país e data de publicação', async (t) => {
-    await seedTwoPosts(t);
-    const { client, close } = await connect(await loadSnapshot(pool));
-    t.after(close);
-
-    async function idsFor(args: Record<string, unknown>) {
-      const body = JSON.parse(textOf(await client.callTool({ name: 'listar_oportunidades', arguments: args })));
-      return body.oportunidades.map((row: unknown[]) => row[0]);
-    }
+  test('listar aceita filtros opcionais', async (t) => {
+    const { call } = await connect(t, makeSnapshot());
+    const idsFor = async (args: Record<string, unknown>) =>
+      (await call('listar_oportunidades', args)).oportunidades.map((row: unknown[]) => row[0]);
 
     assert.deepEqual(await idsFor({ situacao: ['aberta'] }), [1]);
+    assert.deepEqual(await idsFor({ tipo: ['nao_processadas'] }), [2]);
     assert.deepEqual(await idsFor({ pais: 'IT' }), [1]);
+    assert.deepEqual(await idsFor({ bolsa: 'sim' }), [1]);
+    assert.deepEqual(await idsFor({ programa: 'outgoing' }), [1]);
+    assert.deepEqual(await idsFor({ selecao_ufsc: true }), [1]);
+    assert.deepEqual(await idsFor({ selecao_ufsc: false }), []);
     assert.deepEqual(await idsFor({ publicada_desde: '2026-02-01' }), [2]);
     assert.deepEqual(await idsFor({ situacao: ['encerrada'] }), []);
   });
 
-  test('ler devolve o texto e o link de cada id pedido e avisa quais não existem', async (t) => {
-    await seedTwoPosts(t);
-    const { client, close } = await connect(await loadSnapshot(pool));
-    t.after(close);
+  test('ler devolve a ficha completa, o texto e o link e avisa quais ids não existem', async (t) => {
+    const { call } = await connect(t, makeSnapshot());
 
-    const body = JSON.parse(textOf(await client.callTool({ name: 'ler_oportunidade', arguments: { ids: [1, 99] } })));
+    const body = await call('ler_oportunidade', { ids: [1, 99] });
 
     assert.deepEqual(body.nao_encontrados, [99]);
     assert.equal(body.oportunidades.length, 1);
-    assert.equal(body.oportunidades[0].id, 1);
-    assert.equal(body.oportunidades[0].link, makeWordPressPost().link);
-    assert.equal(typeof body.oportunidades[0].texto, 'string');
+    const [found] = body.oportunidades;
+    assert.equal(found.link, LINK);
+    assert.equal(found.texto, 'Texto da publicação.');
+    assert.equal(found.quem_pode, 'Estudantes de graduação.');
+    assert.equal(found.prazo_trecho, 'até 30/04/2999');
+    assert.deepEqual(found.passos, ['Preencher o formulário.']);
+    assert.deepEqual(found.edicoes_anteriores, []);
+  });
+
+  test('ler indica o documento_id só nas fontes com edital legível', async (t) => {
+    const fontes = [
+      { tipo: 'edital', titulo: 'Edital 1', url: EDITAL_URL, texto_disponivel: true },
+      { tipo: 'pagina', titulo: 'Página', url: 'https://example.com', texto_disponivel: false },
+    ];
+    const snapshot = makeSnapshot({
+      opportunities: [makeOpportunity({ fontes })],
+      documents: [
+        { documento_id: 8, oportunidade_id: 5, titulo: 'De outro post', url: EDITAL_URL, texto: 'x' },
+        { documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: 'x' },
+      ],
+    });
+    const { call } = await connect(t, snapshot);
+
+    const [found] = (await call('ler_oportunidade', { ids: [1] })).oportunidades;
+
+    assert.deepEqual(found.fontes, [{ ...fontes[0], documento_id: 7 }, fontes[1]]);
+  });
+
+  test('ler traz as edições anteriores do mesmo programa, das mais recentes para as mais antigas', async (t) => {
+    const older = Array.from({ length: MAX_PREVIOUS_EDITIONS + 1 }, (_, index) =>
+      makeOpportunity({ id: 100 + index, publicada_em: `2024-01-${String(20 - index).padStart(2, '0')}` }),
+    );
+    const snapshot = makeSnapshot({
+      opportunities: [
+        makeOpportunity({ id: 3, publicada_em: '2026-06-01' }),
+        makeOpportunity({ id: 1 }),
+        makeOpportunity({ id: 4, publicada_em: '2025-05-01', programa: 'elap' }),
+        ...older,
+      ],
+    });
+    const { call } = await connect(t, snapshot);
+
+    const [found] = (await call('ler_oportunidade', { ids: [1] })).oportunidades;
+
+    assert.deepEqual(
+      found.edicoes_anteriores.map((edition: { id: number }) => edition.id),
+      older.slice(0, MAX_PREVIOUS_EDITIONS).map((edition) => edition.id),
+    );
+    assert.deepEqual(found.edicoes_anteriores[0], {
+      id: 100,
+      titulo: 'Bolsa na Itália',
+      abre_em: '2026-01-15',
+      prazo: '2999-04-30',
+    });
+  });
+
+  test('publicação sem programa não tem edições anteriores', async (t) => {
+    const snapshot = makeSnapshot({
+      opportunities: [makeUnprocessed(), makeUnprocessed({ id: 6, publicada_em: '2025-01-01' })],
+    });
+    const { call } = await connect(t, snapshot);
+
+    const [found] = (await call('ler_oportunidade', { ids: [2] })).oportunidades;
+
+    assert.deepEqual(found.edicoes_anteriores, []);
   });
 
   test(`ler recusa mais de ${MAX_IDS_PER_READ} ids por chamada`, async (t) => {
-    await seedTwoPosts(t);
-    const { client, close } = await connect(await loadSnapshot(pool));
-    t.after(close);
+    const { client } = await connect(t, makeSnapshot());
 
     const ids = Array.from({ length: MAX_IDS_PER_READ + 1 }, (_, index) => index + 1);
     const result = await client.callTool({ name: 'ler_oportunidade', arguments: { ids } });
 
     assert.equal(result.isError, true);
   });
+
+  test('ler_edital devolve o texto em partes cortadas em quebra de linha', async (t) => {
+    const line = `${'a'.repeat(999)}\n`;
+    const text = line.repeat(Math.ceil((DOCUMENT_PART_SIZE * 2.5) / line.length));
+    const snapshot = makeSnapshot({
+      documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: text }],
+    });
+    const { call } = await connect(t, snapshot);
+
+    const first = await call('ler_edital', { documento_id: 7 });
+    const parts = [first.texto];
+    for (let parte = 2; parte <= first.total_partes; parte += 1) {
+      parts.push((await call('ler_edital', { documento_id: 7, parte })).texto);
+    }
+
+    assert.equal(first.titulo, 'Edital 1');
+    assert.equal(first.link, EDITAL_URL);
+    assert.equal(first.parte, 1);
+    assert.equal(first.total_partes, 3);
+    assert.ok(parts.every((part) => part.length <= DOCUMENT_PART_SIZE && part.endsWith('\n')));
+    assert.equal(parts.join(''), text);
+  });
+
+  test('ler_edital corta no tamanho da parte quando não há quebra de linha', async (t) => {
+    const text = 'a'.repeat(DOCUMENT_PART_SIZE + 1);
+    const snapshot = makeSnapshot({
+      documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: text }],
+    });
+    const { call } = await connect(t, snapshot);
+
+    const second = await call('ler_edital', { documento_id: 7, parte: 2 });
+
+    assert.equal(second.total_partes, 2);
+    assert.equal(second.texto, 'a');
+  });
+
+  test('ler_edital avisa quando o documento ou a parte não existe', async (t) => {
+    const snapshot = makeSnapshot({
+      documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: 'curto' }],
+    });
+    const { client } = await connect(t, snapshot);
+
+    const unknown = await client.callTool({ name: 'ler_edital', arguments: { documento_id: 99 } });
+    const beyond = await client.callTool({ name: 'ler_edital', arguments: { documento_id: 7, parte: 2 } });
+
+    assert.equal(unknown.isError, true);
+    assert.equal(beyond.isError, true);
+  });
+
+  test('listar_universidades filtra por país, intercâmbio e busca sem acento nem caixa', async (t) => {
+    const snapshot = makeSnapshot({
+      universities: [
+        makeUniversity(),
+        makeUniversity({ id: 2, instituicao: 'Université de Lyon', pais: 'FR', area: null, aceita_intercambio: false }),
+      ],
+    });
+    const { call } = await connect(t, snapshot);
+    const idsFor = async (args: Record<string, unknown>) =>
+      (await call('listar_universidades', args)).universidades.map((row: unknown[]) => row[0]);
+
+    assert.deepEqual(await idsFor({}), [1, 2]);
+    assert.deepEqual(await idsFor({ pais: 'FR' }), [2]);
+    assert.deepEqual(await idsFor({ aceita_intercambio: true }), [1]);
+    assert.deepEqual(await idsFor({ busca: 'ELETRICA' }), [1]);
+    assert.deepEqual(await idsFor({ busca: 'universite' }), [2]);
+  });
+
+  test('listar_universidades só mostra as observações em buscas de até 10, e pagina as grandes', async (t) => {
+    const universities = Array.from({ length: UNIVERSITIES_PER_PAGE + 1 }, (_, index) =>
+      makeUniversity({ id: index + 1, pais: index < 10 ? 'FR' : 'IT' }),
+    );
+    const { call } = await connect(t, makeSnapshot({ universities }));
+
+    const small = await call('listar_universidades', { pais: 'FR' });
+    const large = await call('listar_universidades');
+    const last = await call('listar_universidades', { pagina: 2 });
+
+    assert.ok(small.colunas.includes('observacoes'));
+    assert.equal(small.universidades[0][small.colunas.indexOf('observacoes')], 'Coordenação: Prof. Exemplo.');
+    assert.equal(large.total, UNIVERSITIES_PER_PAGE + 1);
+    assert.equal(large.total_paginas, 2);
+    assert.equal(large.universidades.length, UNIVERSITIES_PER_PAGE);
+    assert.match(large.aviso, /pagina/);
+    assert.ok(!large.colunas.includes('observacoes'));
+    assert.equal(last.universidades.length, 1);
+    assert.ok(!last.colunas.includes('observacoes'));
+  });
 });
 
 describe('MCP remoto por HTTP', () => {
-  async function serve(options: Partial<Parameters<typeof createMcpHttpApp>[0]> = {}) {
-    const snapshot = await loadSnapshot(pool);
+  async function serve(t: TestContext, options: Partial<Parameters<typeof createMcpHttpApp>[0]> = {}) {
+    const snapshot = makeSnapshot();
     const app = createMcpHttpApp({
       getSnapshot: async () => snapshot,
       requestsPerMinute: 100,
@@ -182,21 +397,14 @@ describe('MCP remoto por HTTP', () => {
       ...options,
     });
     const server: Server = app.listen(0);
-    const url = new URL(`http://localhost:${(server.address() as AddressInfo).port}/mcp`);
-    return { url, close: () => new Promise((resolve) => server.close(resolve)) };
-  }
-
-  async function connectOver(url: URL) {
-    const client = new Client({ name: 'teste-http', version: '1.0.0' });
-    await client.connect(new StreamableHTTPClientTransport(url));
-    return client;
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    return new URL(`http://localhost:${(server.address() as AddressInfo).port}/mcp`);
   }
 
   test('um cliente MCP de verdade conecta por HTTP e lê a cópia', async (t) => {
-    await seedTwoPosts(t);
-    const http = await serve();
-    t.after(http.close);
-    const client = await connectOver(http.url);
+    const url = await serve(t);
+    const client = new Client({ name: 'teste-http', version: '1.0.0' });
+    await client.connect(new StreamableHTTPClientTransport(url));
     t.after(() => client.close());
 
     const body = JSON.parse(textOf(await client.callTool({ name: 'listar_oportunidades', arguments: {} })));
@@ -205,12 +413,11 @@ describe('MCP remoto por HTTP', () => {
   });
 
   test('limita os pedidos por IP', async (t) => {
-    const http = await serve({ requestsPerMinute: 2 });
-    t.after(http.close);
+    const url = await serve(t, { requestsPerMinute: 2 });
 
     const statuses = [];
     for (let i = 0; i < 3; i += 1) {
-      const res = await fetch(http.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
       statuses.push(res.status);
     }
 
@@ -218,12 +425,11 @@ describe('MCP remoto por HTTP', () => {
   });
 
   test('recusa pedidos com um Host que não é o do servidor', async (t) => {
-    const http = await serve();
-    t.after(http.close);
+    const url = await serve(t);
 
     const status = await new Promise<number | undefined>((resolve, reject) => {
       const req = request(
-        { hostname: 'localhost', port: http.url.port, path: '/mcp', method: 'POST', headers: { host: 'atacante.example' } },
+        { hostname: 'localhost', port: url.port, path: '/mcp', method: 'POST', headers: { host: 'atacante.example' } },
         (res) => {
           res.resume();
           resolve(res.statusCode);

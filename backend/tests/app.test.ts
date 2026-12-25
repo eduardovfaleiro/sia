@@ -42,7 +42,7 @@ describe('app', () => {
 
     const { tools } = await client.listTools();
 
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), ['ler_oportunidade', 'listar_oportunidades']);
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ['ler_edital', 'ler_oportunidade', 'listar_oportunidades', 'listar_universidades']);
   });
 
   test('o /health não é guardado em cache, para mostrar sempre o estado real do banco', async () => {
