@@ -1,4 +1,4 @@
-import { ButtonLink, Heading, Stack, Text } from "@/shared/ui";
+import { ButtonLink, Heading, Stack, Text, TextLink } from "@/shared/ui";
 
 export function OportunidadesIntro() {
   return (
@@ -15,6 +15,9 @@ export function OportunidadesIntro() {
           Pergunte sobre estas oportunidades direto no Claude ou no ChatGPT.
         </Text>
       </Stack>
+      <Text>
+        <TextLink href="/avisos">Receba avisos de prazo no seu calendário</TextLink>
+      </Text>
     </Stack>
   );
 }

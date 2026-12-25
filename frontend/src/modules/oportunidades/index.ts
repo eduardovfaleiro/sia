@@ -1,9 +1,15 @@
+export {
+  DeadlineAlertsFallback,
+  DeadlineAlertsIntro,
+  DeadlineAlertsSubscribe,
+} from "./components/deadline-alerts";
 export { OportunidadeDetailView } from "./components/oportunidade-detail";
 export { OportunidadeDetailFallback } from "./components/oportunidade-detail-fallback";
 export { OportunidadeNotFound } from "./components/oportunidade-not-found";
 export { OportunidadesIntro } from "./components/oportunidades-intro";
 export { OportunidadesList } from "./components/oportunidades-list";
 export { OportunidadesListFallback } from "./components/oportunidades-list-fallback";
+export { forwardDeadlinesCalendar, forwardOportunidadeCalendar } from "./oportunidades.calendar-proxy";
 export { oportunidadeMetadata } from "./oportunidades.metadata";
 export type {
   Oportunidade,

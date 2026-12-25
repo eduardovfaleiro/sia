@@ -12,7 +12,7 @@ export const PAGE_SIZE = 20;
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
-function request(path: string): Promise<Response> {
+export function requestApi(path: string): Promise<Response> {
   return fetch(`${apiUrl()}${path}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 }
 
@@ -25,7 +25,7 @@ async function readJson<T>(path: string, res: Response): Promise<T> {
 }
 
 async function fetchJson<T>(path: string, query: URLSearchParams): Promise<T> {
-  return readJson(path, await request(`${path}?${query}`));
+  return readJson(path, await requestApi(`${path}?${query}`));
 }
 
 export function fetchOportunidadesPage(page: number, filters: OportunidadesFilters): Promise<OportunidadesPage> {
@@ -41,6 +41,6 @@ export function fetchFilterOptions(filters: OportunidadesFilters): Promise<Oport
 
 export const fetchOportunidade = cache(async (id: number): Promise<OportunidadeDetail | null> => {
   const path = `/oportunidades/${id}`;
-  const res = await request(path);
+  const res = await requestApi(path);
   return res.status === 404 ? null : readJson(path, res);
 });

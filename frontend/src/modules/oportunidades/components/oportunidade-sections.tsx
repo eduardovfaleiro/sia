@@ -68,13 +68,20 @@ export function EligibilitySection({ eligibility, eligibleCourses }: Oportunidad
   );
 }
 
-export function ScheduleSection({ opensAt, deadline, deadlineEvidence }: OportunidadeDetail) {
+export function ScheduleSection({ id, status, opensAt, deadline, deadlineEvidence }: OportunidadeDetail) {
   const fields = dateFields(opensAt, deadline);
   if (fields.length === 0 && !deadlineEvidence) return null;
 
   return (
     <Section title="Quando">
       {fields.length > 0 && <FieldList fields={fields} />}
+      {status === "aberta" && deadline && (
+        <Text>
+          <TextLink href={`/oportunidades/${id}/agenda.ics`} file>
+            Adicionar prazo à agenda
+          </TextLink>
+        </Text>
+      )}
       {deadlineEvidence && (
         <Box tone="muted" border="thin" padding="sm">
           <figure>
