@@ -127,7 +127,7 @@ describe('view oportunidades_ia', () => {
       {
         id: main,
         summary: 'Original',
-        opensAt: null,
+        opensAt: '2026-01-01',
         deadline: '2999-02-01',
         deadlineEvidence: '01/02/2999',
         countries: ['IT'],

@@ -78,6 +78,13 @@
       "when": 1798239438005,
       "tag": "0010_recria_views_do_ouro",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798240604601,
+      "tag": "0011_acelera_view_do_ouro",
+      "breakpoints": true
     }
   ]
 }
