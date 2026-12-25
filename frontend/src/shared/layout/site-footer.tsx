@@ -6,9 +6,13 @@ export function SiteFooter() {
       <Container>
         <Stack gap="xs">
           <Text size="caption">
-            Fonte:{" "}
+            Fontes:{" "}
             <TextLink href="https://oportunidadesinternacionais.ufsc.br/tag/graduacao/" external>
               Oportunidades Internacionais — SINTER/UFSC
+            </TextLink>{" "}
+            e{" "}
+            <TextLink href="https://sinter.ufsc.br" external>
+              site da SINTER
             </TextLink>
           </Text>
           <Text size="caption">

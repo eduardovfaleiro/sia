@@ -6,21 +6,24 @@ export type AiProvider = {
   helpUrl: string;
   availability: string;
   steps: string[];
+  prefillsForm?: boolean;
 };
+
+export const CONNECTOR_NAME = "SIA UFSC";
 
 export const aiProviders: AiProvider[] = [
   {
     id: "claude",
     name: "Claude",
     settingsUrl: "https://claude.ai/customize/connectors",
-    settingsLabel: "Abrir conectores do Claude",
+    settingsLabel: "Adicionar ao Claude",
+    prefillsForm: true,
     helpUrl: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
     availability: "Funciona em todos os planos, inclusive o gratuito (que permite um conector personalizado).",
     steps: [
-      "Abra a página de conectores do Claude pelo botão abaixo e faça login.",
-      "Clique em “+ Add” e depois em “Add custom connector”.",
-      "Cole o endereço do servidor, clique em “Continue”, escolha “No sign-in” (sem login) e clique em “Add”.",
-      "Numa conversa, clique no “+”, abra “Connectors” e ative o conector do SIA.",
+      "Clique no botão abaixo e faça login. O formulário abre já preenchido.",
+      "Confira o endereço, escolha “No sign-in” (sem login) e clique em “Add”. Se aparecer “Continue”, clique antes.",
+      "Numa conversa, clique no “+”, abra “Connectors” e ative o “SIA UFSC”.",
     ],
   },
   {
@@ -40,4 +43,8 @@ export const aiProviders: AiProvider[] = [
   },
 ];
 
-export const suggestedQuestion = "Quais oportunidades de intercâmbio estão abertas agora?";
+export const suggestedQuestions = [
+  "Quais intercâmbios com bolsa estão abertos?",
+  "O que o edital do Escala Grado exige?",
+  "Quais universidades da Alemanha têm convênio com a UFSC?",
+];

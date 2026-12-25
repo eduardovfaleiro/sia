@@ -53,6 +53,7 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
   segmento; com `cacheComponents` a resposta já começou, então o status é 200 com `noindex`. Links vindos dos dados só
   viram `href` se forem http(s) (`safeHttpUrl`).
 - `/conectar-ia`: passo a passo para adicionar o servidor MCP remoto no Claude e no ChatGPT. O endereço vem de
-  `MCP_PUBLIC_URL` (em dev, `http://localhost:3333/mcp`), lido **na requisição** (`connection()`), não no build. Os
+  `MCP_PUBLIC_URL` (em dev, `http://localhost:3333/mcp`). O botão do Claude abre o formulário preenchido
+  (`claudeInstallUrl`, formato em https://claude.com/docs/connectors/building/directory-vs-custom). O endereço é lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
   confira lá quando os menus mudarem.

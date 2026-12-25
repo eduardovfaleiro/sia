@@ -1,5 +1,22 @@
+import { Suspense } from "react";
 import { Box, ButtonLink, Heading, Stack, Text, TextLink } from "@/shared/ui";
 import type { AiProvider } from "../conectar-ia.content";
+import { ClaudeInstallButton } from "./claude-install-button";
+
+function ProviderButton({ provider }: { provider: AiProvider }) {
+  const settingsButton = (
+    <ButtonLink href={provider.settingsUrl} external>
+      {provider.settingsLabel}
+    </ButtonLink>
+  );
+  if (!provider.prefillsForm) return settingsButton;
+
+  return (
+    <Suspense fallback={settingsButton}>
+      <ClaudeInstallButton label={provider.settingsLabel} />
+    </Suspense>
+  );
+}
 
 export function ProviderGuide({ provider }: { provider: AiProvider }) {
   const headingId = `guia-${provider.id}`;
@@ -22,9 +39,7 @@ export function ProviderGuide({ provider }: { provider: AiProvider }) {
             </li>
           ))}
         </Stack>
-        <ButtonLink href={provider.settingsUrl} external>
-          {provider.settingsLabel}
-        </ButtonLink>
+        <ProviderButton provider={provider} />
         <Text size="caption" tone="muted">
           {provider.availability}{" "}
           <TextLink href={provider.helpUrl} external>
