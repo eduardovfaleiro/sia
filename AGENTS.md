@@ -49,7 +49,8 @@ de cada pasta, perto do banco: o padrão da Vercel é `iad1`, nos EUA, e cada co
 (`.github/workflows/ingestao.yml`: todo dia às 06:00 de Brasília e pelo botão *Run workflow*). O workflow aplica as
 migrations e roda a ingestão com os secrets `DATABASE_URL` (escrita, session pooler, porta 5432) e
 `READONLY_DATABASE_URL` (dá login ao `sia_leitura`); a opção `importar_fichas` carrega as fichas do eval, só na
-primeira carga. Na Vercel, a API conecta só como `sia_leitura` (transaction pooler, porta 6543): nada público tem
+primeira carga. Depois, lê com a IA as publicações novas (secrets `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` e
+`AI_EXTRA_BODY`; sem a chave, só refaz as ligações) e atualiza as universidades conveniadas. Na Vercel, a API conecta só como `sia_leitura` (transaction pooler, porta 6543): nada público tem
 credencial de escrita. Pelo pooler, o usuário vem como `papel.id-do-projeto` (`sia_leitura.btfz...`); o
 `enableReadOnlyLogin` usa só a parte antes do ponto. GitHub Actions e Vercel só falam IPv4: use sempre as URLs do pooler,
 nunca a conexão direta `db.<id>.supabase.co`.
@@ -65,6 +66,12 @@ npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTER
 npm run ingest:universidades # busca as universidades conveniadas da SINTER e substitui a lista
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
+npm run extract-fichas    # lê com a IA as publicações sem ficha v2 atual (AI_* no .env; no máximo FICHAS_LIMIT, padrão 50)
+npm run fichas:export -- <pasta>                       # escreve as publicações pendentes em lotes, para uma IA sem API
+npm run fichas:import -- <pasta> --model <modelo>      # valida e grava as respostas dos lotes (--replace regrava as já feitas)
+npm run fichas:dump -- <arquivo.jsonl>                 # salva as fichas v2 do banco num arquivo
+npm run fichas:load -- <arquivo.jsonl>                 # carrega esse arquivo em outro banco
+npm run eval:fichas       # compara a extração com o gabarito (evals/oportunidades/README-v2.md); gasta a chave de API
 npm run db:readonly-login # dá login ao sia_leitura com a senha do READONLY_DATABASE_URL (rode após mudar a senha)
 npm run mcp               # servidor MCP local (stdio, SQL livre) que o cliente de IA inicia; não rode à mão
 npm run typecheck         # tsc (não há etapa de build)
@@ -210,11 +217,21 @@ desatualizada. As fichas v1 (JSONL, `npm run import-details`, validadas por `par
 post da origem `oportunidades`) continuam valendo para país, prazo, bolsa e público, mas contam como não processadas
 (`tipo_publicacao` nulo), e a importação nunca sobrescreve uma v2.
 
+**Quem escreve as fichas v2:** o `extract-fichas` lê as publicações pendentes com qualquer provedor no formato "chat
+completions" da OpenAI (`shared/ai-client.ts`, variáveis `AI_*`), valida a resposta e refaz as ligações entre
+publicações. Sem `AI_API_KEY`, só refaz as ligações. O acervo antigo foi lido por subagentes Haiku, com
+`fichas:export` e `fichas:import`, para a chave de API pagar só as publicações novas. As fichas vão de um banco para
+outro por `fichas:dump` e `fichas:load`, que identificam a publicação por origem e número do post, porque o id interno
+muda de um banco para outro. As regras de cada campo ficam no prompt (`oportunidades.extraction.ts`) e em
+`evals/oportunidades/README-v2.md`: mude os dois juntos. Esses scripts importam direto dos arquivos internos do módulo,
+outra exceção à regra do `index.ts`.
+
 `oportunidades.principal_id` liga uma retificação ou republicação à publicação principal (nulo: é a principal).
 
 **Universidades conveniadas** (`modules/universidades/`): `npm run ingest:universidades` busca as páginas da SINTER e
 substitui `universidades_convenios` numa transação; recusa se vier menos da metade do que já existe. É um job separado
-para uma falha nele não derrubar a ingestão das oportunidades, e ainda não está no agendador nem no GitHub Actions.
+para uma falha nele não derrubar a ingestão das oportunidades: roda no fim do workflow do GitHub Actions, mas não no
+agendador local.
 
 A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): uma linha por oportunidade, das **duas
 origens**, com o **id interno** (os posts antigos de `oportunidades` têm id igual ao número do post; os demais, não:
