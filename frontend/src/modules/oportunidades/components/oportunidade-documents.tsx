@@ -9,12 +9,17 @@ const documentLabels: Record<Exclude<OportunidadeSource["kind"], "publicacao">, 
   retificacao: "Abrir retificação",
 };
 
+function documentLabel({ title }: OportunidadeSource, kind: keyof typeof documentLabels, isOneOfMany: boolean) {
+  if (kind === "edital" && /formul[aá]rio|anexo|modelo/i.test(title)) return `Abrir documento: ${title}`;
+  return isOneOfMany ? `${documentLabels[kind]}: ${title}` : documentLabels[kind];
+}
+
 function documentLinks({ sources, link }: OportunidadeDetail): DocumentLink[] {
   const documents = (["edital", "retificacao"] as const).flatMap((kind) => {
     const ofKind = sources.filter((source) => source.kind === kind);
     return ofKind.flatMap((source) => {
       const href = safeHttpUrl(source.url);
-      const label = ofKind.length > 1 ? `${documentLabels[kind]}: ${source.title}` : documentLabels[kind];
+      const label = documentLabel(source, kind, ofKind.length > 1);
       return href ? [{ href, label, textAvailable: source.textAvailable }] : [];
     });
   });
