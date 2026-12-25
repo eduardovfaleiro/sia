@@ -1,6 +1,20 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, date, integer, jsonb, pgEnum, pgTable, pgView, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  date,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  pgView,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 import { AUDIENCE_VALUES, SCHOLARSHIP_VALUES } from './oportunidades.details.ts';
+import { PUBLICATION_SOURCES } from './oportunidades.source.ts';
 import type { OportunidadeAudience, OportunidadeScholarship, OportunidadeStatus } from './oportunidades.types.ts';
 
 const timestamptz = (name: string) => timestamp(name, { withTimezone: true });
@@ -49,22 +63,30 @@ export const oportunidadesReprocessings = pgTable(
   ],
 );
 
-export const oportunidadesRaw = pgTable('oportunidades_bruto', {
-  wpId: integer('wp_id').primaryKey(),
-  payload: jsonb('payload').notNull(),
-  hash: text('hash').notNull(),
-  collectedAt: timestamptz('coletado_em').notNull().defaultNow(),
-  ingestionId: integer('ingestao_id')
-    .notNull()
-    .references(() => oportunidadesIngestions.id, { onDelete: 'restrict' }),
-});
+export const publicationSource = pgEnum('origem_publicacao', PUBLICATION_SOURCES);
+
+export const oportunidadesRaw = pgTable(
+  'oportunidades_bruto',
+  {
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity({ startWith: 10001 }),
+    source: publicationSource('origem').notNull(),
+    wpId: integer('wp_id').notNull(),
+    payload: jsonb('payload').notNull(),
+    hash: text('hash').notNull(),
+    collectedAt: timestamptz('coletado_em').notNull().defaultNow(),
+    ingestionId: integer('ingestao_id')
+      .notNull()
+      .references(() => oportunidadesIngestions.id, { onDelete: 'restrict' }),
+  },
+  (t) => [unique('oportunidades_bruto_origem_wp_id_unique').on(t.source, t.wpId)],
+);
 
 export const oportunidades = pgTable(
   'oportunidades',
   {
     id: integer('id')
       .primaryKey()
-      .references(() => oportunidadesRaw.wpId, { onDelete: 'cascade' }),
+      .references(() => oportunidadesRaw.id, { onDelete: 'cascade' }),
     title: text('titulo').notNull(),
     link: text('link').notNull(),
     publishedAt: timestamptz('publicada_em').notNull(),
@@ -84,9 +106,9 @@ export const audienceGroup = pgEnum('publico_alvo', AUDIENCE_VALUES);
 export const oportunidadesDetails = pgTable(
   'oportunidades_fichas',
   {
-    wpId: integer('wp_id')
+    opportunityId: integer('oportunidade_id')
       .primaryKey()
-      .references(() => oportunidadesRaw.wpId, { onDelete: 'cascade' }),
+      .references(() => oportunidadesRaw.id, { onDelete: 'cascade' }),
     countries: text('paises').array().notNull().default(sql`'{}'::text[]`),
     deadline: date('prazo', { mode: 'string' }),
     scholarship: scholarshipStatus('bolsa').notNull(),
@@ -97,6 +119,40 @@ export const oportunidadesDetails = pgTable(
     extractedAt: timestamptz('extraida_em').notNull().defaultNow(),
   },
   (t) => [check('paises_em_codigo_iso', sql`array_to_string(${t.countries}, ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'`)],
+);
+
+export const documentStatus = pgEnum('situacao_documento', ['disponivel', 'indisponivel']);
+
+export const oportunidadesDocuments = pgTable(
+  'oportunidades_documentos',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    url: text('url').notNull().unique(),
+    hash: text('hash'),
+    text: text('texto'),
+    status: documentStatus('situacao').notNull(),
+    reason: text('motivo'),
+    checkedAt: timestamptz('verificado_em').notNull().defaultNow(),
+    updatedAt: timestamptz('atualizado_em').notNull().defaultNow(),
+  },
+  (t) => [
+    check('disponivel_com_texto_e_hash', sql`${t.status} <> 'disponivel' or (${t.text} is not null and ${t.hash} is not null)`),
+    check('motivo_somente_em_indisponivel', sql`(${t.status} = 'indisponivel') = (${t.reason} is not null)`),
+  ],
+);
+
+export const oportunidadesDocumentLinks = pgTable(
+  'oportunidades_documentos_vinculos',
+  {
+    opportunityId: integer('oportunidade_id')
+      .notNull()
+      .references(() => oportunidadesRaw.id, { onDelete: 'cascade' }),
+    documentId: integer('documento_id')
+      .notNull()
+      .references(() => oportunidadesDocuments.id, { onDelete: 'cascade' }),
+    title: text('titulo').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.opportunityId, t.documentId] })],
 );
 
 export const oportunidadesAi = pgView('oportunidades_ia', {

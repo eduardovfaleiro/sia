@@ -2,10 +2,24 @@ import { createHash } from 'node:crypto';
 import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
 import { oportunidades, oportunidadesIngestions, oportunidadesRaw } from './oportunidades.schema.ts';
-import { fetchTagPosts, type WordPressPost } from './oportunidades.source.ts';
+import {
+  fetchSinterPosts,
+  fetchTagPosts,
+  PUBLICATION_SOURCES,
+  type PublicationSource,
+  type TagPosts,
+  type WordPressPost,
+} from './oportunidades.source.ts';
 import { toCleanOportunidade, type CleanOportunidade } from './oportunidades.transform.ts';
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const FETCH_BY_SOURCE: Record<PublicationSource, () => Promise<TagPosts>> = {
+  oportunidades: fetchTagPosts,
+  sinter: fetchSinterPosts,
+};
+
+type Collection = TagPosts & { source: PublicationSource; received: number };
 
 type HashedPost = { post: WordPressPost; hash: string };
 
@@ -32,16 +46,25 @@ export async function runIngestion(): Promise<IngestionSummary> {
   const byId = eq(oportunidadesIngestions.id, ingestion.id);
 
   try {
-    const { posts, reportedTotal } = await fetchTagPosts();
-    const unique = uniqueById(posts);
-    if (unique.length === 0) throw new Error('Coleta vazia: a API não devolveu nenhum post; nada foi alterado');
+    const collections = await collectSources();
+    if (collections.every(({ posts }) => posts.length === 0)) {
+      throw new Error('Coleta vazia: a API não devolveu nenhum post; nada foi alterado');
+    }
 
-    const complete = unique.length >= reportedTotal;
+    const complete = collections.every(({ posts, reportedTotal }) => posts.length >= reportedTotal);
 
     return await db.transaction(async (tx) => {
-      const counts = await savePosts(tx, unique, ingestion.id);
-      const removed = complete ? await markRemoved(tx, unique.map((post) => post.id)) : 0;
-      const summary: IngestionSummary = { received: posts.length, ...counts, removed, complete };
+      await rejectEmptiedSources(tx, collections);
+
+      const summary: IngestionSummary = { received: 0, inserted: 0, updated: 0, unchanged: 0, removed: 0, complete };
+      for (const { source, posts, received } of collections) {
+        const counts = await savePosts(tx, source, posts, ingestion.id);
+        summary.received += received;
+        summary.inserted += counts.inserted;
+        summary.updated += counts.updated;
+        summary.unchanged += counts.unchanged;
+        if (complete) summary.removed += await markRemoved(tx, source, posts.map((post) => post.id));
+      }
 
       await tx
         .update(oportunidadesIngestions)
@@ -59,22 +82,54 @@ export async function runIngestion(): Promise<IngestionSummary> {
   }
 }
 
-async function savePosts(tx: Transaction, posts: WordPressPost[], ingestionId: number): Promise<ChangeCounts> {
+async function collectSources(): Promise<Collection[]> {
+  const collections: Collection[] = [];
+  for (const source of PUBLICATION_SOURCES) {
+    const { posts, reportedTotal } = await FETCH_BY_SOURCE[source]();
+    collections.push({ source, posts: uniqueById(posts), received: posts.length, reportedTotal });
+  }
+  return collections;
+}
+
+async function rejectEmptiedSources(tx: Transaction, collections: Collection[]): Promise<void> {
+  for (const { source, posts } of collections) {
+    if (posts.length > 0) continue;
+    const [current] = await tx
+      .select({ id: oportunidades.id })
+      .from(oportunidades)
+      .where(and(isNull(oportunidades.removedAt), inArray(oportunidades.id, idsFrom(tx, source))))
+      .limit(1);
+    if (current) {
+      throw new Error(`Coleta vazia: a fonte ${source} não devolveu nenhum post, mas tem publicações no banco; nada foi alterado`);
+    }
+  }
+}
+
+function idsFrom(tx: Transaction, source: PublicationSource) {
+  return tx.select({ id: oportunidadesRaw.id }).from(oportunidadesRaw).where(eq(oportunidadesRaw.source, source));
+}
+
+async function savePosts(
+  tx: Transaction,
+  source: PublicationSource,
+  posts: WordPressPost[],
+  ingestionId: number,
+): Promise<ChangeCounts> {
   const hashed = posts.map((post) => ({ post, hash: hashPost(post) }));
-  const stored = await loadStoredPosts(tx, posts.map((post) => post.id));
+  const stored = await loadStoredPosts(tx, source, posts.map((post) => post.id));
   const { inserted, updated, unchanged } = classify(hashed, stored);
 
-  await upsertPosts(tx, [...inserted, ...updated], ingestionId);
+  await upsertPosts(tx, source, [...inserted, ...updated], ingestionId);
 
   return { inserted: inserted.length, updated: updated.length, unchanged: unchanged.length };
 }
 
-async function loadStoredPosts(tx: Transaction, ids: number[]): Promise<Map<number, StoredPost>> {
+async function loadStoredPosts(tx: Transaction, source: PublicationSource, wpIds: number[]): Promise<Map<number, StoredPost>> {
   const rows = await tx
     .select({ wpId: oportunidadesRaw.wpId, hash: oportunidadesRaw.hash, removedAt: oportunidades.removedAt })
     .from(oportunidadesRaw)
-    .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.wpId))
-    .where(inArray(oportunidadesRaw.wpId, ids));
+    .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.id))
+    .where(and(eq(oportunidadesRaw.source, source), inArray(oportunidadesRaw.wpId, wpIds)));
   return new Map(rows.map((row) => [row.wpId, { hash: row.hash, removed: row.removedAt !== null }]));
 }
 
@@ -91,23 +146,31 @@ function classify(posts: HashedPost[], storedPosts: Map<number, StoredPost>) {
   return { inserted, updated, unchanged };
 }
 
-async function upsertPosts(tx: Transaction, posts: HashedPost[], ingestionId: number): Promise<void> {
+async function upsertPosts(
+  tx: Transaction,
+  source: PublicationSource,
+  posts: HashedPost[],
+  ingestionId: number,
+): Promise<void> {
   if (posts.length === 0) return;
 
-  await tx
+  const saved = await tx
     .insert(oportunidadesRaw)
-    .values(posts.map(({ post, hash }) => ({ wpId: post.id, payload: post, hash, ingestionId })))
+    .values(posts.map(({ post, hash }) => ({ source, wpId: post.id, payload: post, hash, ingestionId })))
     .onConflictDoUpdate({
-      target: oportunidadesRaw.wpId,
+      target: [oportunidadesRaw.source, oportunidadesRaw.wpId],
       set: {
         payload: sql`excluded.payload`,
         hash: sql`excluded.hash`,
         collectedAt: sql`now()`,
         ingestionId: sql`excluded.ingestao_id`,
       },
-    });
+    })
+    .returning({ id: oportunidadesRaw.id, wpId: oportunidadesRaw.wpId });
+  const ids = new Map(saved.map((row) => [row.wpId, row.id]));
 
-  await upsertOportunidades(tx, posts.map(({ post }) => toCleanOportunidade(post)), { restore: true });
+  const rows = posts.map(({ post }) => ({ ...toCleanOportunidade(post), id: ids.get(post.id)! }));
+  await upsertOportunidades(tx, rows, { restore: true });
 }
 
 export async function upsertOportunidades(
@@ -135,11 +198,15 @@ export async function upsertOportunidades(
     });
 }
 
-async function markRemoved(tx: Transaction, receivedIds: number[]): Promise<number> {
+async function markRemoved(tx: Transaction, source: PublicationSource, receivedWpIds: number[]): Promise<number> {
+  const missing = tx
+    .select({ id: oportunidadesRaw.id })
+    .from(oportunidadesRaw)
+    .where(and(eq(oportunidadesRaw.source, source), notInArray(oportunidadesRaw.wpId, receivedWpIds)));
   const removed = await tx
     .update(oportunidades)
     .set({ removedAt: sql`now()`, updatedAt: sql`now()` })
-    .where(and(isNull(oportunidades.removedAt), notInArray(oportunidades.id, receivedIds)))
+    .where(and(isNull(oportunidades.removedAt), inArray(oportunidades.id, missing)))
     .returning({ id: oportunidades.id });
   return removed.length;
 }

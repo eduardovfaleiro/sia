@@ -27,6 +27,7 @@ export async function runReprocessing(): Promise<ReprocessingSummary> {
     return await db.transaction(async (tx) => {
       const stored = await tx
         .select({
+          id: oportunidadesRaw.id,
           wpId: oportunidadesRaw.wpId,
           payload: oportunidadesRaw.payload,
           cleanId: oportunidades.id,
@@ -38,13 +39,13 @@ export async function runReprocessing(): Promise<ReprocessingSummary> {
           contentText: oportunidades.contentText,
         })
         .from(oportunidadesRaw)
-        .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.wpId))
-        .orderBy(oportunidadesRaw.wpId);
+        .leftJoin(oportunidades, eq(oportunidades.id, oportunidadesRaw.id))
+        .orderBy(oportunidadesRaw.id);
 
       const recreated: CleanOportunidade[] = [];
       const changed: CleanOportunidade[] = [];
       for (const row of stored) {
-        const clean = transform(row.wpId, row.payload);
+        const clean = { ...transform(row.wpId, row.payload), id: row.id };
         if (row.cleanId === null) recreated.push(clean);
         else if (!sameContent(clean, row)) changed.push(clean);
       }

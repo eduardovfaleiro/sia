@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
 import { makeWordPressPost, mockWordPress } from './oportunidades.fixtures.ts';
-import { fetchTagPosts } from '../../../src/modules/oportunidades/oportunidades.source.ts';
+import { fetchSinterPosts, fetchTagPosts } from '../../../src/modules/oportunidades/oportunidades.source.ts';
 import { settleWithFakeClock } from '../../support/fake-clock.ts';
 
 const requestedUrls = (fetchMock: ReturnType<typeof mockWordPress>) =>
@@ -109,5 +109,52 @@ describe('fetchTagPosts', () => {
       await assert.rejects(settleWithFakeClock(t, fetchTagPosts()), /HTTP 500/);
       assert.equal(postsRequests(fetchMock), 3);
     });
+  });
+});
+
+describe('fetchSinterPosts', () => {
+  const post = (id: number) => makeWordPressPost({ id });
+
+  test('junta todas as páginas de posts com as páginas fixas e soma os totais', async (t) => {
+    mockWordPress(t, { sinter: { posts: [[post(1), post(2)], [post(3)]], pages: [post(7139), post(9717)] } });
+
+    const { posts, reportedTotal } = await fetchSinterPosts();
+
+    assert.deepEqual(posts.map((p) => p.id), [1, 2, 3, 7139, 9717]);
+    assert.equal(reportedTotal, 5);
+  });
+
+  test('pede os posts em português desde 2025 e só as páginas escolhidas', async (t) => {
+    const fetchMock = mockWordPress(t, { sinter: { posts: [[post(1)]] } });
+
+    await fetchSinterPosts();
+
+    const urls = requestedUrls(fetchMock);
+    const posts = urls.find((url) => url.pathname.endsWith('/posts'));
+    const pages = urls.find((url) => url.pathname.endsWith('/pages'));
+    assert.equal(posts?.hostname, 'sinter.ufsc.br');
+    assert.equal(posts?.searchParams.get('after'), '2025-01-01T00:00:00');
+    assert.equal(posts?.searchParams.get('lang'), 'pt');
+    assert.equal(posts?.searchParams.get('per_page'), '100');
+    assert.equal(pages?.searchParams.get('include'), '12370,9717,24956,7139,37930,37938');
+    assert.equal(pages?.searchParams.get('lang'), 'pt');
+  });
+
+  test('descarta o HTML que um plugin escreve antes do JSON', async (t) => {
+    const fetchMock = mockWordPress(t, {});
+    fetchMock.mock.mockImplementation(async () =>
+      new Response(`<script>var slideshow = [1];</script>\n${JSON.stringify([post(7139)])}`),
+    );
+
+    const { posts } = await fetchSinterPosts();
+
+    assert.deepEqual(posts.map((p) => p.id), [7139, 7139]);
+  });
+
+  test('falha com uma mensagem clara quando a resposta não é JSON', async (t) => {
+    const fetchMock = mockWordPress(t, {});
+    fetchMock.mock.mockImplementation(async () => new Response('<html>manutenção</html>'));
+
+    await assert.rejects(fetchSinterPosts(), /não respondeu um JSON válido em https:\/\/sinter/);
   });
 });

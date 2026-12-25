@@ -1,4 +1,4 @@
-import { inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../../shared/db.ts';
 import type { OportunidadeDetails } from './oportunidades.details.ts';
 import { oportunidadesDetails, oportunidadesRaw } from './oportunidades.schema.ts';
@@ -15,22 +15,27 @@ export async function importDetails(rows: OportunidadeDetails[], source: Details
 
   return await db.transaction(async (tx) => {
     const raw = await tx
-      .select({ wpId: oportunidadesRaw.wpId, hash: oportunidadesRaw.hash })
+      .select({ id: oportunidadesRaw.id, wpId: oportunidadesRaw.wpId, hash: oportunidadesRaw.hash })
       .from(oportunidadesRaw)
-      .where(inArray(oportunidadesRaw.wpId, rows.map((row) => row.wpId)));
-    const hashes = new Map(raw.map((row) => [row.wpId, row.hash]));
+      .where(
+        and(
+          eq(oportunidadesRaw.source, 'oportunidades'),
+          inArray(oportunidadesRaw.wpId, rows.map((row) => row.wpId)),
+        ),
+      );
+    const posts = new Map(raw.map((row) => [row.wpId, row]));
 
-    const values = rows.map((row) => {
-      const rawHash = hashes.get(row.wpId);
-      if (rawHash === undefined) throw new Error(`O post ${row.wpId} não está no bruto: rode npm run ingest antes`);
-      return { ...row, ...source, rawHash };
+    const values = rows.map(({ wpId, ...details }) => {
+      const post = posts.get(wpId);
+      if (!post) throw new Error(`O post ${wpId} não está no bruto: rode npm run ingest antes`);
+      return { ...details, ...source, opportunityId: post.id, rawHash: post.hash };
     });
 
     await tx
       .insert(oportunidadesDetails)
       .values(values)
       .onConflictDoUpdate({
-        target: oportunidadesDetails.wpId,
+        target: oportunidadesDetails.opportunityId,
         set: {
           countries: sql`excluded.paises`,
           deadline: sql`excluded.prazo`,

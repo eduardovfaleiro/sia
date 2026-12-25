@@ -5,13 +5,14 @@ Este arquivo orienta agentes de IA (Claude Code e outros) que trabalham neste re
 ## Contexto do projeto
 
 Projeto de aprendizado: extrair as oportunidades internacionais de graduação da UFSC
-(https://oportunidadesinternacionais.ufsc.br/tag/graduacao/) e exibi-las numa página simples. O dono do repositório é
+(https://oportunidadesinternacionais.ufsc.br/tag/graduacao/) e exibi-las numa página simples. A ingestão também coleta
+https://sinter.ufsc.br, que por enquanto fica fora do que o público vê. O dono do repositório é
 também o cliente, trabalha em sprints de 2 semanas e está aprendendo backend, engenharia de dados e engenharia de IA.
 
 - **Papel do agente:** mentor de arquitetura, tecnologias e testes. Explique o porquê das decisões e os trade-offs,
   e apresente uma recomendação quando houver escolha a fazer. Quando um tema gerar dúvida, aponte a teoria por trás.
 - **Escopo: "uma parede por vez".** Trabalhe só no módulo `oportunidades`. Não crie estrutura para outros módulos ou
-  fontes (Outgoing, editais, site principal da SINTER) nem para IA antes de ela ser pedida.
+  fontes além das já pedidas (hoje: o site de oportunidades e o site principal da SINTER) nem para IA antes de ela ser pedida.
 - **Planejamento:** issues no GitHub, uma por área (Backend #1, Data Engineering #2, IA #3, Frontend #4).
 - **Idioma do código:** identificadores em **inglês** (funções, variáveis, tipos, propriedades: `fetchTagPosts`,
   `publishedAt`), exceto termos do domínio da SINTER, que ficam em português (`Oportunidade`, `listOportunidades`).
@@ -140,7 +141,7 @@ replay (job):   reprocessing → bruto → transform → banco
 - **repository:** o único que consulta o banco para a API. Lê só a view `oportunidades_ia` (o ouro), que já esconde
   os removidos e dá a publicação como dia em Brasília; ele define a ordem (`publicada_em` desc, depois `id` desc).
   Filtros e paginação entram aqui.
-- **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC). Devolve os posts **crus**
+- **source (o E do ETL):** gateway para o sistema externo (a API REST do WordPress da UFSC e da SINTER). Devolve os posts **crus**
   (`WordPressPost`) e o total informado pela API, sem transformar nada. Cada requisição (pedido **e** leitura do JSON)
   passa pela `retry` (`shared/retry.ts`): até 3 tentativas, backoff exponencial com jitter e `Retry-After` obedecido
   até 30 s. Só repete o que pode passar sozinho (rede, timeout, 5xx, 429); cada nova tentativa vira um `console.warn`.
@@ -151,11 +152,15 @@ replay (job):   reprocessing → bruto → transform → banco
 
 ### Pipeline ETL (issue #2)
 
-O job `npm run ingest` (`oportunidades.ingestion.ts`) alimenta três tabelas, declaradas em
+O job `npm run ingest` (`oportunidades.ingestion.ts`) coleta duas origens (enum `origem_publicacao`): `oportunidades`
+(os posts da tag `graduacao`) e `sinter` (todos os posts de https://sinter.ufsc.br desde 2025-01-01 mais as páginas
+fixas listadas em `oportunidades.source.ts`; posts e páginas dividem a mesma numeração no WordPress). Ele alimenta três tabelas, declaradas em
 `modules/oportunidades/oportunidades.schema.ts`:
 
 - `oportunidades_ingestoes`: uma linha por execução, com status (enum), contagens e `coleta_completa`.
-- `oportunidades_bruto`: o último JSON de cada post, com hash, pelo `wp_id`. Guarda o JSON inteiro para que novos
+- `oportunidades_bruto`: o último JSON de cada post, com hash. O `id` é interno (identity a partir de 10001; as
+  linhas anteriores à SINTER ficaram com `id` igual ao número do post) e é a ele que as outras tabelas se referem.
+  O número do post no site é o `wp_id`, único por `origem`. Guarda o JSON inteiro para que novos
   campos (texto limpo, tags) possam ser derivados depois sem baixar tudo de novo.
 - `oportunidades`: a camada limpa, com `removida_em` como soft delete. Guarda o conteúdo duas vezes: `conteudo_html` (para a página)
   e `conteudo_texto`, o mesmo conteúdo em Markdown gerado pelo transform com o Turndown (para a IA: mantém links, listas
@@ -164,11 +169,13 @@ O job `npm run ingest` (`oportunidades.ingestion.ts`) alimenta três tabelas, de
 
 Como uma execução funciona:
 
-1. Cria a linha da execução (`em_andamento`) e busca os posts **fora** de transação (é rede).
-2. Remove ids repetidos entre páginas. Coleta vazia falha sem alterar nada.
+1. Cria a linha da execução (`em_andamento`) e busca os posts de todas as origens **fora** de transação (é rede).
+   Tudo ou nada: se uma origem falha depois das retentativas, nada é gravado.
+2. Remove ids repetidos entre páginas, por origem. Falha sem alterar nada se nenhuma origem trouxe posts, ou se uma
+   origem com publicações vigentes no banco voltou vazia.
 3. **Numa transação:** compara o hash de cada post com o do bruto e grava só o que é novo ou mudou (upsert em lote,
-   `atualizado_em = now()`). Se a coleta veio completa (posts únicos ≥ `X-WP-Total`), marca `removida_em` nos
-   vigentes que não vieram. Um removido que reaparece volta a ficar vigente e conta como atualizado. Grava o
+   `atualizado_em = now()`). Se todas as origens vieram completas (posts únicos ≥ `X-WP-Total`), marca `removida_em`
+   nos vigentes que não vieram, comparando o `wp_id` só dentro da mesma origem. Um removido que reaparece volta a ficar vigente e conta como atualizado. Grava o
    `sucesso` com as contagens.
 4. Se algo falha, a transação é desfeita e a execução é marcada como `falha`, fora dela.
 
@@ -186,14 +193,19 @@ não percebe nenhum dos dois casos. Grava só o que falta ou mudou (o `atualizad
 preserva `removida_em` (um post sem linha na limpa volta vigente, e a próxima ingestão completa marca a remoção de
 novo) e registra cada execução em `oportunidades_reprocessamentos`, separada das ingestões porque não é uma coleta.
 
-`oportunidades_fichas` guarda a ficha extraída por IA de cada post (países em código ISO 3166, prazo como `date`,
-bolsa e público como enums), separada da camada limpa porque é cara de refazer e pode falhar. Só a mais recente fica.
+`oportunidades_documentos` guarda o texto dos PDFs, um por `url`: `disponivel` exige texto e hash, `indisponivel` exige
+o `motivo`. `oportunidades_documentos_vinculos` liga publicação e documento, com o texto do link.
+
+`oportunidades_fichas` guarda a ficha extraída por IA de cada post (chave `oportunidade_id`; o JSONL importado traz o
+número do post da origem `oportunidades`). A ficha tem países em código ISO 3166, prazo como `date` e bolsa e público como
+enums. Ela fica separada da camada limpa porque é cara de refazer e pode falhar. Só a mais recente fica.
 `hash_bruto` e `versao_ficha` dizem se ela está desatualizada: o post mudou (hash diferente do bruto) ou a regra
 mudou (versão diferente). As regras e o gabarito do eval ficam em `backend/evals/oportunidades/`. Hoje as fichas
 entram por `npm run import-details` (validadas por `parseDetails`), ainda sem job que chame o modelo.
 
 A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): junta `oportunidades`, a ficha e o
-`conteudo_texto`, esconde os removidos e calcula `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
+`conteudo_texto`, mostra **só a origem `oportunidades`** (o `id` dela é o número do post no site, o `wp_id`, que o link
+curto usa), esconde os removidos e calcula `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
 com a data de hoje **em Brasília** (`now() at time zone 'America/Sao_Paulo'`, nunca `current_date`, que depende do fuso
 da sessão). A documentação para a IA mora no próprio banco, em `comment on view/column`: o servidor MCP a lê de lá, e
 um teste exige descrição em toda coluna. O papel `sia_leitura` (sem login por enquanto) só tem `SELECT` nessa view.
@@ -265,6 +277,8 @@ de dev.
   são obrigatórias; se faltarem, o processo para com erro em vez de assumir `localhost:porta` (`src/shared/env.ts`; no
   front, `src/instrumentation.ts` encerra o servidor ao subir). O build do front não precisa delas. `/health` responde 503 se o
   banco estiver fora do ar.
+- **API do WordPress da SINTER:** sem `lang=pt` responde 302, e `/pages` às vezes escreve HTML de plugin antes do
+  JSON (o source corta até o início da lista ou falha com erro claro).
 - **API do WordPress da UFSC (versão 4.7):** ignora o parâmetro `_fields` (a resposta vem completa); o total de páginas
   vem no header `X-WP-TotalPages`; títulos vêm com entidades HTML (`&#8211;`, `&amp;`); `date_gmt` vem sem o `Z`.
   Filtre por tag usando o ID, descoberto a partir do slug `graduacao`.

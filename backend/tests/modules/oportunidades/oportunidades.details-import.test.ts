@@ -7,7 +7,7 @@ import { oportunidadesDetails, oportunidadesRaw } from '../../../src/modules/opo
 import { db } from '../../../src/shared/db.ts';
 import { useTestDatabase } from '../../support/test-database.ts';
 import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { ingestWith } from './oportunidades.seed.ts';
+import { idOf, ingestWith } from './oportunidades.seed.ts';
 
 useTestDatabase();
 
@@ -18,7 +18,7 @@ function details(wpId: number, overrides: Partial<OportunidadeDetails> = {}): Op
 }
 
 async function findDetails(wpId: number) {
-  const [row] = await db.select().from(oportunidadesDetails).where(eq(oportunidadesDetails.wpId, wpId));
+  const [row] = await db.select().from(oportunidadesDetails).where(eq(oportunidadesDetails.opportunityId, await idOf(wpId)));
   return row;
 }
 
@@ -34,7 +34,7 @@ describe('importDetails', () => {
     assert.deepEqual(
       { ...row, extractedAt: undefined },
       {
-        wpId: 1,
+        opportunityId: raw?.id,
         countries: ['IT'],
         deadline: '2027-04-30',
         scholarship: 'sim',
@@ -68,11 +68,31 @@ describe('importDetails', () => {
     assert.equal(await findDetails(1), undefined);
   });
 
+  test('a ficha vai para o post de oportunidades, não para o de mesmo número na SINTER', async (t) => {
+    await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]], sinter: { posts: [[makeWordPressPost({ id: 1 })]] } });
+
+    await importDetails([details(1)], haiku);
+
+    const rows = await db.select().from(oportunidadesDetails);
+    assert.deepEqual(rows.map((row) => row.opportunityId), [await idOf(1, 'oportunidades')]);
+  });
+
+  test('um post que só existe na SINTER não recebe ficha', async (t) => {
+    await ingestWith(t, { sinter: { posts: [[makeWordPressPost({ id: 1 })]] } });
+
+    await assert.rejects(importDetails([details(1)], haiku), /post 1/);
+  });
+
   test('o banco recusa país fora do código ISO', async (t) => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });
 
     await assert.rejects(
-      db.insert(oportunidadesDetails).values({ ...details(1, { countries: ['Itália'] }), ...haiku, rawHash: 'x' }),
+      db.insert(oportunidadesDetails).values({
+        ...details(1, { countries: ['Itália'] }),
+        ...haiku,
+        opportunityId: await idOf(1),
+        rawHash: 'x',
+      }),
       (error: Error) => /paises_em_codigo_iso/.test(String(error.cause)),
     );
   });

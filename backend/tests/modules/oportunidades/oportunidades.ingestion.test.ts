@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { runIngestion } from '../../../src/modules/oportunidades/oportunidades.ingestion.ts';
 import {
   oportunidades,
@@ -10,13 +10,21 @@ import {
 import { db } from '../../../src/shared/db.ts';
 import { useTestDatabase } from '../../support/test-database.ts';
 import { makeWordPressPost, mockWordPress } from './oportunidades.fixtures.ts';
-import { ingestWith } from './oportunidades.seed.ts';
+import { idOf, ingestWith } from './oportunidades.seed.ts';
 
 useTestDatabase();
 
 async function lastIngestion() {
   const [ingestion] = await db.select().from(oportunidadesIngestions).orderBy(sql`${oportunidadesIngestions.id} desc`).limit(1);
   return ingestion;
+}
+
+async function cleanWithWpId() {
+  return await db
+    .select({ source: oportunidadesRaw.source, wpId: oportunidadesRaw.wpId, removedAt: oportunidades.removedAt })
+    .from(oportunidades)
+    .innerJoin(oportunidadesRaw, eq(oportunidadesRaw.id, oportunidades.id))
+    .orderBy(oportunidadesRaw.source, oportunidadesRaw.wpId);
 }
 
 describe('runIngestion', () => {
@@ -68,7 +76,7 @@ describe('runIngestion', () => {
       await runIngestion();
 
       const [oportunidade] = await db.select().from(oportunidades);
-      assert.equal(oportunidade?.id, 10);
+      assert.equal(oportunidade?.id, await idOf(10));
       assert.equal(oportunidade?.title, 'Edital – Alemanha');
       assert.equal(oportunidade?.publishedAt.toISOString(), '2026-11-23T14:27:11.000Z');
       assert.equal(oportunidade?.removedAt, null);
@@ -96,8 +104,7 @@ describe('runIngestion', () => {
 
       await runIngestion();
 
-      const clean = await db.select().from(oportunidades).orderBy(oportunidades.id);
-      assert.deepEqual(clean.map((o) => o.id), [10, 11]);
+      assert.deepEqual((await cleanWithWpId()).map((o) => o.wpId), [10, 11]);
     });
   });
 
@@ -163,7 +170,7 @@ describe('runIngestion', () => {
       assert.equal(changed?.title, 'Prazo prorrogado: 15 de dezembro');
       assert.ok(changed && changed.updatedAt > changed.createdAt, 'o post alterado deveria ter atualizado_em novo');
       assert.ok(same && same.updatedAt.getTime() === same.createdAt.getTime(), 'o post igual não deveria mudar');
-      assert.equal(added?.id, 12);
+      assert.equal(added?.id, await idOf(12));
 
       const raw = await db.select().from(oportunidadesRaw).orderBy(oportunidadesRaw.wpId);
       assert.deepEqual(raw.map((r) => r.ingestionId === ingestion?.id), [true, false, true]);
@@ -172,8 +179,7 @@ describe('runIngestion', () => {
 
   describe('remoções', () => {
     const post = (id: number) => makeWordPressPost({ id });
-    const removedIds = async () =>
-      (await db.select().from(oportunidades).orderBy(oportunidades.id)).filter((o) => o.removedAt !== null).map((o) => o.id);
+    const removedIds = async () => (await cleanWithWpId()).filter((o) => o.removedAt !== null).map((o) => o.wpId);
 
     test('marca como removido o post que sumiu do site', async (t) => {
       await ingestWith(t, { pages: [[post(10), post(11)]] });
@@ -243,8 +249,85 @@ describe('runIngestion', () => {
       assert.equal((await lastIngestion())?.status, 'falha');
 
       await ingestWith(t, { pages: [[changed, makeWordPressPost({ id: 11 })]] });
-      const [oportunidade] = await db.select().from(oportunidades).where(sql`${oportunidades.id} = 10`);
+      const [oportunidade] = await db.select().from(oportunidades).where(eq(oportunidades.id, await idOf(10)));
       assert.equal(oportunidade?.title, 'Prazo prorrogado: 15 de dezembro');
     });
+  });
+});
+
+describe('runIngestion com a SINTER', () => {
+  const post = (id: number) => makeWordPressPost({ id });
+  const summaryOf = (rows: Awaited<ReturnType<typeof cleanWithWpId>>) =>
+    rows.map((row) => `${row.source}:${row.wpId}${row.removedAt ? ':removida' : ''}`);
+
+  test('dá um id interno a partir de 10001 e guarda a origem e o número do post nela', async (t) => {
+    await ingestWith(t, { pages: [[post(10)]], sinter: { posts: [[post(10)]], pages: [post(7139)] } });
+
+    const raw = await db.select().from(oportunidadesRaw).orderBy(oportunidadesRaw.id);
+    assert.deepEqual(
+      raw.map(({ id, source, wpId }) => ({ id, source, wpId })),
+      [
+        { id: 10001, source: 'oportunidades', wpId: 10 },
+        { id: 10002, source: 'sinter', wpId: 10 },
+        { id: 10003, source: 'sinter', wpId: 7139 },
+      ],
+    );
+    assert.equal((await lastIngestion())?.received, 3);
+  });
+
+  test('o mesmo número nas duas origens são publicações diferentes, e rodar de novo não muda nada', async (t) => {
+    const wordPress = { pages: [[post(10)]], sinter: { posts: [[post(10)]] } };
+    await ingestWith(t, wordPress);
+    const before = await db.select().from(oportunidadesRaw).orderBy(oportunidadesRaw.id);
+
+    await ingestWith(t, wordPress);
+
+    assert.deepEqual(await db.select().from(oportunidadesRaw).orderBy(oportunidadesRaw.id), before);
+    assert.equal((await lastIngestion())?.unchanged, 2);
+  });
+
+  test('se uma fonte falha, nada é gravado e a execução fica como falha', async (t) => {
+    mockWordPress(t, { pages: [[post(10)]], sinter: { posts: [[post(20)]], postsStatus: 404 } });
+
+    await assert.rejects(runIngestion(), /HTTP 404 em https:\/\/sinter/);
+
+    assert.equal((await db.select().from(oportunidadesRaw)).length, 0);
+    assert.equal((await lastIngestion())?.status, 'falha');
+  });
+
+  test('marca a remoção só na origem de onde o post sumiu', async (t) => {
+    await ingestWith(t, { pages: [[post(10), post(11)]], sinter: { posts: [[post(10), post(11)]] } });
+    await ingestWith(t, { pages: [[post(10), post(11)]], sinter: { posts: [[post(10)]] } });
+
+    assert.deepEqual(summaryOf(await cleanWithWpId()), [
+      'oportunidades:10',
+      'oportunidades:11',
+      'sinter:10',
+      'sinter:11:removida',
+    ]);
+    assert.equal((await lastIngestion())?.removed, 1);
+  });
+
+  test('com uma fonte incompleta, nenhuma remoção é marcada', async (t) => {
+    await ingestWith(t, { pages: [[post(10), post(11)]], sinter: { posts: [[post(20), post(21)]] } });
+    await ingestWith(t, { pages: [[post(10)]], sinter: { posts: [[post(20)]], reportedTotal: 2 } });
+
+    assert.equal((await cleanWithWpId()).filter((row) => row.removedAt).length, 0);
+    assert.equal((await lastIngestion())?.complete, false);
+  });
+
+  test('falha quando uma fonte com publicações vigentes volta vazia', async (t) => {
+    await ingestWith(t, { pages: [[post(10)]], sinter: { posts: [[post(20)]] } });
+
+    await assert.rejects(ingestWith(t, { pages: [[post(10), post(11)]] }), /Coleta vazia.*sinter/);
+
+    assert.deepEqual(summaryOf(await cleanWithWpId()), ['oportunidades:10', 'sinter:20']);
+    assert.equal((await lastIngestion())?.status, 'falha');
+  });
+
+  test('uma fonte sem publicações vigentes pode voltar vazia', async (t) => {
+    await ingestWith(t, { sinter: { posts: [[post(20)]] } });
+
+    assert.deepEqual(summaryOf(await cleanWithWpId()), ['sinter:20']);
   });
 });

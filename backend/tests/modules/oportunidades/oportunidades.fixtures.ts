@@ -18,14 +18,23 @@ type FakeWordPress = {
   pages?: WordPressPost[][];
   postsStatus?: number;
   reportedTotal?: number;
+  sinter?: FakeSinter;
 };
 
-export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'graduacao' }], pages = [[]], postsStatus = 200, reportedTotal }: FakeWordPress) {
+type FakeSinter = {
+  posts?: WordPressPost[][];
+  pages?: WordPressPost[];
+  postsStatus?: number;
+  reportedTotal?: number;
+};
+
+export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'graduacao' }], pages = [[]], postsStatus = 200, reportedTotal, sinter = {} }: FakeWordPress) {
   const total = reportedTotal ?? pages.flat().length;
 
   const fakeFetch = async (input: string | URL | Request): Promise<Response> => {
     const url = new URL(input instanceof Request ? input.url : input);
 
+    if (url.hostname === 'sinter.ufsc.br') return respondAsSinter(url, sinter);
     if (url.pathname.endsWith('/tags')) return Response.json(tags);
 
     const page = Number(url.searchParams.get('page'));
@@ -36,4 +45,18 @@ export function mockWordPress(t: TestContext, { tags = [{ id: 249, slug: 'gradua
   };
 
   return t.mock.method(globalThis, 'fetch', fakeFetch);
+}
+
+function respondAsSinter(url: URL, { posts = [[]], pages = [], postsStatus = 200, reportedTotal }: FakeSinter): Response {
+  if (url.pathname.endsWith('/pages')) {
+    return Response.json(pages, { headers: { 'X-WP-Total': String(pages.length), 'X-WP-TotalPages': '1' } });
+  }
+  const page = Number(url.searchParams.get('page'));
+  return Response.json(posts[page - 1] ?? [], {
+    status: postsStatus,
+    headers: {
+      'X-WP-Total': String(reportedTotal ?? posts.flat().length),
+      'X-WP-TotalPages': String(posts.length),
+    },
+  });
 }

@@ -2,11 +2,19 @@ import { retry, type RetryAttempt } from '../../shared/retry.ts';
 
 const BASE_URL = 'https://oportunidadesinternacionais.ufsc.br/wp-json/wp/v2';
 const TAG_SLUG = 'graduacao';
+const SINTER_URL = 'https://sinter.ufsc.br/wp-json/wp/v2';
+const SINTER_POSTS_SINCE = '2025-01-01T00:00:00';
+const SINTER_PAGE_IDS = [12370, 9717, 24956, 7139, 37930, 37938];
+const JSON_LIST_START = '[{"id":';
 const PER_PAGE = 100;
 const TIMEOUT_MS = 15_000;
 const RETRY_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 1000;
 const RETRY_MAX_DELAY_MS = 30_000;
+
+export const PUBLICATION_SOURCES = ['oportunidades', 'sinter'] as const;
+
+export type PublicationSource = (typeof PUBLICATION_SOURCES)[number];
 
 type WordPressTag = { id: number; slug: string };
 
@@ -26,11 +34,26 @@ export type TagPosts = {
 
 export async function fetchTagPosts(): Promise<TagPosts> {
   const tagId = await fetchTagId(TAG_SLUG);
+  return fetchAllPages(`${BASE_URL}/posts?tags=${tagId}&per_page=${PER_PAGE}`);
+}
 
-  const firstPage = await fetchPostsPage(tagId, 1);
-  const otherPages = await Promise.all(
-    range(2, firstPage.totalPages).map((page) => fetchPostsPage(tagId, page)),
+export async function fetchSinterPosts(): Promise<TagPosts> {
+  const posts = await fetchAllPages(
+    `${SINTER_URL}/posts?per_page=${PER_PAGE}&after=${SINTER_POSTS_SINCE}&lang=pt`,
   );
+  const pages = await fetchAllPages(
+    `${SINTER_URL}/pages?include=${SINTER_PAGE_IDS.join(',')}&per_page=${PER_PAGE}&lang=pt`,
+  );
+
+  return {
+    posts: [...posts.posts, ...pages.posts],
+    reportedTotal: posts.reportedTotal + pages.reportedTotal,
+  };
+}
+
+async function fetchAllPages(listUrl: string): Promise<TagPosts> {
+  const firstPage = await fetchPostsPage(listUrl, 1);
+  const otherPages = await Promise.all(range(2, firstPage.totalPages).map((page) => fetchPostsPage(listUrl, page)));
 
   return {
     posts: [firstPage, ...otherPages].flatMap((p) => p.posts),
@@ -46,10 +69,8 @@ async function fetchTagId(slug: string): Promise<number> {
   return tag.id;
 }
 
-async function fetchPostsPage(tagId: number, page: number) {
-  const { body, headers } = await getJson<WordPressPost[]>(
-    `${BASE_URL}/posts?tags=${tagId}&per_page=${PER_PAGE}&page=${page}`,
-  );
+async function fetchPostsPage(listUrl: string, page: number) {
+  const { body, headers } = await getJson<WordPressPost[]>(`${listUrl}&page=${page}`);
 
   return {
     posts: body,
@@ -75,7 +96,7 @@ async function getJson<T>(url: string): Promise<{ body: T; headers: Headers }> {
     async () => {
       const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (!res.ok) throw new HttpError(res.status, url, res.headers.get('Retry-After'));
-      return { body: (await res.json()) as T, headers: res.headers };
+      return { body: parseJson<T>(await res.text(), url), headers: res.headers };
     },
     {
       attempts: RETRY_ATTEMPTS,
@@ -86,6 +107,15 @@ async function getJson<T>(url: string): Promise<{ body: T; headers: Headers }> {
       onRetry: (attempt) => console.warn(describeRetry(attempt, url)),
     },
   );
+}
+
+function parseJson<T>(text: string, url: string): T {
+  const listStart = text.indexOf(JSON_LIST_START);
+  try {
+    return JSON.parse(listStart > 0 ? text.slice(listStart) : text) as T;
+  } catch (error) {
+    throw new Error(`O WordPress da UFSC não respondeu um JSON válido em ${url}`, { cause: error });
+  }
 }
 
 function isTransient(error: unknown): boolean {

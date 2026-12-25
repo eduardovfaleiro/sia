@@ -112,6 +112,16 @@ describe('view oportunidades_ia', () => {
     assert.deepEqual(Object.keys(await situationById()), ['1']);
   });
 
+  test('não mostra o que veio da SINTER, e o id continua sendo o número do post no site', async (t) => {
+    await ingestWith(t, {
+      pages: [[makeWordPressPost({ id: 1 })]],
+      sinter: { posts: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]], pages: [makeWordPressPost({ id: 3 })] },
+    });
+    await importDetails([details(1)], haiku);
+
+    assert.deepEqual(await situationById(), { 1: 'aberta' });
+  });
+
   test('cada coluna tem uma descrição para a IA', async () => {
     const result = await db.execute<{ coluna: string; descricao: string | null }>(sql`
       select a.attname as coluna, col_description(a.attrelid, a.attnum) as descricao

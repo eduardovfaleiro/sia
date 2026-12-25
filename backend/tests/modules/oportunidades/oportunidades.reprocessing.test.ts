@@ -10,7 +10,7 @@ import {
 import { db } from '../../../src/shared/db.ts';
 import { useTestDatabase } from '../../support/test-database.ts';
 import { makeWordPressPost } from './oportunidades.fixtures.ts';
-import { ingestWith } from './oportunidades.seed.ts';
+import { idOf, ingestWith } from './oportunidades.seed.ts';
 
 useTestDatabase();
 
@@ -20,8 +20,8 @@ function forbidNetwork(t: TestContext) {
   });
 }
 
-async function findOportunidade(id: number) {
-  const [row] = await db.select().from(oportunidades).where(eq(oportunidades.id, id));
+async function findOportunidade(wpId: number) {
+  const [row] = await db.select().from(oportunidades).where(eq(oportunidades.id, await idOf(wpId)));
   return row;
 }
 
@@ -49,7 +49,7 @@ describe('runReprocessing', () => {
     await ingestWith(t, {
       pages: [[makeWordPressPost({ id: 1, title: { rendered: 'Título original' } }), makeWordPressPost({ id: 2 })]],
     });
-    await db.update(oportunidades).set({ title: 'Título estragado' }).where(eq(oportunidades.id, 1));
+    await db.update(oportunidades).set({ title: 'Título estragado' }).where(eq(oportunidades.id, await idOf(1)));
     const untouchedBefore = await findOportunidade(2);
     forbidNetwork(t);
 
@@ -64,7 +64,7 @@ describe('runReprocessing', () => {
     await ingestWith(t, {
       pages: [[makeWordPressPost({ id: 1, content: { rendered: '<p>Veja o <a href="https://x.org/edital">edital</a></p>' } })]],
     });
-    await db.update(oportunidades).set({ contentText: '' }).where(eq(oportunidades.id, 1));
+    await db.update(oportunidades).set({ contentText: '' }).where(eq(oportunidades.id, await idOf(1)));
     forbidNetwork(t);
 
     const summary = await runReprocessing();
@@ -76,7 +76,7 @@ describe('runReprocessing', () => {
   test('um post removido continua removido', async (t) => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]] });
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });
-    await db.update(oportunidades).set({ title: 'Título estragado' }).where(eq(oportunidades.id, 2));
+    await db.update(oportunidades).set({ title: 'Título estragado' }).where(eq(oportunidades.id, await idOf(2)));
     forbidNetwork(t);
 
     await runReprocessing();
@@ -89,7 +89,7 @@ describe('runReprocessing', () => {
   describe('registro', () => {
     test('registra a execução bem-sucedida com as contagens', async (t) => {
       await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 }), makeWordPressPost({ id: 2 })]] });
-      await db.delete(oportunidades).where(eq(oportunidades.id, 1));
+      await db.delete(oportunidades).where(eq(oportunidades.id, await idOf(1)));
       forbidNetwork(t);
 
       await runReprocessing();
