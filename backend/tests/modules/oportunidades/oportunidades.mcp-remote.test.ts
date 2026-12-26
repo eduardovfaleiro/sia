@@ -161,6 +161,16 @@ describe('servidor MCP remoto', () => {
     assert.ok(tools.every((tool) => tool.annotations?.readOnlyHint === true));
   });
 
+  test('toda ferramenta tem título e avisa que não apaga nada, como pedem os catálogos de conectores', async (t) => {
+    const { client } = await connect(t, makeData());
+
+    const { tools } = await client.listTools();
+
+    assert.deepEqual(tools.filter((tool) => !tool.title).map((tool) => tool.name), []);
+    assert.ok(tools.every((tool) => tool.annotations?.destructiveHint === false));
+    assert.ok(tools.every((tool) => tool.annotations?.openWorldHint === false));
+  });
+
   test('orienta a IA nas instruções e nas descrições', async (t) => {
     const { client } = await connect(t, makeData());
 

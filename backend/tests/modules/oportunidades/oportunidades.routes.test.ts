@@ -258,6 +258,19 @@ describe('GET /oportunidades com filtros', () => {
     assert.deepEqual(ids(await getPage('?tipo=eventos_premios')), [12]);
   });
 
+  test('tipo=tudo junta as abas e respeita os outros filtros', async (t) => {
+    await seed(t, [
+      { publishedOn: '2026-01-01', ficha: { kind: 'intercambio', scholarship: 'sim' } },
+      { publishedOn: '2026-02-01', ficha: { kind: 'cursos_descontos', scholarship: 'nao' } },
+      { publishedOn: '2026-03-01', ficha: { kind: 'eventos_premios', scholarship: 'sim' } },
+    ]);
+
+    assert.deepEqual(ids(await getPage('?tipo=tudo')), [12, 11, 10]);
+    assert.deepEqual(ids(await getPage('?tipo=tudo&bolsa=sim')), [12, 10]);
+    const options = await fetch(`${baseUrl}/oportunidades/filtros?tipo=tudo`);
+    assert.equal((await options.json()).scholarship, 2);
+  });
+
   test('pais mostra as oportunidades que incluem o país, mesmo com outros países juntos', async (t) => {
     await seedExchanges(t);
 

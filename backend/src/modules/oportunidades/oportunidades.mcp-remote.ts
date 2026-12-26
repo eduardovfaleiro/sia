@@ -53,7 +53,7 @@ const UNIVERSITY_COLUMNS = [
   'aceita_intercambio',
   'localizacao',
 ] as const;
-const READ_ONLY = { readOnlyHint: true };
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
 const OLD_POST_RULE =
   'prazo_nao_informado: post publicado há mais de 6 meses sem prazo quase sempre já passou; trate como ' +
@@ -270,6 +270,7 @@ function registerList(server: McpServer, catalog: Catalog, docs: ViewDocs) {
   server.registerTool(
     'listar_oportunidades',
     {
+      title: 'Listar oportunidades',
       description: describeList(docs),
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -319,6 +320,7 @@ function registerRead(server: McpServer, catalog: Catalog, docs: ViewDocs) {
   server.registerTool(
     'ler_oportunidade',
     {
+      title: 'Ler oportunidade',
       description: describeRead(docs),
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -351,6 +353,7 @@ function registerDocument(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'ler_edital',
     {
+      title: 'Ler edital',
       description: DESCRIBE_DOCUMENT,
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -382,6 +385,7 @@ function registerUniversities(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'listar_universidades',
     {
+      title: 'Listar universidades conveniadas',
       description: DESCRIBE_UNIVERSITIES,
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -425,6 +429,7 @@ function registerCalendar(server: McpServer, catalog: Catalog, apiOrigin: string
   server.registerTool(
     'salvar_na_agenda',
     {
+      title: 'Salvar prazo na agenda',
       description: DESCRIBE_CALENDAR,
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -478,6 +483,7 @@ function registerEmail(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'preparar_email',
     {
+      title: 'Preparar e-mail',
       description: DESCRIBE_EMAIL,
       annotations: READ_ONLY,
       inputSchema: z.object({
@@ -513,6 +519,7 @@ function registerSubscription(server: McpServer, catalog: Catalog, apiOrigin: st
   server.registerTool(
     'acompanhar_prazos',
     {
+      title: 'Acompanhar prazos na agenda',
       description: DESCRIBE_SUBSCRIPTION,
       annotations: READ_ONLY,
       inputSchema: z.object({

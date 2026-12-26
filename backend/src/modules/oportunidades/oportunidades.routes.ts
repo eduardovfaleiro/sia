@@ -15,7 +15,7 @@ const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 const MAX_DATABASE_INTEGER = 2_147_483_647;
 const CDN_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
-const KIND_FILTERS = [...KIND_VALUES, 'nao_processadas'] as const;
+const KIND_FILTERS = [...KIND_VALUES, 'nao_processadas', 'tudo'] as const;
 const STATUS_FILTERS = ['em_aberto', 'todas'] as const;
 const FILTERS_ERROR =
   `tipo deve ser um de ${KIND_FILTERS.join(', ')}; situacao, em_aberto ou todas; ` +
@@ -45,7 +45,7 @@ function parseFilters(query: Request['query']): OportunidadesFilters | null {
   if (![bolsa, selecao_ufsc, online].every(isOptionalYes)) return null;
 
   return {
-    kind: tipo,
+    kind: tipo === 'tudo' ? null : tipo,
     status: situacao,
     country: pais ?? null,
     scholarshipOnly: bolsa === 'sim',

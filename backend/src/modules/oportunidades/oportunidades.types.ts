@@ -73,7 +73,7 @@ export type OportunidadesPage = {
 export type OportunidadeStatusFilter = 'em_aberto' | 'todas';
 
 export type OportunidadesFilters = {
-  kind: OportunidadeKind;
+  kind: OportunidadeKind | null;
   status: OportunidadeStatusFilter;
   country: string | null;
   scholarshipOnly: boolean;
@@ -82,7 +82,7 @@ export type OportunidadesFilters = {
   onlineOnly: boolean;
 };
 
-export type CalendarFilters = Omit<OportunidadesFilters, 'kind' | 'status'> & { kind: OportunidadeKind | null };
+export type CalendarFilters = Omit<OportunidadesFilters, 'status'>;
 
 export type CountryCount = { code: string; total: number };
 
