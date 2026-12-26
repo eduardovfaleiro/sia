@@ -52,11 +52,10 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 - `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do
   segmento; com `cacheComponents` a resposta já começou, então o status é 200 com `noindex`. Links vindos dos dados só
   viram `href` se forem http(s) (`safeHttpUrl`).
-- `/conectar-agenda`: **tudo de agenda fica aqui**, só com Google e Apple (decisão do dono: a página da oportunidade não
-  tem botão de agenda). Assinar todos os prazos (`?receber=intercambio|bolsa|selecao_ufsc`) ou salvar um só, da lista
-  das abertas. `/avisos` é o endereço antigo e redireciona. O domínio público vem do `Host` da requisição. Os route
+- `/conectar-agenda`: assinar todos os prazos (`?receber=intercambio|bolsa|selecao_ufsc`), só com Google e Apple. Um
+  prazo só se salva na página da oportunidade, pela frase "Adicionar à agenda". `/avisos` é o endereço antigo e redireciona. O domínio público vem do `Host` da requisição. Os route
   handlers `/agenda.ics` e `/oportunidades/[id]/agenda.ics` repassam os da API, para o `API_URL` nunca aparecer. Link
-  para arquivo usa `<ButtonLink file>` (âncora comum, sem o roteador).
+  para arquivo usa `<ButtonLink file>` ou `<TextLink file>` (âncora comum, sem o roteador).
 - `/conectar-ia`: passo a passo para adicionar o servidor MCP remoto no Claude e no ChatGPT. O endereço vem de
   `MCP_PUBLIC_URL` (em dev, `http://localhost:3333/mcp`). O botão do Claude abre o formulário preenchido
   (`claudeInstallUrl`, formato em https://claude.com/docs/connectors/building/directory-vs-custom). O endereço é lido **na requisição** (`connection()`), não no build. Os
@@ -71,4 +70,4 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 - O chat de exemplo de `/conectar-ia` é uma simulação: conversas em `conectar-ia.demos.ts`, tempos em
   `conectar-ia.timeline.ts`. Os dados são reais de dezembro de 2026; ao mudar uma conversa, confira no MCP e atualize o
   aviso abaixo do chat. Só anda quando aparece na tela, e com "reduzir movimento" mostra a conversa inteira.
-- "Salvar no Google Agenda" (`oportunidades.google-event.ts`) abre um evento preenchido no último dia do prazo.
+- "Adicionar à agenda: Google" (`oportunidades.google-event.ts`) abre um evento preenchido no último dia do prazo.

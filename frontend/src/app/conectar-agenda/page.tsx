@@ -4,7 +4,6 @@ import {
   ConnectCalendarFallback,
   ConnectCalendarIntro,
   ConnectCalendarSubscribe,
-  SingleDeadlines,
 } from "@/modules/oportunidades";
 import { Container, Stack } from "@/shared/ui";
 
@@ -20,9 +19,6 @@ export default function ConectarAgendaPage({ searchParams }: PageProps<"/conecta
         <ConnectCalendarIntro />
         <Suspense fallback={<ConnectCalendarFallback />}>
           <ConnectCalendarSubscribe searchParams={searchParams} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <SingleDeadlines />
         </Suspense>
       </Stack>
     </Container>

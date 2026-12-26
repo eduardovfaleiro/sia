@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Box, FieldList, Heading, List, Notice, Stack, Text, TextLink, type Field } from "@/shared/ui";
 import { factFields } from "../oportunidades.facts";
 import { formatDate, formatList } from "../oportunidades.format";
+import { googleEventUrl } from "../oportunidades.google-event";
 import type { OportunidadeDetail, OportunidadeEdition } from "../oportunidades.types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -69,7 +70,7 @@ export function EligibilitySection({ eligibility, eligibleCourses }: Oportunidad
 }
 
 export function ScheduleSection(oportunidade: OportunidadeDetail) {
-  const { status, opensAt, deadline, deadlineEvidence, usualOpenings } = oportunidade;
+  const { id, status, opensAt, deadline, deadlineEvidence, usualOpenings } = oportunidade;
   const showsEstimate = status === "encerrada" && usualOpenings.length > 0;
   const fields = dateFields(opensAt, deadline);
   if (fields.length === 0 && !deadlineEvidence && !showsEstimate) return null;
@@ -77,6 +78,18 @@ export function ScheduleSection(oportunidade: OportunidadeDetail) {
   return (
     <Section title="Quando">
       {fields.length > 0 && <FieldList fields={fields} />}
+      {status === "aberta" && deadline && (
+        <Text>
+          Adicionar à agenda:{" "}
+          <TextLink href={googleEventUrl({ ...oportunidade, deadline })} external>
+            Google
+          </TextLink>{" "}
+          ou{" "}
+          <TextLink href={`/oportunidades/${id}/agenda.ics`} file>
+            Apple
+          </TextLink>
+        </Text>
+      )}
       {showsEstimate && (
         <Notice tone="accent" title={`Costuma abrir: ${formatList(usualOpenings)}`}>
           <Text size="caption">Estimativa pelas edições anteriores. A UFSC pode mudar a data ou não abrir.</Text>

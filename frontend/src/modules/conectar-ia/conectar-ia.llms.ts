@@ -43,7 +43,7 @@ ${chatDemos.map((demo) => `- ${firstQuestion(demo)}`).join("\n")}
 - [Oportunidades em aberto](${siteUrl}/): lista com filtros por país, bolsa, idioma e seleção da UFSC
 - [Todas as oportunidades](${siteUrl}/?situacao=todas): inclui as encerradas
 - [Conectar com IA](${siteUrl}/conectar-ia): passo a passo para o Claude e o ChatGPT
-- [Conectar com agenda](${siteUrl}/conectar-agenda): prazos no Google Agenda ou no Calendário da Apple, todos ou um só
+- [Conectar com agenda](${siteUrl}/conectar-agenda): prazos no Google Agenda ou no Calendário da Apple
 - [Mapa do site](${siteUrl}/sitemap.xml): endereço de cada oportunidade
 `;
 }
