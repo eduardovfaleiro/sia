@@ -1,14 +1,15 @@
 export {
-  DeadlineAlertsFallback,
-  DeadlineAlertsIntro,
-  DeadlineAlertsSubscribe,
-} from "./components/deadline-alerts";
+  ConnectCalendarFallback,
+  ConnectCalendarIntro,
+  ConnectCalendarSubscribe,
+} from "./components/connect-calendar";
 export { OportunidadeDetailView } from "./components/oportunidade-detail";
 export { OportunidadeDetailFallback } from "./components/oportunidade-detail-fallback";
 export { OportunidadeNotFound } from "./components/oportunidade-not-found";
 export { OportunidadesIntro } from "./components/oportunidades-intro";
 export { OportunidadesList } from "./components/oportunidades-list";
 export { OportunidadesListFallback } from "./components/oportunidades-list-fallback";
+export { SingleDeadlines } from "./components/single-deadlines";
 export { forwardDeadlinesCalendar, forwardOportunidadeCalendar } from "./oportunidades.calendar-proxy";
 export { oportunidadeMetadata } from "./oportunidades.metadata";
 export { describeOportunidades } from "./oportunidades.plain-text";

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { Box, ButtonLink, Cluster, FieldList, Heading, List, Notice, Stack, Text, TextLink, type Field } from "@/shared/ui";
+import { Box, FieldList, Heading, List, Notice, Stack, Text, TextLink, type Field } from "@/shared/ui";
 import { factFields } from "../oportunidades.facts";
 import { formatDate, formatList } from "../oportunidades.format";
-import { googleEventUrl } from "../oportunidades.google-event";
 import type { OportunidadeDetail, OportunidadeEdition } from "../oportunidades.types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -70,7 +69,7 @@ export function EligibilitySection({ eligibility, eligibleCourses }: Oportunidad
 }
 
 export function ScheduleSection(oportunidade: OportunidadeDetail) {
-  const { id, status, opensAt, deadline, deadlineEvidence, usualOpenings } = oportunidade;
+  const { status, opensAt, deadline, deadlineEvidence, usualOpenings } = oportunidade;
   const showsEstimate = status === "encerrada" && usualOpenings.length > 0;
   const fields = dateFields(opensAt, deadline);
   if (fields.length === 0 && !deadlineEvidence && !showsEstimate) return null;
@@ -82,16 +81,6 @@ export function ScheduleSection(oportunidade: OportunidadeDetail) {
         <Notice tone="accent" title={`Costuma abrir: ${formatList(usualOpenings)}`}>
           <Text size="caption">Estimativa pelas edições anteriores. A UFSC pode mudar a data ou não abrir.</Text>
         </Notice>
-      )}
-      {status === "aberta" && deadline && (
-        <Cluster gap="md">
-          <ButtonLink href={googleEventUrl({ ...oportunidade, deadline })} size="sm" external>
-            Salvar no Google Agenda
-          </ButtonLink>
-          <TextLink href={`/oportunidades/${id}/agenda.ics`} file>
-            Usar outra agenda
-          </TextLink>
-        </Cluster>
       )}
       {deadlineEvidence && (
         <Box tone="muted" border="thin" padding="sm">

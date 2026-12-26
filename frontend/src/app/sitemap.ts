@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { listOportunidadePaths } from "@/modules/oportunidades";
 import { readPublicUrl } from "@/shared/public-origin";
 
-const PAGES = ["/", "/conectar-ia", "/avisos"];
+const PAGES = ["/", "/conectar-ia", "/conectar-agenda"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = await readPublicUrl();

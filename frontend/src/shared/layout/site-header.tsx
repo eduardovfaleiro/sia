@@ -29,6 +29,11 @@ export function SiteHeader() {
                   Conectar com IA
                 </ButtonLink>
               </li>
+              <li>
+                <ButtonLink href="/conectar-agenda" tone="inverse" size="sm">
+                  Conectar com agenda
+                </ButtonLink>
+              </li>
               {feedbackUrl && (
                 <li>
                   <ButtonLink href={feedbackUrl} tone="secondary" size="sm" external>

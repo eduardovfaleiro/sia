@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  redirects: async () => [{ source: "/avisos", destination: "/conectar-agenda", permanent: true }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

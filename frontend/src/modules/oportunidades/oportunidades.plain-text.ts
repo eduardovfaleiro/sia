@@ -1,35 +1,15 @@
 import { cacheLife } from "next/cache";
-import { fetchOportunidade, fetchOportunidadesPage } from "./oportunidades.api";
 import { factFields } from "./oportunidades.facts";
 import { formatDate } from "./oportunidades.format";
 import { googleEventUrl } from "./oportunidades.google-event";
 import { kindLabels } from "./oportunidades.labels";
-import type { OportunidadeDetail, OportunidadeKind, OportunidadesFilters } from "./oportunidades.types";
+import { fetchDetails, fetchOpenDetails, NO_FILTERS } from "./oportunidades.open";
+import type { OportunidadeDetail } from "./oportunidades.types";
 
-const PAGE_SIZE = 50;
 const RECENT_SELECTIONS = 20;
-const LISTED_KINDS: OportunidadeKind[] = ["intercambio", "cursos_descontos", "eventos_premios"];
-const NO_FILTERS: Omit<OportunidadesFilters, "kind" | "status"> = {
-  country: null,
-  scholarshipOnly: false,
-  ufscSelectionOnly: false,
-  language: null,
-  onlineOnly: false,
-};
-
-async function readDetails(filters: OportunidadesFilters, pageSize: number): Promise<OportunidadeDetail[]> {
-  const { items } = await fetchOportunidadesPage(1, filters, pageSize);
-  const details = await Promise.all(items.map(({ id }) => fetchOportunidade(id)));
-  return details.filter((detail) => detail !== null);
-}
-
-async function readOpen(): Promise<OportunidadeDetail[]> {
-  const byKind = LISTED_KINDS.map((kind) => readDetails({ ...NO_FILTERS, kind, status: "em_aberto" }, PAGE_SIZE));
-  return (await Promise.all(byKind)).flat();
-}
 
 async function readRecurring(): Promise<OportunidadeDetail[]> {
-  const selections = await readDetails(
+  const selections = await fetchDetails(
     { ...NO_FILTERS, kind: "intercambio", status: "todas", ufscSelectionOnly: true },
     RECENT_SELECTIONS,
   );
@@ -77,7 +57,7 @@ export async function describeOportunidades(siteUrl: string): Promise<string> {
   "use cache";
   cacheLife("hours");
 
-  const [open, recurring] = await Promise.all([readOpen(), readRecurring()]);
+  const [open, recurring] = await Promise.all([fetchOpenDetails(), readRecurring()]);
   return [
     `## Em aberto (${open.length})`,
     ...open.map((oportunidade) => describeOpen(oportunidade, siteUrl)),

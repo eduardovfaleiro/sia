@@ -13,7 +13,7 @@ export function parseAlertChoice(raw: string | string[] | undefined): AlertChoic
 }
 
 export function alertChoiceHref({ id }: AlertChoice): string {
-  return id === ALERT_CHOICES[0].id ? "/avisos" : `/avisos?receber=${id}`;
+  return id === ALERT_CHOICES[0].id ? "/conectar-agenda" : `/conectar-agenda?receber=${id}`;
 }
 
 export function subscriptionLinks(protocol: string, host: string, { query }: AlertChoice) {

@@ -40,6 +40,7 @@ export function Button({ tone = "primary", size = "md", type = "button", ...rest
 type ButtonLinkProps = {
   href: string;
   external?: boolean;
+  file?: boolean;
   tone?: ButtonTone;
   size?: ButtonSize;
   onClick?: () => void;
@@ -49,6 +50,7 @@ type ButtonLinkProps = {
 export function ButtonLink({
   href,
   external = false,
+  file = false,
   tone = "primary",
   size = "md",
   onClick,
@@ -62,6 +64,14 @@ export function ButtonLink({
         {children}
         <span aria-hidden="true">↗</span>
         <VisuallyHidden> (abre em nova aba)</VisuallyHidden>
+      </a>
+    );
+  }
+
+  if (file) {
+    return (
+      <a href={href} className={className} onClick={onClick}>
+        {children}
       </a>
     );
   }
