@@ -235,11 +235,17 @@ e que ainda não saíram, primeiro as de prazo mais próximo. Os primeiros `INST
 aceitam publicações de qualquer data, para ele não começar vazio. A imagem é a do site
 (`/oportunidades/<id>/instagram.jpg`, em `frontend/.../oportunidades.instagram-image.tsx`), que o Instagram baixa. Na
 legenda, a IA escreve só a abertura, e o texto é recusado se tiver número que não está na ficha, emoji, link ou hashtag;
-prazo e quem pode vêm da ficha pelo código. Sem IA, a abertura é o resumo da ficha.
+prazo e quem pode vêm da ficha pelo código, e o fim aponta o Instagram oficial da SINTER (@sinterufsc). Sem IA, a abertura é o resumo da ficha.
 `oportunidades_instagram` guarda a situação de cada uma e impede post repetido: a linha vira `publicando` **antes** do
 pedido, e o pedido de publicar nunca é repetido sozinho. Se a conexão cai nessa hora, ela fica em `publicando`, o
 workflow falha e é preciso conferir no perfil. O aplicativo "SIA UFSC" na Meta usa o login unificado (`graph.facebook.com`,
 com o id da conta no endereço), e o token, secret `INSTAGRAM_ACCESS_TOKEN`, não vence. **Não rode com o banco de dev:** os ids são outros, e a imagem publicada seria a de outra oportunidade.
+
+Depois dos posts, o mesmo script publica os **stories de aviso de prazo** (`oportunidades.instagram-stories.ts`): um
+quando faltam 3 dias (ou 2, se a execução anterior não rodou) e outro na véspera, juntando num só as que fecham no
+mesmo dia. `oportunidades_instagram_avisos` guarda o que já saiu, por prazo e antecedência. A imagem é
+`/instagram/story.jpg?ids=1,2` do site, que conta os dias na hora e recusa ids com prazos diferentes ou já vencidos. A
+API da Meta não aceita adesivo de link. O campo `stories` do workflow posta na hora um story de cada id e pula o resto.
 
 **Universidades conveniadas** (`modules/universidades/`): `npm run ingest:universidades` busca as páginas da SINTER e
 substitui `universidades_convenios` numa transação; recusa se vier menos da metade do que já existe. É um job separado

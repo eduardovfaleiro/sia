@@ -9,6 +9,10 @@ on:
         description: "Carregar as fichas do evals/oportunidades (v1 e, se existir, v2; só na primeira carga)"
         type: boolean
         default: false
+      stories:
+        description: "Postar agora um story de cada oportunidade: ids separados por vírgula (só isso é feito, sem coleta)"
+        type: string
+        default: ""
 
 concurrency:
   group: ingestao
@@ -43,6 +47,7 @@ jobs:
         run: node src/migrate.ts
 
       - name: Coleta os posts da UFSC
+        if: ${{ !inputs.stories }}
         run: node src/ingest.ts
 
       - name: Carrega as fichas
@@ -54,7 +59,7 @@ jobs:
         run: node src/fichas-load.ts evals/oportunidades/fichas-v2.jsonl
 
       - name: Extrai as fichas das publicações novas
-        if: ${{ !cancelled() && steps.migrations.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.stories && steps.migrations.outcome == 'success' }}
         env:
           AI_BASE_URL: https://api.anthropic.com/v1
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
@@ -62,10 +67,11 @@ jobs:
           AI_EXTRA_BODY: '{"temperature":null,"response_format":null}'
         run: node src/extract-fichas.ts
 
-      - name: Publica as oportunidades novas no Instagram
+      - name: Publica no Instagram
         if: ${{ !cancelled() && steps.migrations.outcome == 'success' }}
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_STORY_IDS: ${{ inputs.stories }}
           INSTAGRAM_ACCOUNT_ID: "17841423713696060"
           INSTAGRAM_SITE_URL: https://sia-ufsc.vercel.app
           INSTAGRAM_SINCE: "2026-12-27"
@@ -78,6 +84,6 @@ jobs:
         run: node src/publish-instagram.ts
 
       - name: Coleta as universidades conveniadas
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.stories }}
         continue-on-error: true
         run: node src/ingest-universidades.ts

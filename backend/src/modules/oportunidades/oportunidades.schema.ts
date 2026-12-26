@@ -213,6 +213,17 @@ export const instagramPosts = pgTable(
   ],
 );
 
+export const instagramNotices = pgTable(
+  'oportunidades_instagram_avisos',
+  {
+    deadline: date('prazo', { mode: 'string' }).notNull(),
+    daysBefore: integer('dias_antes').notNull(),
+    startedAt: timestamptz('iniciado_em').notNull().defaultNow(),
+    mediaId: text('midia_id'),
+  },
+  (t) => [primaryKey({ columns: [t.deadline, t.daysBefore] })],
+);
+
 export type OpportunitySource = {
   tipo: 'publicacao' | 'edital' | 'retificacao';
   titulo: string;

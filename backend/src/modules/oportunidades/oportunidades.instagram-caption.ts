@@ -48,7 +48,7 @@ export function buildCaption(oportunidade: PostableOportunidade, opening: string
   return [
     opening,
     facts.filter(Boolean).join('\n'),
-    'Os detalhes e a publicação oficial estão no SIA, link na bio.',
+    'Os detalhes e a publicação oficial estão no SIA, link na bio.\nInformações completas no Instagram oficial da SINTER: @sinterufsc',
     'Projeto independente, sem vínculo oficial com a UFSC. Fonte: SINTER/UFSC.',
     hashtags.filter(Boolean).join(' '),
   ].join('\n\n');

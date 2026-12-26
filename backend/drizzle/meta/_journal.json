@@ -99,6 +99,13 @@
       "when": 1798317753640,
       "tag": "0013_adiciona_instagram",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798319321745,
+      "tag": "0014_adiciona_avisos_instagram",
+      "breakpoints": true
     }
   ]
 }

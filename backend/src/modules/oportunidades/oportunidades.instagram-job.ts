@@ -48,7 +48,11 @@ async function publishOne({ instagram, ai, siteUrl }: InstagramRun, oportunidade
   let containerId: string;
   try {
     const caption = buildCaption(oportunidade, await writeOpening(ai, oportunidade));
-    containerId = await instagram.prepare({ imageUrl: `${siteUrl}/oportunidades/${id}/instagram.jpg`, caption });
+    containerId = await instagram.prepare({
+      kind: 'post',
+      imageUrl: `${siteUrl}/oportunidades/${id}/instagram.jpg`,
+      caption,
+    });
   } catch (error) {
     return recordFailure(id, error);
   }

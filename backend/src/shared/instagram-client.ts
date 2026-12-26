@@ -9,9 +9,11 @@ const STATUS_CHECKS = 5;
 const STATUS_INTERVAL_MS = 60_000;
 
 export type InstagramConfig = { token: string; accountId: string };
-export type InstagramPost = { imageUrl: string; caption: string };
+export type InstagramMedia =
+  | { kind: 'post'; imageUrl: string; caption: string }
+  | { kind: 'story'; imageUrl: string };
 export type InstagramClient = {
-  prepare: (post: InstagramPost) => Promise<string>;
+  prepare: (media: InstagramMedia) => Promise<string>;
   publish: (containerId: string) => Promise<string>;
 };
 
@@ -34,8 +36,8 @@ export function createInstagramClient({ token, accountId }: InstagramConfig): In
     request(`${API_URL}/${encodeURIComponent(containerId)}?fields=status_code`, statusSchema, { headers });
 
   return {
-    async prepare({ imageUrl, caption }) {
-      const { id } = await retryTransient(() => post('media', { image_url: imageUrl, caption }));
+    async prepare(media) {
+      const { id } = await retryTransient(() => post('media', mediaFields(media)));
       for (let check = 1; check <= STATUS_CHECKS; check++) {
         const { status_code: status } = await retryTransient(() => readStatus(id));
         if (status === 'FINISHED') return id;
@@ -51,6 +53,11 @@ export function createInstagramClient({ token, accountId }: InstagramConfig): In
       return id;
     },
   };
+}
+
+function mediaFields(media: InstagramMedia): Record<string, string> {
+  if (media.kind === 'story') return { image_url: media.imageUrl, media_type: 'STORIES' };
+  return { image_url: media.imageUrl, caption: media.caption };
 }
 
 async function request<T>(url: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {

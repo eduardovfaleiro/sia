@@ -5,7 +5,7 @@ import { settleWithFakeClock } from '../support/fake-clock.ts';
 
 const TOKEN = 'token-segredo';
 const config = { token: TOKEN, accountId: '123' };
-const post = { imageUrl: 'https://sia.exemplo/oportunidades/1/instagram.jpg', caption: 'Legenda' };
+const post = { kind: 'post' as const, imageUrl: 'https://sia.exemplo/oportunidades/1/instagram.jpg', caption: 'Legenda' };
 
 function mockFetch(t: TestContext, ...responses: (Response | Error)[]) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -42,6 +42,13 @@ describe('createInstagramClient', () => {
     assert.equal(new Headers(init.headers).get('Authorization'), `Bearer ${TOKEN}`);
     assert.deepEqual(JSON.parse(init.body as string), { image_url: post.imageUrl, caption: post.caption });
     assert.equal(fetch.mock.callCount(), 3);
+  });
+
+  test('o story vai sem legenda e marcado como story', async (t) => {
+    const fetch = mockFetch(t, Response.json({ id: 'recipiente' }), Response.json({ status_code: 'FINISHED' }));
+    await createInstagramClient(config).prepare({ kind: 'story', imageUrl: post.imageUrl });
+    const [, init] = fetch.mock.calls[0]!.arguments as unknown as [string, RequestInit];
+    assert.deepEqual(JSON.parse(init.body as string), { image_url: post.imageUrl, media_type: 'STORIES' });
   });
 
   test('falha quando o Instagram não consegue processar a imagem', async (t) => {

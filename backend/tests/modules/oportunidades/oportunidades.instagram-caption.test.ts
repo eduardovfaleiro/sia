@@ -42,6 +42,7 @@ describe('buildCaption', () => {
     assert.match(caption, /Prazo: 8 de janeiro de 2027\./);
     assert.match(caption, /sem vínculo oficial com a UFSC/);
     assert.match(caption, /#UFSC.*#Bolsa/);
+    assert.match(caption, /Instagram oficial da SINTER: @sinterufsc\n/);
   });
 
   test('sem prazo, diz que ele não foi informado', () => {
