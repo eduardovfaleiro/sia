@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DoacaoBand } from "@/modules/doacao";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <DoacaoBand />
         </Suspense>
         <SiteFooter />
+        <Analytics />
       </body>
     </html>
   );
