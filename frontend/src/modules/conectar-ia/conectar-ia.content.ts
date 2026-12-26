@@ -42,9 +42,3 @@ export const aiProviders: AiProvider[] = [
     ],
   },
 ];
-
-export const suggestedQuestions = [
-  "Quais intercâmbios com bolsa estão abertos?",
-  "O que o edital do Escala Grado exige?",
-  "Quais universidades da Alemanha têm convênio com a UFSC?",
-];

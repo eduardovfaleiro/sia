@@ -1,6 +1,6 @@
 import { readPublicUrl } from "@/shared/public-origin";
 import { readMcpPublicUrl } from "./conectar-ia.config";
-import { suggestedQuestions } from "./conectar-ia.content";
+import { chatDemos, firstQuestion } from "./conectar-ia.demos";
 
 export async function llmsText(): Promise<string> {
   const siteUrl = await readPublicUrl();
@@ -29,7 +29,7 @@ Ferramentas:
 
 Exemplos de perguntas:
 
-${suggestedQuestions.map((question) => `- ${question}`).join("\n")}
+${chatDemos.map((demo) => `- ${firstQuestion(demo)}`).join("\n")}
 
 ## Páginas
 

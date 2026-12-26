@@ -1,6 +1,7 @@
 import { Suspense } from "react";
-import { Box, CodeBlock, CopyButton, Grid, Heading, Notice, Stack, Text } from "@/shared/ui";
-import { aiProviders, suggestedQuestions } from "../conectar-ia.content";
+import { Box, Grid, Heading, Notice, Stack, Text } from "@/shared/ui";
+import { aiProviders } from "../conectar-ia.content";
+import { ChatDemo } from "./chat-demo";
 import { McpUrlBox } from "./mcp-url-box";
 import { McpUrlFallback } from "./mcp-url-fallback";
 import { ProviderGuide } from "./provider-guide";
@@ -14,6 +15,13 @@ export function ConectarIaGuide() {
           Conecte o Claude ou o ChatGPT às oportunidades da SINTER e pergunte em português, do seu jeito.
         </Text>
         <Text>A IA passa a ler as oportunidades, o texto dos editais e as universidades conveniadas com a UFSC.</Text>
+      </Stack>
+
+      <Stack as="section" gap="md" aria-labelledby="na-pratica">
+        <Heading level={2} id="na-pratica">
+          Veja na prática
+        </Heading>
+        <ChatDemo />
       </Stack>
 
       <Box as="section" tone="accent" elevated aria-labelledby="endereco-servidor">
@@ -37,21 +45,6 @@ export function ConectarIaGuide() {
             <ProviderGuide key={provider.id} provider={provider} />
           ))}
         </Grid>
-      </Stack>
-
-      <Stack as="section" gap="md" aria-labelledby="primeiras-perguntas">
-        <Heading level={2} id="primeiras-perguntas">
-          Para começar
-        </Heading>
-        <Text>Depois de conectar, experimente:</Text>
-        {suggestedQuestions.map((question) => (
-          <Stack key={question} gap="sm">
-            <CodeBlock breakAt="words">{question}</CodeBlock>
-            <div>
-              <CopyButton text={question} label="Copiar pergunta" />
-            </div>
-          </Stack>
-        ))}
       </Stack>
 
       <Notice title="Antes de confiar na resposta">

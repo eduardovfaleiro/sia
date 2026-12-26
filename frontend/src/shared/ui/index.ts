@@ -2,6 +2,7 @@ export { Badge } from "./badge";
 export { Band } from "./band";
 export { Box } from "./box";
 export { Button, ButtonLink } from "./button";
+export { ChatAnswerLine, ChatQuestion, ChatThinking, ChatToolCall, ChatWindow } from "./chat";
 export { CheckLink } from "./check-link";
 export { CodeBlock } from "./code-block";
 export { CopyButton } from "./copy-button";

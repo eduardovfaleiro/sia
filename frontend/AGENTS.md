@@ -63,3 +63,7 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 - `/llms.txt` (`conectar-ia.llms.ts`), `/robots.txt` e `/sitemap.xml`: como buscadores e IAs descobrem o site e o MCP.
   O sitemap lista todas as oportunidades com ficha e guarda a lista por um dia. O domínio vem do `Host`
   (`shared/public-origin.ts`). Mudou uma ferramenta do MCP? Atualize o `llms.txt`.
+- O chat de exemplo de `/conectar-ia` é uma simulação: conversas em `conectar-ia.demos.ts`, tempos em
+  `conectar-ia.timeline.ts`. Os dados são reais de dezembro de 2026; ao mudar uma conversa, confira no MCP e atualize o
+  aviso abaixo do chat. Só anda quando aparece na tela, e com "reduzir movimento" mostra a conversa inteira.
+- "Salvar no Google Agenda" (`oportunidades.google-event.ts`) abre um evento preenchido no último dia do prazo.
