@@ -8,11 +8,15 @@ const brasiliaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Pa
 
 export type Countdown = { text: string; urgent: boolean; muted: boolean };
 
+export function daysUntil(deadline: string, now: Date): number {
+  return Math.round((Date.parse(deadline) - Date.parse(brasiliaDay.format(now))) / DAY_MS);
+}
+
 export function countdown({ status, deadline }: Pick<Oportunidade, "status" | "deadline">, now: Date): Countdown {
   if (!deadline) return { text: "Sem prazo", urgent: false, muted: true };
   if (status === "encerrada") return { text: `Encerrou ${formatDate(deadline)}`, urgent: false, muted: true };
 
-  const days = Math.round((Date.parse(deadline) - Date.parse(brasiliaDay.format(now))) / DAY_MS);
+  const days = daysUntil(deadline, now);
   const urgent = days <= URGENT_DAYS;
   if (days <= 0) return { text: "Último dia", urgent, muted: false };
   return { text: days === 1 ? "Falta 1 dia" : `Faltam ${days} dias`, urgent, muted: false };

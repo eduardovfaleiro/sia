@@ -32,3 +32,15 @@ export function posterLabels({ countries, scholarship, online }: OportunidadeDet
 export function posterSummary({ summary }: Pick<OportunidadeDetail, "summary">): string {
   return (summary ?? "Veja os detalhes na página da oportunidade.").replaceAll("R$ ", "R$\u00a0");
 }
+
+export function storyHeadline(daysLeft: number): string {
+  if (daysLeft === 0) return "Fecha hoje!";
+  if (daysLeft === 1) return "Fecha amanhã!";
+  return `Faltam ${daysLeft} dias!`;
+}
+
+export function shorten(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).replace(/[\s.,;:–-]+$/, "")}…`;
+}

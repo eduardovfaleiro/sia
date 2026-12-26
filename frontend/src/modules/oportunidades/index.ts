@@ -12,6 +12,7 @@ export { OportunidadesList } from "./components/oportunidades-list";
 export { OportunidadesListFallback } from "./components/oportunidades-list-fallback";
 export { forwardDeadlinesCalendar, forwardOportunidadeCalendar } from "./oportunidades.calendar-proxy";
 export { instagramPoster } from "./oportunidades.instagram-image";
+export { instagramStory } from "./oportunidades.instagram-story";
 export { oportunidadeMetadata } from "./oportunidades.metadata";
 export { describeOportunidades } from "./oportunidades.plain-text";
 export { listOportunidadePaths } from "./oportunidades.sitemap";
