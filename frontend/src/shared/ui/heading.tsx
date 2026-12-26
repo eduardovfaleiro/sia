@@ -17,7 +17,7 @@ const defaultSizes: Record<HeadingProps["level"], HeadingSize> = {
 };
 
 const sizeClasses: Record<HeadingSize, string> = {
-  display: "text-display font-heavy heading-case",
+  display: "font-display text-display heading-case",
   title: "text-title font-heavy heading-case",
   subtitle: "text-subtitle font-bold",
 };
@@ -25,7 +25,7 @@ const sizeClasses: Record<HeadingSize, string> = {
 export function Heading({ level, size = defaultSizes[level], id, children }: HeadingProps) {
   const Element = `h${level}` as const;
   return (
-    <Element id={id} className={cx("font-display text-balance wrap-anywhere", sizeClasses[size])}>
+    <Element id={id} className={cx("text-balance wrap-anywhere", sizeClasses[size])}>
       {children}
     </Element>
   );

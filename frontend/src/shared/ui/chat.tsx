@@ -6,7 +6,7 @@ type ChatWindowProps = { label: string; draft: string; messagesRef: Ref<HTMLDivE
 
 export function ChatWindow({ label, draft, messagesRef, children }: ChatWindowProps) {
   return (
-    <div className="flex h-136 flex-col rounded-box bg-surface edge-strong shadow-raised">
+    <div className="flex h-136 flex-col overflow-hidden rounded-box bg-surface edge-strong shadow-raised">
       <div
         ref={messagesRef}
         role="region"
@@ -42,7 +42,7 @@ export function ChatQuestion({ children }: { children: ReactNode }) {
 
 export function ChatToolCall({ name, label, result }: { name: string; label: string; result: string | null }) {
   return (
-    <div className="chat-enter flex items-start gap-3 self-start bg-surface-muted px-3 py-2 edge-thin">
+    <div className="chat-enter flex items-start gap-3 self-start rounded-control bg-surface-muted px-4 py-2 edge-thin">
       <span aria-hidden="true" className={cx("mt-0.5 size-4 shrink-0", result ? "chat-done" : "chat-spinner")} />
       <div>
         <Text size="caption" weight="bold">
@@ -74,7 +74,9 @@ export function ChatActionCard({ title, detail, action }: { title: string; detai
           {detail}
         </Text>
       </div>
-      <span className="bg-positive px-3 py-2 text-caption font-bold text-positive-ink label-case edge-thin">{action}</span>
+      <span className="rounded-control bg-positive px-3 py-2 text-caption font-bold text-positive-ink label-case edge-thin">
+        {action}
+      </span>
     </div>
   );
 }

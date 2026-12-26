@@ -1,14 +1,14 @@
 import type { ChatStep } from "./conectar-ia.demos";
 
-const FIRST_STEP_MS = 500;
-const TYPING_MS = 32;
-const BEFORE_SEND_MS = 350;
-const TOOL_MS = 1_500;
-const THINKING_MS = 700;
-const ACTION_MS = 900;
-const LINE_MS = 550;
-const BETWEEN_STEPS_MS = 500;
-const BEFORE_NEXT_QUESTION_MS = 2_000;
+const FIRST_STEP_MS = 200;
+const TYPING_MS = 14;
+const BEFORE_SEND_MS = 150;
+const TOOL_MS = 600;
+const THINKING_MS = 300;
+const ACTION_MS = 400;
+const LINE_MS = 220;
+const BETWEEN_STEPS_MS = 200;
+const BEFORE_NEXT_QUESTION_MS = 1_200;
 
 type Timed<Kind extends ChatStep["kind"]> = Extract<ChatStep, { kind: Kind }> & { startsAt: number; endsAt: number };
 

@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/oportunidades/[id
 
 export default function OportunidadePage({ params }: PageProps<"/oportunidades/[id]">) {
   return (
-    <Container>
+    <Container page reading>
       <Suspense fallback={<OportunidadeDetailFallback />}>
         <OportunidadeDetailView params={params} />
       </Suspense>

@@ -1,10 +1,10 @@
 import { CalendarAlert, CalendarPreview, type CalendarMark } from "@/shared/ui";
 
 const MARKS: CalendarMark[] = [
-  { day: 8, label: "Mérito", tone: "danger", delayMs: 500 },
-  { day: 10, label: "UNESCO", tone: "danger", delayMs: 900 },
-  { day: 17, label: "França", tone: "danger", delayMs: 1300 },
-  { day: 3, label: "UNESCO", tone: "caution", delayMs: 2000 },
+  { day: 8, label: "Mérito", tone: "danger", delayMs: 150 },
+  { day: 10, label: "UNESCO", tone: "danger", delayMs: 300 },
+  { day: 17, label: "França", tone: "danger", delayMs: 450 },
+  { day: 3, label: "UNESCO", tone: "caution", delayMs: 650 },
 ];
 
 export function CalendarDemo() {
@@ -16,8 +16,18 @@ export function CalendarDemo() {
       lastDay={23}
       marks={MARKS}
     >
-      <CalendarAlert tone="caution" title="3 jan · Falta 1 semana" detail="Estancia Internacional UNESCO/ICDE" delayMs={2300} />
-      <CalendarAlert tone="danger" title="10 jan · Último dia" detail="Estancia Internacional UNESCO/ICDE" delayMs={3100} />
+      <CalendarAlert
+        tone="caution"
+        title="3 jan · Falta 1 semana"
+        detail="Estancia Internacional UNESCO/ICDE"
+        delayMs={750}
+      />
+      <CalendarAlert
+        tone="danger"
+        title="10 jan · Último dia"
+        detail="Estancia Internacional UNESCO/ICDE"
+        delayMs={950}
+      />
     </CalendarPreview>
   );
 }

@@ -20,7 +20,7 @@ export function CalendarPreview({ label, title, firstDay, lastDay, marks, childr
   const days = Array.from({ length: lastDay - firstDay + 1 }, (_, index) => firstDay + index);
 
   return (
-    <div role="img" aria-label={label} className="rounded-box bg-surface edge-strong shadow-raised">
+    <div role="img" aria-label={label} className="overflow-hidden rounded-box bg-surface edge-strong shadow-raised">
       <div className="bg-surface-muted px-4 py-2 edge-b-strong">
         <Text weight="bold">{title}</Text>
       </div>
@@ -43,7 +43,7 @@ export function CalendarPreview({ label, title, firstDay, lastDay, marks, childr
 
 function CalendarDay({ day, mark }: { day: number; mark?: CalendarMark }) {
   return (
-    <div className="relative h-10 edge-thin sm:h-14">
+    <div className="relative h-10 overflow-hidden rounded-control edge-thin sm:h-14">
       <span className="absolute top-1 left-1 text-caption">{day}</span>
       {mark && (
         <div
@@ -63,7 +63,7 @@ type CalendarAlertProps = { tone: Tone; title: string; detail: string; delayMs: 
 export function CalendarAlert({ tone, title, detail, delayMs }: CalendarAlertProps) {
   return (
     <div
-      className={cx("calendar-enter px-3 py-2 edge-thin", toneClasses[tone])}
+      className={cx("calendar-enter rounded-control px-3 py-2 edge-thin", toneClasses[tone])}
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <Text size="caption" weight="bold">

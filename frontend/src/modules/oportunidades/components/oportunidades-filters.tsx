@@ -1,6 +1,25 @@
-import { Box, CheckLink, FilterBar, FilterMenu, Stack, Tabs, Text, type FilterMenuOption } from "@/shared/ui";
+import {
+  CheckLink,
+  ChoiceLinks,
+  FilterBar,
+  FilterMenu,
+  FilterSheet,
+  OnlyOn,
+  PhoneToolbar,
+  RemovableChips,
+  Tabs,
+  Text,
+  Toolbar,
+  type FilterMenuOption,
+} from "@/shared/ui";
 import { countryName } from "../oportunidades.format";
-import { kindLabels, languageLabels, statusFilterLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
+import {
+  kindFilterLabels,
+  languageLabels,
+  shortKindLabels,
+  statusFilterLabels,
+  UNPROCESSED_EXPLANATION,
+} from "../oportunidades.labels";
 import { filtersForKind, hrefFor, KIND_FILTERS, KINDS, STATUS_FILTERS } from "../oportunidades.search-params";
 import type { OportunidadesFilterOptions, OportunidadesFilters as Filters } from "../oportunidades.types";
 
@@ -48,67 +67,117 @@ function visibleKinds(current: Filters["kind"], options: Options) {
   return KINDS.filter((kind) => kind !== "nao_processadas" || kind === current || options?.kinds[kind] !== 0);
 }
 
-export function OportunidadesFilters({ filters, options }: { filters: Filters; options: Options }) {
+function totalOf(options: Options) {
+  return options ? Object.values(options.kinds).reduce((sum, count) => sum + count, 0) : undefined;
+}
+
+type Toggle = { name: "scholarshipOnly" | "ufscSelectionOnly" | "onlineOnly"; label: string; total?: number };
+
+function availableToggles(filters: Filters, options: Options): Toggle[] {
+  const toggles: Toggle[] = [
+    { name: "scholarshipOnly", label: "Com bolsa", total: options?.scholarship },
+    { name: "ufscSelectionOnly", label: "Seleção UFSC", total: options?.ufscSelection },
+    { name: "onlineOnly", label: "Só online", total: options?.online },
+  ];
+  return toggles.filter(({ name }) => KIND_FILTERS[filters.kind].includes(name));
+}
+
+function toggleLinks(filters: Filters, options: Options) {
+  return availableToggles(filters, options).map(({ name, label, total }) => (
+    <CheckLink
+      key={name}
+      href={hrefFor({ ...filters, [name]: !filters[name] })}
+      checked={filters[name]}
+      label={label}
+      count={total}
+    />
+  ));
+}
+
+function activeChips(filters: Filters): { label: string; href: string }[] {
+  const chips = availableToggles(filters, null)
+    .filter(({ name }) => filters[name])
+    .map(({ name, label }) => ({ label, href: hrefFor({ ...filters, [name]: false }) }));
+  if (filters.language)
+    chips.unshift({ label: languageLabels[filters.language], href: hrefFor({ ...filters, language: null }) });
+  if (filters.country)
+    chips.unshift({ label: countryName(filters.country), href: hrefFor({ ...filters, country: null }) });
+  if (filters.status !== "em_aberto")
+    chips.unshift({ label: "Com encerradas", href: hrefFor({ ...filters, status: "em_aberto" }) });
+  return chips;
+}
+
+function closeLabel(total: number | null): string {
+  if (total === null) return "Ver oportunidades";
+  if (total === 0) return "Nada com esses filtros";
+  return total === 1 ? "Ver 1 oportunidade" : `Ver ${total} oportunidades`;
+}
+
+type OportunidadesFiltersProps = { filters: Filters; options: Options; total: number | null };
+
+export function OportunidadesFilters({ filters, options, total }: OportunidadesFiltersProps) {
   const available = KIND_FILTERS[filters.kind];
+  const toggles = toggleLinks(filters, options);
+  const chips = activeChips(filters);
+  const phoneTabs = KINDS.filter((kind) => kind !== "nao_processadas" || kind === filters.kind).map((kind) => ({
+    href: hrefFor(filtersForKind(filters, kind)),
+    label: shortKindLabels[kind],
+    current: kind === filters.kind,
+  }));
+  const tabs = visibleKinds(filters.kind, options).map((kind) => ({
+    href: hrefFor(filtersForKind(filters, kind)),
+    label: kindFilterLabels[kind],
+    count: kind === "tudo" ? totalOf(options) : options?.kinds[kind],
+    current: kind === filters.kind,
+  }));
 
   return (
-    <Stack gap="md">
-      <Tabs
-        label="Tipo de oportunidade"
-        tabs={visibleKinds(filters.kind, options).map((kind) => ({
-          href: hrefFor(filtersForKind(filters, kind)),
-          label: kindLabels[kind],
-          count: options?.kinds[kind],
-          current: kind === filters.kind,
-        }))}
-      />
-      <Box as="section" tone="muted" border="thin" aria-label="Filtros">
-        <FilterBar>
-          <FilterMenu label="Situação" options={statusOptions(filters, options)} value={filters.status} />
+    <>
+      <PhoneToolbar>
+        <Tabs label="Tipo de oportunidade" tabs={phoneTabs} layout="row" />
+        <FilterSheet activeCount={chips.length} closeLabel={closeLabel(total)}>
+          <ChoiceLinks label="Situação" options={statusOptions(filters, options)} value={filters.status} />
+          {toggles.length > 0 && <FilterBar>{toggles}</FilterBar>}
           {available.includes("country") && (
-            <FilterMenu
-              key="country"
-              label="País"
-              options={countryOptions(filters, options)}
-              value={filters.country ?? ""}
-              search={{ label: "Buscar país", placeholder: "Buscar país…", empty: "Nenhum país encontrado." }}
-            />
+            <ChoiceLinks label="País" options={countryOptions(filters, options)} value={filters.country ?? ""} />
           )}
           {available.includes("language") && (
-            <FilterMenu
-              key="language"
-              label="Idioma"
-              options={languageOptions(filters, options)}
-              value={filters.language ?? ""}
-            />
+            <ChoiceLinks label="Idioma" options={languageOptions(filters, options)} value={filters.language ?? ""} />
           )}
-          {available.includes("scholarshipOnly") && (
-            <CheckLink
-              href={hrefFor({ ...filters, scholarshipOnly: !filters.scholarshipOnly })}
-              checked={filters.scholarshipOnly}
-              label="Com bolsa"
-              count={options?.scholarship}
-            />
-          )}
-          {available.includes("ufscSelectionOnly") && (
-            <CheckLink
-              href={hrefFor({ ...filters, ufscSelectionOnly: !filters.ufscSelectionOnly })}
-              checked={filters.ufscSelectionOnly}
-              label="Seleção UFSC"
-              count={options?.ufscSelection}
-            />
-          )}
-          {available.includes("onlineOnly") && (
-            <CheckLink
-              href={hrefFor({ ...filters, onlineOnly: !filters.onlineOnly })}
-              checked={filters.onlineOnly}
-              label="Só online"
-              count={options?.online}
-            />
-          )}
-        </FilterBar>
-      </Box>
+        </FilterSheet>
+      </PhoneToolbar>
+      {chips.length > 0 && (
+        <OnlyOn screen="phone">
+          <RemovableChips chips={chips} />
+        </OnlyOn>
+      )}
+      <Toolbar>
+        <Tabs label="Tipo de oportunidade" tabs={tabs} />
+        <section aria-label="Filtros">
+          <FilterBar>
+            <FilterMenu label="Situação" options={statusOptions(filters, options)} value={filters.status} />
+            {available.includes("country") && (
+              <FilterMenu
+                key="country"
+                label="País"
+                options={countryOptions(filters, options)}
+                value={filters.country ?? ""}
+                search={{ label: "Buscar país", placeholder: "Buscar país…", empty: "Nenhum país encontrado." }}
+              />
+            )}
+            {available.includes("language") && (
+              <FilterMenu
+                key="language"
+                label="Idioma"
+                options={languageOptions(filters, options)}
+                value={filters.language ?? ""}
+              />
+            )}
+            {toggles}
+          </FilterBar>
+        </section>
+      </Toolbar>
       {filters.kind === "nao_processadas" && <Text>{UNPROCESSED_EXPLANATION}</Text>}
-    </Stack>
+    </>
   );
 }

@@ -3,13 +3,13 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
 import { VisuallyHidden } from "./text";
 
-type ButtonTone = "primary" | "secondary" | "inverse";
+export type ButtonTone = "primary" | "secondary" | "inverse";
 type ButtonSize = "sm" | "md" | "lg";
 
 const toneClasses: Record<ButtonTone, string> = {
-  primary: "bg-accent text-accent-ink",
-  secondary: "bg-surface text-ink",
-  inverse: "bg-ink text-surface",
+  primary: "bg-accent text-accent-ink shadow-raised-sm",
+  secondary: "bg-surface text-ink shadow-raised-sm",
+  inverse: "bg-ink text-surface shadow-raised-soft",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -20,8 +20,8 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 function buttonClasses(tone: ButtonTone, size: ButtonSize) {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-control edge-strong shadow-raised-sm pressable",
-    "font-bold label-case cursor-pointer select-none text-center",
+    "inline-flex items-center justify-center gap-2 rounded-control edge-strong pressable",
+    "font-bold cursor-pointer select-none text-center",
     "disabled:cursor-not-allowed disabled:opacity-60",
     toneClasses[tone],
     sizeClasses[size],

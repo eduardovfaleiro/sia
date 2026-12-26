@@ -1,4 +1,4 @@
-import { ButtonLink, Cluster, CopyButton } from "@/shared/ui";
+import { ButtonLink, Cluster } from "@/shared/ui";
 import { aiChats } from "../conectar-ia.content";
 
 export function AskAiButtons({ message }: { message: string }) {
@@ -9,7 +9,6 @@ export function AskAiButtons({ message }: { message: string }) {
           Abrir no {name}
         </ButtonLink>
       ))}
-      <CopyButton text={message} label="Copiar mensagem" />
     </Cluster>
   );
 }

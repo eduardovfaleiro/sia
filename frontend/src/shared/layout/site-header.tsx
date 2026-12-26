@@ -1,55 +1,31 @@
 import Link from "next/link";
 import { feedbackHref } from "@/shared/feedback";
-import { Band, ButtonLink, Cluster, Container, Text, VisuallyHidden } from "@/shared/ui";
-import { SiteLogo } from "./site-logo";
-
-function NavLabel({ short, full }: { short: string; full: string }) {
-  return (
-    <>
-      <span className="sm:hidden">{short}</span>
-      <span className="hidden sm:inline">{full}</span>
-    </>
-  );
-}
+import { Band, Cluster, Container, Mascot, NavLink } from "@/shared/ui";
 
 export function SiteHeader() {
   const feedbackUrl = feedbackHref("Site em geral");
 
   return (
-    <Band as="header" tone="accent">
+    <Band as="header" tone="accent" compact pinned>
       <Container>
-        <Cluster justify="between" gap="md">
-          <Link href="/" className="flex items-center gap-3 no-underline">
-            <SiteLogo className="size-10 shrink-0" />
-            <VisuallyHidden>SIA · </VisuallyHidden>
-            <span className="hidden sm:inline">
-              <Text as="span" size="caption" font="mono">
-                oportunidades internacionais UFSC
-              </Text>
-            </span>
+        <Cluster justify="between" gap="sm" nowrap>
+          <Link href="/" className="flex items-center gap-2 font-display text-title no-underline">
+            <Mascot crop="head" size="logo" />
+            SIA
           </Link>
           <nav aria-label="Principal">
-            <Cluster as="ul" gap="sm">
+            <Cluster as="ul" gap="xs" nowrap>
               <li>
-                <ButtonLink href="/" tone="secondary" size="sm">
-                  <NavLabel short="Início" full="Oportunidades" />
-                </ButtonLink>
+                <NavLink href="/conectar-agenda">Agenda</NavLink>
               </li>
               <li>
-                <ButtonLink href="/conectar-ia" tone="inverse" size="sm">
-                  <NavLabel short="IA" full="Conectar com IA" />
-                </ButtonLink>
-              </li>
-              <li>
-                <ButtonLink href="/conectar-agenda" tone="inverse" size="sm">
-                  <NavLabel short="Agenda" full="Conectar com agenda" />
-                </ButtonLink>
+                <NavLink href="/conectar-ia">Perguntar à IA</NavLink>
               </li>
               {feedbackUrl && (
                 <li className="hidden sm:block">
-                  <ButtonLink href={feedbackUrl} tone="secondary" size="sm" external>
-                    Dar feedback
-                  </ButtonLink>
+                  <NavLink href={feedbackUrl} external>
+                    Feedback
+                  </NavLink>
                 </li>
               )}
             </Cluster>

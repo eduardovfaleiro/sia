@@ -11,7 +11,7 @@ export const chatDemos: ChatDemo[] = [
     id: "quando-abre",
     label: "Com bolsa",
     steps: [
-      { kind: "question", text: "Quero fazer um intercâmbio com bolsa, mas nunca sei quando abre 😩 Me ajuda?" },
+      { kind: "question", text: "Quero fazer um intercâmbio com bolsa, mas nunca sei quando abre. Me ajuda?" },
       {
         kind: "tool",
         name: "listar_oportunidades",
@@ -53,7 +53,7 @@ export const chatDemos: ChatDemo[] = [
       },
       {
         kind: "action",
-        title: "📅 Ver se as inscrições abriram",
+        title: "Ver se as inscrições abriram",
         detail: "20 de abril · com o link da publicação oficial",
         action: "Salvar no Google Agenda",
       },
@@ -83,10 +83,10 @@ export const chatDemos: ChatDemo[] = [
         kind: "answer",
         lines: [
           { text: "Pelas regras da última seleção, quase tudo certo:" },
-          { text: "✅ Curso: aceita todos os da UFSC", item: true },
-          { text: "✅ Metade do curso: o mínimo é 30%", item: true },
-          { text: "✅ Espanhol intermediário (B1), sem precisar de certificado", item: true },
-          { text: "⚠️ IAA: precisa ser igual ou maior que a média do seu curso. Confira se 7,8 passa.", item: true },
+          { text: "Curso: aceita todos os da UFSC", item: true },
+          { text: "Metade do curso: o mínimo é 30%", item: true },
+          { text: "Espanhol intermediário (B1), sem precisar de certificado", item: true },
+          { text: "Falta conferir o IAA: precisa ser igual ou maior que a média do seu curso. Confira se 7,8 passa.", item: true },
           { text: "Atenção: quem está com a matrícula trancada ou já fez intercâmbio com bolsa pela UFSC não pode." },
         ],
       },
@@ -99,7 +99,7 @@ export const chatDemos: ChatDemo[] = [
       },
       {
         kind: "action",
-        title: "✉️ Dúvida sobre o IAA mínimo",
+        title: "Dúvida sobre o IAA mínimo",
         detail: "“Olá! Sou estudante de Design, com IAA 7,8. Onde encontro a média do meu curso para saber se posso me inscrever?”",
         action: "Revisar e enviar",
       },
@@ -135,7 +135,7 @@ export const chatDemos: ChatDemo[] = [
       },
       {
         kind: "action",
-        title: "🔔 Prazos na Alemanha",
+        title: "Prazos na Alemanha",
         detail: "Assine uma vez: cada oportunidade nova entra no seu calendário, sem cadastro.",
         action: "Assinar agenda",
       },

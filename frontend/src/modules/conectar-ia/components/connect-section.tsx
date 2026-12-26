@@ -10,7 +10,7 @@ const CLAUDE_LABEL = "Adicionar ao Claude";
 export function ConnectSection() {
   return (
     <Stack as="section" gap="md" aria-labelledby="deixar-conectado">
-      <Heading level={2} id="deixar-conectado">
+      <Heading level={2} size="subtitle" id="deixar-conectado">
         Deixe conectado
       </Heading>
       <div>

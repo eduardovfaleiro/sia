@@ -1,4 +1,4 @@
-import { CodeBlock, CopyButton, Notice, Stack, Text } from "@/shared/ui";
+import { CodeBlock, Notice, Stack, Text } from "@/shared/ui";
 import { isPubliclyReachable, readMcpPublicUrl } from "../conectar-ia.config";
 
 export async function McpUrlBox() {
@@ -6,15 +6,14 @@ export async function McpUrlBox() {
 
   return (
     <Stack gap="sm">
-      <CodeBlock id="mcp-url">{url}</CodeBlock>
-      <div>
-        <CopyButton text={url} label="Copiar endereço" />
-      </div>
+      <CodeBlock id="mcp-url" copyLabel="Copiar endereço">
+        {url}
+      </CodeBlock>
       {!isPubliclyReachable(url) && (
         <Notice tone="caution" title="Endereço de desenvolvimento">
           <Text size="caption">
-            Claude e ChatGPT só se conectam a endereços HTTPS públicos, sem porta. Este endereço serve apenas para testes
-            locais.
+            Claude e ChatGPT só se conectam a endereços HTTPS públicos, sem porta. Este endereço serve apenas para
+            testes locais.
           </Text>
         </Notice>
       )}

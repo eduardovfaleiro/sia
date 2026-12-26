@@ -22,6 +22,27 @@
   border-top-color: var(--color-line);
 }
 
+@utility scribble {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: -2%;
+    bottom: -0.2em;
+    height: 0.28em;
+    pointer-events: none;
+    background-color: var(--color-danger);
+    mask: var(--sketch-underline) no-repeat center / 100% 100%;
+  }
+}
+
+@utility below-header {
+  top: var(--header-height);
+}
+
 @utility heading-case {
   text-transform: var(--heading-transform);
   letter-spacing: var(--tracking-heading);
@@ -51,11 +72,59 @@
   }
 }
 
+@utility sheet-enter {
+  animation: sheet-enter 180ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @utility calendar-enter {
   animation: calendar-enter 350ms ease-out both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+}
+
+@utility mascot-motion {
+  @media (prefers-reduced-motion: reduce) {
+    & * {
+      animation: none !important;
+    }
+  }
+}
+
+@utility mascot-boil {
+  filter: url(#mascot-sketch-0);
+  animation: mascot-boil 450ms step-end infinite;
+}
+
+@utility mascot-bob {
+  animation: mascot-bob 800ms steps(4, end) infinite;
+}
+
+@utility mascot-flap {
+  animation: mascot-flap 800ms step-end infinite;
+}
+
+@utility mascot-swing {
+  animation: mascot-swing 1600ms steps(5, end) infinite;
+}
+
+@utility mascot-nod {
+  animation: mascot-nod 800ms steps(3, end) 100ms infinite;
+}
+
+@utility mascot-scarf {
+  animation: mascot-scarf 500ms step-end infinite;
+}
+
+@utility mascot-blink {
+  animation: mascot-blink 3200ms step-end infinite;
+}
+
+@utility mascot-wind {
+  animation: mascot-wind 800ms steps(6, end) infinite;
 }
 
 @utility chat-caret {
@@ -98,10 +167,120 @@
   }
 }
 
+@keyframes mascot-boil {
+  0% {
+    filter: url(#mascot-sketch-0);
+  }
+  33% {
+    filter: url(#mascot-sketch-1);
+  }
+  66% {
+    filter: url(#mascot-sketch-2);
+  }
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(7px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes mascot-flap {
+  0% {
+    transform: scaleY(1);
+  }
+  14% {
+    transform: scaleY(0.68) rotate(-6deg);
+  }
+  28% {
+    transform: scaleY(0.36) rotate(-10deg);
+  }
+  40% {
+    transform: scaleY(-0.42) rotate(-6deg);
+  }
+  54% {
+    transform: scaleY(-0.78);
+  }
+  68% {
+    transform: scaleY(-0.45) rotate(8deg);
+  }
+  80% {
+    transform: scaleY(0.4) rotate(8deg);
+  }
+  90% {
+    transform: scaleY(0.8) rotate(4deg);
+  }
+}
+
+@keyframes mascot-swing {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes mascot-nod {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes mascot-scarf {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+}
+
+@keyframes mascot-blink {
+  0% {
+    transform: none;
+  }
+  94% {
+    transform: scaleY(0.12);
+  }
+  98% {
+    transform: none;
+  }
+}
+
+@keyframes mascot-wind {
+  0% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+
 @keyframes chat-enter {
   from {
     opacity: 0;
     transform: translateY(0.5rem);
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    transform: translateY(100%);
   }
 }
 
@@ -126,6 +305,8 @@
 
 @layer base {
   html {
+    overscroll-behavior-y: none;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
     background-color: var(--color-surface);
     color: var(--color-ink);
   }
@@ -134,6 +315,10 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   :focus-visible {

@@ -1,6 +1,7 @@
 import type { Tone } from "@/shared/ui";
 import type {
   OportunidadeKind,
+  OportunidadeKindFilter,
   OportunidadeLanguage,
   OportunidadeScholarship,
   OportunidadeStatus,
@@ -12,6 +13,14 @@ export const kindLabels: Record<OportunidadeKind, string> = {
   cursos_descontos: "Cursos e descontos",
   eventos_premios: "Eventos e prêmios",
   nao_processadas: "Não processadas",
+};
+
+export const kindFilterLabels: Record<OportunidadeKindFilter, string> = { tudo: "Tudo", ...kindLabels };
+
+export const shortKindLabels: Record<OportunidadeKindFilter, string> = {
+  ...kindFilterLabels,
+  cursos_descontos: "Cursos",
+  eventos_premios: "Eventos",
 };
 
 export const UNPROCESSED_EXPLANATION =

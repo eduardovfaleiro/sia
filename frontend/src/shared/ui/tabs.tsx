@@ -3,16 +3,23 @@ import { cx } from "./cx";
 
 export type Tab = { href: string; label: string; count?: number; current: boolean };
 
-export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
+type TabsProps = { label: string; tabs: Tab[]; layout?: "grid" | "row" };
+
+export function Tabs({ label, tabs, layout = "grid" }: TabsProps) {
+  const row = layout === "row";
+
   return (
-    <nav aria-label={label}>
-      <ul className={cx("grid sm:flex", tabs.length > 3 ? "grid-cols-2" : "grid-cols-3")}>
+    <nav aria-label={label} className={row ? "min-w-0 flex-1" : undefined}>
+      <ul className={row ? "flex w-full" : cx("grid sm:flex", tabs.length > 3 ? "grid-cols-2" : "grid-cols-3")}>
         {tabs.map((tab) => (
           <li
             key={tab.href}
             className={cx(
-              "flex min-w-0 sm:not-first:-ml-0.5",
-              tabs.length > 3 ? "even:-ml-0.5 nth-[n+3]:-mt-0.5 sm:nth-[n+3]:mt-0" : "not-first:-ml-0.5",
+              "flex min-w-0",
+              row && "flex-auto",
+              row || tabs.length <= 3
+                ? "not-first:-ml-0.5"
+                : "even:-ml-0.5 nth-[n+3]:-mt-0.5 sm:not-first:-ml-0.5 sm:nth-[n+3]:mt-0",
               tab.current && "relative z-10",
             )}
           >
@@ -21,11 +28,9 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
               scroll={false}
               aria-current={tab.current ? "page" : undefined}
               className={cx(
-                "flex min-h-14 w-full flex-col items-center justify-center px-1 py-2 text-center sm:flex-row sm:gap-2 sm:px-5",
-                "text-caption font-bold label-case no-underline select-none",
-                tab.current
-                  ? "bg-accent text-accent-ink edge-strong shadow-raised-sm"
-                  : "bg-surface text-ink-muted edge-thin hover:text-ink",
+                "flex min-h-11 w-full rounded-control items-center justify-center gap-2 py-1 text-center text-caption font-bold no-underline select-none sm:px-4",
+                row ? "px-1 whitespace-nowrap" : "px-2 label-case",
+                tab.current ? "bg-ink text-surface edge-thin" : "bg-surface text-ink-muted edge-thin hover:text-ink",
               )}
             >
               <span>{tab.label}</span>

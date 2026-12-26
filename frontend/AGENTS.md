@@ -32,21 +32,32 @@ na maior parte, editar um arquivo.
   trocar o tema.
 - **`src/shared/theme/fonts.ts`:** carrega as fontes com `next/font` e expõe as variáveis que o `theme.css` usa.
 - **`src/shared/ui/`: as primitivas** (`Box`, `Band`, `Stack`, `Cluster`, `Grid`, `Container`, `Heading`, `Text`,
-  `TextLink`, `Button`, `ButtonLink`, `Badge`, `Notice`, `FieldList`, `CodeBlock`, `CopyButton`, `Pagination`).
+  `TextLink`, `Button`, `ButtonLink`, `Badge`, `BoardCard`, `Mascot`, `SpeechBubble`, `Split`, `Toolbar`, `Notice`, `FieldList`, `CodeBlock`, `Pagination`).
   Só usam utilities de token, sem hex nem pixel. Variação entra por prop (`tone`, `size`, `gap`), nunca por
   `className` vindo de fora: as primitivas nem aceitam `className`.
 - **Módulos (`src/modules/*/components/`) só compõem primitivas.** Nenhuma decisão de estilo além de layout. Uma
   necessidade nova de estilo vira variante (prop) numa primitiva ou token novo, não classe solta no módulo.
 
+As ações são botões comuns: o dono testou etiquetas de mala e achou que pareciam enfeite. O rabisco fica no mascote, no balão torto dele (`--radius-bubble`), no risco vermelho do título (`Scribble`) e na letra de mão
+(`--font-display`), que é só do título grande da página e do nome SIA. Botão, subtítulo e texto usam a fonte normal. O resto
+das linhas e cantos é reto: o dono recusou os tortos.
+
 Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave": `--radius-box: 0.75rem`,
 `--shadow-raised: 0 8px 24px rgb(0 0 0 / 0.12)`, `--border-width-strong: 1px`, `--color-line: #d4d4d8`,
 `--press-offset: 0`, `--heading-transform: none`. Para outra fonte, troque o import em `fonts.ts`.
 
+## Mascote
+
+A Sia é um quero-quero rabiscado à mão, que voa com cachecol e mala. É SVG com os tokens do tema (`shared/ui/mascot.tsx`),
+animado só com CSS (`mascot-*` em `base.css`), e fica parado com "reduzir movimento". O traço treme porque o CSS alterna
+três filtros de ruído. `icon.svg` e `apple-icon.png` são a cabeça com as cores fixas: se o desenho mudar, mude os três.
+
 ## Rotas
 
-- `/`: lista paginada (`?pagina=N`, 20 por página) em abas por tipo (`?tipo=`), a partir de `GET ${API_URL}/oportunidades`
+- `/`: lista paginada (`?pagina=N`, 20 por página) em abas por tipo (`?tipo=`; a inicial é "Tudo"), a partir de `GET ${API_URL}/oportunidades`
   e `/oportunidades/filtros`. Cada aba tem seus filtros (`KIND_FILTERS` em `oportunidades.search-params.ts`); trocar de
-  aba descarta da URL os que a aba nova não tem. A aba "Não processadas" (publicações sem ficha) só filtra por situação e
+  aba descarta da URL os que a aba nova não tem. No celular, abas e filtros viram uma linha fixa abaixo do cabeçalho
+  (`PhoneToolbar`), com os filtros num painel que sobe de baixo (`FilterSheet`). A aba "Não processadas" (publicações sem ficha) só filtra por situação e
   some quando está vazia. Página inválida vira 1; fora do intervalo mostra aviso com links para a
   primeira e a última.
 - `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do
@@ -63,12 +74,14 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
   (`claudeInstallUrl`, formato em https://claude.com/docs/connectors/building/directory-vs-custom). O endereço é lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
   confira lá quando os menus mudarem.
+- `/privacidade`: o que o site e o MCP coletam. Mudou o que o site ou o MCP coleta?
+  Atualize o texto e a data.
 - `/llms.txt` (`conectar-ia.llms.ts`), `/robots.txt` e `/sitemap.xml`: como buscadores e IAs descobrem o site e o MCP.
   O sitemap lista todas as oportunidades com ficha e guarda a lista por um dia. O domínio vem do `Host`
   (`shared/public-origin.ts`). Mudou uma ferramenta do MCP? Atualize o `llms.txt`.
 - `/ia` (`oportunidades.plain-text.ts` + `conectar-ia.page-for-ai.ts`): as oportunidades em aberto em texto puro, para
   uma IA sem conector ler por um link. `/conectar-ia` oferece essa mensagem pronta primeiro; o MCP vem depois. Os botões
-  usam `?q=`, que não é documentado pelo Claude: se abrir vazio, há o botão "Copiar mensagem". Nada é
+  usam `?q=`, que não é documentado pelo Claude: se abrir vazio, há o ícone de copiar no próprio campo (`copyLabel` do `CodeBlock`). Nada é
   copiado sem a pessoa pedir.
 - O chat de exemplo de `/conectar-ia` é uma simulação: conversas em `conectar-ia.demos.ts`, tempos em
   `conectar-ia.timeline.ts`. Os dados são reais de dezembro de 2026; ao mudar uma conversa, confira no MCP e atualize o

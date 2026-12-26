@@ -1,8 +1,14 @@
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Archivo, Caveat_Brush, JetBrains_Mono } from "next/font/google";
 
 const grotesk = Archivo({
   variable: "--font-face-grotesk",
   subsets: ["latin"],
+});
+
+const hand = Caveat_Brush({
+  variable: "--font-face-hand",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const mono = JetBrains_Mono({
@@ -10,4 +16,4 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-export const fontVariables = [grotesk.variable, mono.variable].join(" ");
+export const fontVariables = [grotesk.variable, hand.variable, mono.variable].join(" ");

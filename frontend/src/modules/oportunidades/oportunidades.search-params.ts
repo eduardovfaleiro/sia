@@ -1,6 +1,6 @@
-import { kindLabels, languageLabels, statusFilterLabels } from "./oportunidades.labels";
+import { kindFilterLabels, languageLabels, statusFilterLabels } from "./oportunidades.labels";
 import type {
-  OportunidadeKind,
+  OportunidadeKindFilter,
   OportunidadeLanguage,
   OportunidadeStatusFilter,
   OportunidadesFilters,
@@ -11,18 +11,19 @@ type SearchParams = Record<string, SearchParamValue>;
 
 export type FilterName = "country" | "scholarshipOnly" | "ufscSelectionOnly" | "language" | "onlineOnly";
 
-export const KINDS = Object.keys(kindLabels) as OportunidadeKind[];
+export const KINDS = Object.keys(kindFilterLabels) as OportunidadeKindFilter[];
 
 export const STATUS_FILTERS = Object.keys(statusFilterLabels) as OportunidadeStatusFilter[];
 
-export const KIND_FILTERS: Record<OportunidadeKind, readonly FilterName[]> = {
+export const KIND_FILTERS: Record<OportunidadeKindFilter, readonly FilterName[]> = {
+  tudo: ["country", "scholarshipOnly", "ufscSelectionOnly"],
   intercambio: ["country", "scholarshipOnly", "ufscSelectionOnly"],
   cursos_descontos: ["language"],
   eventos_premios: ["country", "onlineOnly"],
   nao_processadas: [],
 };
 
-const DEFAULT_KIND: OportunidadeKind = "intercambio";
+const DEFAULT_KIND: OportunidadeKindFilter = "tudo";
 
 const DEFAULT_STATUS: OportunidadeStatusFilter = "em_aberto";
 
@@ -42,7 +43,7 @@ export function parsePage(params: SearchParams): number {
   return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
 
-export function filtersForKind(filters: OportunidadesFilters, kind: OportunidadeKind): OportunidadesFilters {
+export function filtersForKind(filters: OportunidadesFilters, kind: OportunidadeKindFilter): OportunidadesFilters {
   const has = (name: FilterName) => KIND_FILTERS[kind].includes(name);
   return {
     kind,
@@ -118,7 +119,7 @@ export function hrefFor(filters: OportunidadesFilters, page = 1): string {
   return query.size > 0 ? `/?${query}` : "/";
 }
 
-export function hrefForKind(kind: OportunidadeKind): string {
+export function hrefForKind(kind: OportunidadeKindFilter): string {
   return kind === DEFAULT_KIND ? "/" : `/?tipo=${kind}`;
 }
 

@@ -1,4 +1,4 @@
-import { ButtonLink, Cluster, Notice, Pagination, Stack, Text, TextLink } from "@/shared/ui";
+import { ButtonLink, Cluster, Grid, Notice, Pagination, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchFilterOptions, fetchOportunidadesPage } from "../oportunidades.api";
 import { loadSafely } from "../oportunidades.safe-load";
 import {
@@ -74,7 +74,13 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
     loadSafely(() => fetchFilterOptions(filters)),
   ]);
 
-  const panel = <OportunidadesFilters filters={filters} options={options.ok ? options.data : null} />;
+  const panel = (
+    <OportunidadesFilters
+      filters={filters}
+      options={options.ok ? options.data : null}
+      total={result.ok ? result.data.total : null}
+    />
+  );
 
   if (!result.ok) {
     return (
@@ -86,6 +92,7 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
   }
 
   const { items, total, totalPages } = result.data;
+  const now = new Date();
 
   if (total === 0) {
     return (
@@ -108,20 +115,21 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
   return (
     <Stack gap="lg">
       {panel}
-      <Cluster justify="between" gap="sm">
-        <Text size="caption" font="mono" label>
-          {total} {total === 1 ? "oportunidade" : "oportunidades"}
-          {totalPages > 1 && ` · página ${result.data.page} de ${totalPages}`}
-        </Text>
-        {hasActiveFilters(filters) && <TextLink href={hrefFor(clearFilters(filters))}>Limpar filtros</TextLink>}
-      </Cluster>
-      <Stack as="ol" gap="lg" aria-label="Oportunidades">
+      {hasActiveFilters(filters) && (
+        <Cluster gap="md">
+          <Text size="caption" font="mono" label>
+            {total} {total === 1 ? "resultado" : "resultados"}
+          </Text>
+          <TextLink href={hrefFor(clearFilters(filters))}>Limpar filtros</TextLink>
+        </Cluster>
+      )}
+      <Grid as="ol" columns={3} gap="md" aria-label="Oportunidades">
         {items.map((oportunidade) => (
           <li key={oportunidade.id}>
-            <OportunidadeCard oportunidade={oportunidade} />
+            <OportunidadeCard oportunidade={oportunidade} now={now} />
           </li>
         ))}
-      </Stack>
+      </Grid>
       <Pagination
         currentPage={result.data.page}
         totalPages={totalPages}

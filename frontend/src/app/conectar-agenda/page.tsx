@@ -6,7 +6,7 @@ import {
   ConnectCalendarIntro,
   ConnectCalendarSubscribe,
 } from "@/modules/oportunidades";
-import { Container, Stack } from "@/shared/ui";
+import { Container, Split, Stack } from "@/shared/ui";
 
 export const metadata: Metadata = {
   title: "Conectar com agenda",
@@ -15,14 +15,16 @@ export const metadata: Metadata = {
 
 export default function ConectarAgendaPage({ searchParams }: PageProps<"/conectar-agenda">) {
   return (
-    <Container>
-      <Stack gap="xl">
-        <ConnectCalendarIntro />
+    <Container page>
+      <Split>
+        <Stack gap="lg">
+          <ConnectCalendarIntro />
+          <Suspense fallback={<ConnectCalendarFallback />}>
+            <ConnectCalendarSubscribe searchParams={searchParams} />
+          </Suspense>
+        </Stack>
         <CalendarDemo />
-        <Suspense fallback={<ConnectCalendarFallback />}>
-          <ConnectCalendarSubscribe searchParams={searchParams} />
-        </Suspense>
-      </Stack>
+      </Split>
     </Container>
   );
 }

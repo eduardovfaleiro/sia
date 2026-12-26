@@ -3,7 +3,7 @@ import { Container } from "@/shared/ui";
 
 export default function NotFound() {
   return (
-    <Container>
+    <Container page reading>
       <OportunidadeNotFound />
     </Container>
   );

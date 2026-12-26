@@ -1,16 +1,16 @@
 import { Suspense } from "react";
 import { OportunidadesIntro, OportunidadesList, OportunidadesListFallback } from "@/modules/oportunidades";
-import { Container, Stack } from "@/shared/ui";
+import { Container } from "@/shared/ui";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <Container>
-      <Stack gap="xl">
-        <OportunidadesIntro />
+    <>
+      <OportunidadesIntro />
+      <Container page>
         <Suspense fallback={<OportunidadesListFallback />}>
           <OportunidadesList searchParams={searchParams} />
         </Suspense>
-      </Stack>
-    </Container>
+      </Container>
+    </>
   );
 }

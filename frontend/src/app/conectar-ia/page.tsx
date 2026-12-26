@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ConectarIaPage() {
   return (
-    <Container>
+    <Container page>
       <ConectarIaGuide />
     </Container>
   );

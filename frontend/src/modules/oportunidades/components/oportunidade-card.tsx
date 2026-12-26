@@ -1,29 +1,41 @@
-import { Box, FieldList, Heading, Stack, TextLink, type Field } from "@/shared/ui";
-import { factFields } from "../oportunidades.facts";
-import { formatDate } from "../oportunidades.format";
+import { Badge, BoardCard, Cluster, Text } from "@/shared/ui";
+import { countdown } from "../oportunidades.countdown";
+import { formatCountries, formatDate } from "../oportunidades.format";
+import { kindLabels, languageLabels } from "../oportunidades.labels";
 import type { Oportunidade } from "../oportunidades.types";
-import { OportunidadeBadges } from "./oportunidade-badges";
 
-function cardFields(oportunidade: Oportunidade): Field[] {
-  const { deadline } = oportunidade;
-  const facts = factFields(oportunidade);
-  if (!deadline) return facts;
-
-  return [{ label: "Prazo", value: <time dateTime={deadline}>{formatDate(deadline)}</time> }, ...facts];
+function cardFacts({ status, deadline, countries, languages }: Oportunidade): string {
+  return [
+    status === "aberta" && deadline && `até ${formatDate(deadline)}`,
+    formatCountries(countries),
+    languages.map((language) => languageLabels[language]).join(", "),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
-export function OportunidadeCard({ oportunidade }: { oportunidade: Oportunidade }) {
-  const fields = cardFields(oportunidade);
+export function OportunidadeCard({ oportunidade, now }: { oportunidade: Oportunidade; now: Date }) {
+  const { id, title, kind, scholarship, ufscSelection } = oportunidade;
+  const { text, urgent, muted } = countdown(oportunidade, now);
 
   return (
-    <Box as="article" elevated>
-      <Stack gap="md">
-        <OportunidadeBadges oportunidade={oportunidade} />
-        <Heading level={2} size="subtitle">
-          <TextLink href={`/oportunidades/${oportunidade.id}`}>{oportunidade.title}</TextLink>
-        </Heading>
-        {fields.length > 0 && <FieldList fields={fields} />}
-      </Stack>
-    </Box>
+    <BoardCard
+      href={`/oportunidades/${id}`}
+      kicker={kindLabels[kind]}
+      status={text}
+      urgent={urgent}
+      muted={muted}
+      title={title}
+    >
+      <Cluster justify="between" gap="sm">
+        <Text size="caption" tone="muted">
+          {cardFacts(oportunidade)}
+        </Text>
+        <Cluster gap="sm">
+          {scholarship === "sim" && <Badge tone="positive">Bolsa</Badge>}
+          {ufscSelection && <Badge tone="accent">Seleção UFSC</Badge>}
+        </Cluster>
+      </Cluster>
+    </BoardCard>
   );
 }

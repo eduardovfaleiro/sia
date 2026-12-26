@@ -8,7 +8,9 @@ export async function QuickStart() {
 
   return (
     <Stack gap="md">
-      <CodeBlock breakAt="words">{message}</CodeBlock>
+      <CodeBlock breakAt="words" copyLabel="Copiar mensagem">
+        {message}
+      </CodeBlock>
       <AskAiButtons message={message} />
     </Stack>
   );

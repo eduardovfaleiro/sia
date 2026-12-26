@@ -5,6 +5,7 @@ Esta página reúne as oportunidades internacionais em aberto para a graduação
 
 Boas formas de ajudar quem pediu para ler esta página:
 
+- Perguntar primeiro o curso, a fase, os idiomas e se a pessoa precisa de bolsa, caso ela ainda não tenha dito
 - Comparar os requisitos com o curso, a fase, as notas e os idiomas da pessoa, e dizer o que falta conferir
 - Citar sempre o link da publicação oficial
 - Dizer quando uma informação não aparece aqui, em vez de deduzir
@@ -20,5 +21,5 @@ ${oportunidades}
 }
 
 export function firstMessage(siteUrl: string): string {
-  return `Leia ${siteUrl}/ia e me ajude a achar uma oportunidade internacional. Antes, me pergunte meu curso, em que fase estou e quais idiomas falo.`;
+  return `Me ajuda a achar um intercâmbio: ${siteUrl}/ia`;
 }

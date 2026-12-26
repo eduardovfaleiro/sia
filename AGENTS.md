@@ -39,7 +39,7 @@ reload. O `Makefile` tem só esse alvo, de propósito: para rodar uma parte só,
 usa tab na indentação, não espaços.
 
 Projeto inteiro em Docker, em modo produção e sem reload, a partir da raiz: `docker compose up --build`.
-O `.env` da raiz precisa de `MCP_PUBLIC_URL`, `SIA_LEITURA_PASSWORD` e das três variáveis do Pix.
+O `.env` da raiz precisa de `MCP_PUBLIC_URL` e `SIA_LEITURA_PASSWORD`.
 Ele sobe o Postgres, aplica as migrations (serviço `migrate`, via `src/migrate.ts`), a API (3333), o frontend (3000, build
 `standalone` do Next) e o agendador da ingestão (serviço `scheduler`; intervalo em `INGEST_INTERVAL_MINUTES`, padrão 60). O `compose.yaml` da raiz inclui o `backend/compose.yaml`, então usa o mesmo banco e volume
 do desenvolvimento. Não rode junto com o `npm run dev`: as portas 3000 e 3333 conflitam.
@@ -86,9 +86,7 @@ npm run db:studio         # interface web para ver os dados
 ```
 
 Frontend (`cd frontend`): `npm run dev` (http://localhost:3000), `npm run build`, `npm run lint`.
-O front lê `API_URL`, `MCP_PUBLIC_URL` e o Pix da doação (`PIX_KEY`, `PIX_NAME`, `PIX_CITY`) do `frontend/.env.local`
-(modelo em `.env.example`). A faixa "me pague um café", abaixo de todas as páginas, monta o código Pix Copia e Cola
-(`modules/doacao/doacao.pix.ts`, padrão BR Code do Banco Central) e o QR code no servidor.
+O front lê `API_URL` e `MCP_PUBLIC_URL` do `frontend/.env.local` (modelo em `.env.example`).
 
 ## Testes
 
@@ -304,7 +302,7 @@ curto `?p=`). Na frente: validação do `Host`
 A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. São três rotas de dados e duas de agenda:
 
 - `GET /oportunidades`: os cards, paginados, sem a coluna `texto`. Filtros: `tipo` (`intercambio`, o padrão,
-  `cursos_descontos`, `eventos_premios`, `nao_processadas`), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
+  `cursos_descontos`, `eventos_premios`, `nao_processadas`, ou `tudo`, a aba inicial do site), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
   (ISO, `FR`), `bolsa=sim`, `selecao_ufsc=sim`, `idioma` (`ingles`...) e `online=sim`.
 - `GET /oportunidades/filtros`: conta cada opção. Cada contagem respeita os **outros** filtros, não o próprio; a das
   abas (`kinds`) respeita só a situação, porque trocar de aba descarta os filtros dela. Todas as chaves vêm sempre,

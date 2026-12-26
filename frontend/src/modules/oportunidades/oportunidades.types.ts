@@ -72,8 +72,10 @@ export type OportunidadesPage = {
 
 export type OportunidadeStatusFilter = "em_aberto" | "todas";
 
+export type OportunidadeKindFilter = OportunidadeKind | "tudo";
+
 export type OportunidadesFilters = {
-  kind: OportunidadeKind;
+  kind: OportunidadeKindFilter;
   status: OportunidadeStatusFilter;
   country: string | null;
   scholarshipOnly: boolean;
