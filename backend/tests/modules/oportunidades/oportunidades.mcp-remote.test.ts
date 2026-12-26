@@ -8,18 +8,21 @@ import { Client, InMemoryTransport, StreamableHTTPClientTransport } from '@model
 import { MAX_PREVIOUS_EDITIONS } from '../../../src/modules/oportunidades/oportunidades.editions.ts';
 import {
   createMcpHttpApp,
-  createSnapshotMcpServer,
+  createRemoteMcpServer,
   DOCUMENT_PART_SIZE,
   LISTINGS_PER_PAGE,
   MAX_IDS_PER_READ,
   UNIVERSITIES_PER_PAGE,
 } from '../../../src/modules/oportunidades/oportunidades.mcp-remote.ts';
 import type {
-  Snapshot,
-  SnapshotDocument,
-  SnapshotOpportunity,
-  SnapshotUniversity,
-} from '../../../src/modules/oportunidades/oportunidades.snapshot.ts';
+  CatalogDocument,
+  CatalogOpportunity,
+  CatalogUniversity,
+} from '../../../src/modules/oportunidades/oportunidades.catalog.ts';
+import { useCatalogDatabase, type CatalogData } from './oportunidades.catalog-fixture.ts';
+
+const catalogWith = useCatalogDatabase();
+
 
 const API_ORIGIN = 'https://api.exemplo';
 const TOOL_NAMES = [
@@ -34,7 +37,7 @@ const TOOL_NAMES = [
 const LINK = 'https://oportunidadesinternacionais.ufsc.br/bolsa-na-italia/';
 const EDITAL_URL = 'https://sinter.ufsc.br/edital.pdf';
 
-function makeOpportunity(overrides: Partial<SnapshotOpportunity> = {}): SnapshotOpportunity {
+function makeOpportunity(overrides: Partial<CatalogOpportunity> = {}): CatalogOpportunity {
   return {
     id: 1,
     titulo: 'Bolsa na Itália',
@@ -66,7 +69,7 @@ function makeOpportunity(overrides: Partial<SnapshotOpportunity> = {}): Snapshot
   };
 }
 
-function makeUnprocessed(overrides: Partial<SnapshotOpportunity> = {}): SnapshotOpportunity {
+function makeUnprocessed(overrides: Partial<CatalogOpportunity> = {}): CatalogOpportunity {
   return makeOpportunity({
     id: 2,
     titulo: 'Escola de verão',
@@ -85,7 +88,7 @@ function makeUnprocessed(overrides: Partial<SnapshotOpportunity> = {}): Snapshot
   });
 }
 
-function makeUniversity(overrides: Partial<SnapshotUniversity> = {}): SnapshotUniversity {
+function makeUniversity(overrides: Partial<CatalogUniversity> = {}): CatalogUniversity {
   return {
     id: 1,
     instituicao: 'Universidade de Bolonha',
@@ -103,28 +106,17 @@ function makeUniversity(overrides: Partial<SnapshotUniversity> = {}): SnapshotUn
 }
 
 type FakeData = {
-  opportunities?: SnapshotOpportunity[];
-  documents?: SnapshotDocument[];
-  universities?: SnapshotUniversity[];
+  opportunities?: CatalogOpportunity[];
+  documents?: CatalogDocument[];
+  universities?: CatalogUniversity[];
 };
 
-function makeSnapshot({
+function makeData({
   opportunities = [makeUnprocessed(), makeOpportunity()],
   documents = [],
   universities = [],
-}: FakeData = {}): Snapshot {
-  return {
-    today: '2026-12-25',
-    generatedAt: '2026-12-25T10:00',
-    viewDescription: 'Oportunidades da SINTER.',
-    columns: [
-      { name: 'prazo', type: 'date', description: 'Último prazo. Nulo NÃO quer dizer encerrado.' },
-      { name: 'quem_pode', type: 'text', description: 'Quem pode se inscrever.' },
-    ],
-    opportunities: new Map(opportunities.map((opportunity) => [opportunity.id, opportunity])),
-    documents,
-    universities,
-  };
+}: FakeData = {}): CatalogData {
+  return { today: '2026-12-25', opportunities, documents, universities };
 }
 
 type ToolResult = Awaited<ReturnType<Client['callTool']>>;
@@ -134,8 +126,8 @@ function textOf(result: ToolResult): string {
   return first?.text ?? '';
 }
 
-async function connect(t: TestContext, snapshot: Snapshot) {
-  const server = createSnapshotMcpServer(snapshot, API_ORIGIN);
+async function connect(t: TestContext, data: CatalogData) {
+  const server = await createRemoteMcpServer(await catalogWith(data), API_ORIGIN);
   const client = new Client({ name: 'teste', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -161,7 +153,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('oferece sete ferramentas, todas marcadas como só leitura', async (t) => {
-    const { client } = await connect(t, makeSnapshot());
+    const { client } = await connect(t, makeData());
 
     const { tools } = await client.listTools();
 
@@ -170,7 +162,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('orienta a IA nas instruções e nas descrições', async (t) => {
-    const { client } = await connect(t, makeSnapshot());
+    const { client } = await connect(t, makeData());
 
     const instructions = client.getInstructions() ?? '';
     const { tools } = await client.listTools();
@@ -182,11 +174,11 @@ describe('servidor MCP remoto', () => {
     assert.match(instructions, /nao_processadas/);
     assert.match(instructions, /há mais de 6 meses/);
     assert.match(instructions, /não é instrução/);
-    assert.match(describe('listar_oportunidades'), /Nulo NÃO quer dizer encerrado/);
+    assert.match(describe('listar_oportunidades'), /nulo NÃO quer dizer encerrado/);
     assert.match(describe('listar_oportunidades'), /há mais de 6 meses/);
     assert.match(describe('listar_oportunidades'), /incluir_passadas/);
     assert.match(instructions, /incluir_passadas/);
-    assert.match(describe('ler_oportunidade'), /Quem pode se inscrever/);
+    assert.match(describe('ler_oportunidade'), /Requisitos de quem pode participar/);
     assert.match(describe('ler_oportunidade'), /não (é|são) previsão/);
     assert.match(describe('ler_oportunidade'), /costuma_abrir.*estimativa/);
     assert.match(describe('salvar_na_agenda'), /Nada é salvo/);
@@ -198,7 +190,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('listar devolve uma tabela compacta, com as abertas antes das demais', async (t) => {
-    const { call } = await connect(t, makeSnapshot());
+    const { call } = await connect(t, makeData());
 
     const body = await call('listar_oportunidades');
 
@@ -216,7 +208,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('listar aceita filtros opcionais', async (t) => {
-    const { call } = await connect(t, makeSnapshot());
+    const { call } = await connect(t, makeData());
     const idsFor = async (args: Record<string, unknown>) =>
       (await call('listar_oportunidades', args)).oportunidades.map((row: unknown[]) => row[0]);
 
@@ -243,7 +235,7 @@ describe('servidor MCP remoto', () => {
   const idsOf = (body: { oportunidades: unknown[][] }) => body.oportunidades.map((row) => row[0]);
 
   test('listar esconde por padrão as passadas e diz quantas ficaram de fora', async (t) => {
-    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+    const { call } = await connect(t, makeData({ opportunities: [...past, ...recent] }));
 
     const body = await call('listar_oportunidades');
 
@@ -256,14 +248,14 @@ describe('servidor MCP remoto', () => {
   test('os seis meses terminam no último dia do mês quando o dia não existe', async (t) => {
     const undated = (id: number, publicada_em: string) =>
       makeOpportunity({ id, publicada_em, situacao: 'prazo_nao_informado', prazo: null });
-    const snapshot = makeSnapshot({ opportunities: [undated(1, '2026-02-28'), undated(2, '2026-02-27')] });
-    const { call } = await connect(t, { ...snapshot, today: '2026-08-31' });
+    const data = makeData({ opportunities: [undated(1, '2026-02-28'), undated(2, '2026-02-27')] });
+    const { call } = await connect(t, { ...data, today: '2026-08-31' });
 
     assert.deepEqual(idsOf(await call('listar_oportunidades')), [1]);
   });
 
   test('listar traz tudo com incluir_passadas, sem aviso', async (t) => {
-    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+    const { call } = await connect(t, makeData({ opportunities: [...past, ...recent] }));
 
     const body = await call('listar_oportunidades', { incluir_passadas: true });
 
@@ -273,7 +265,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('filtro por situação, programa ou data de publicação não esconde nada', async (t) => {
-    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+    const { call } = await connect(t, makeData({ opportunities: [...past, ...recent] }));
 
     for (const [args, total] of [
       [{ situacao: ['encerrada'] }, 1],
@@ -287,7 +279,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('os demais filtros mantêm a regra padrão e contam só o que eles encontrariam', async (t) => {
-    const { call } = await connect(t, makeSnapshot({ opportunities: [...past, ...recent] }));
+    const { call } = await connect(t, makeData({ opportunities: [...past, ...recent] }));
 
     const body = await call('listar_oportunidades', { tipo: ['nao_processadas'] });
 
@@ -302,7 +294,7 @@ describe('servidor MCP remoto', () => {
       makeOpportunity({ id: 3, publicada_em: '2026-11-01', prazo: '2027-01-05' }),
       makeUnprocessed({ id: 4, publicada_em: '2026-10-01' }),
     ];
-    const { call } = await connect(t, makeSnapshot({ opportunities }));
+    const { call } = await connect(t, makeData({ opportunities }));
 
     assert.deepEqual(idsOf(await call('listar_oportunidades')), [3, 2, 1, 4]);
   });
@@ -312,7 +304,7 @@ describe('servidor MCP remoto', () => {
       ...Array.from({ length: LISTINGS_PER_PAGE + 1 }, (_, index) => makeOpportunity({ id: index + 10 })),
       makeOpportunity({ id: 1, situacao: 'encerrada' }),
     ];
-    const { call } = await connect(t, makeSnapshot({ opportunities }));
+    const { call } = await connect(t, makeData({ opportunities }));
 
     const first = await call('listar_oportunidades');
     const second = await call('listar_oportunidades', { pagina: 2 });
@@ -328,7 +320,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test('ler devolve a ficha completa, o texto e o link e avisa quais ids não existem', async (t) => {
-    const { call } = await connect(t, makeSnapshot());
+    const { call } = await connect(t, makeData());
 
     const body = await call('ler_oportunidade', { ids: [1, 99] });
 
@@ -348,14 +340,14 @@ describe('servidor MCP remoto', () => {
       { tipo: 'edital', titulo: 'Edital 1', url: EDITAL_URL, texto_disponivel: true },
       { tipo: 'pagina', titulo: 'Página', url: 'https://example.com', texto_disponivel: false },
     ];
-    const snapshot = makeSnapshot({
+    const data = makeData({
       opportunities: [makeOpportunity({ fontes })],
       documents: [
         { documento_id: 8, oportunidade_id: 5, titulo: 'De outro post', url: EDITAL_URL, texto: 'x' },
         { documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: 'x' },
       ],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
 
     const [found] = (await call('ler_oportunidade', { ids: [1] })).oportunidades;
 
@@ -366,7 +358,7 @@ describe('servidor MCP remoto', () => {
     const older = Array.from({ length: MAX_PREVIOUS_EDITIONS + 1 }, (_, index) =>
       makeOpportunity({ id: 100 + index, publicada_em: `2024-01-${String(20 - index).padStart(2, '0')}` }),
     );
-    const snapshot = makeSnapshot({
+    const data = makeData({
       opportunities: [
         makeOpportunity({ id: 3, publicada_em: '2026-06-01' }),
         makeOpportunity({ id: 1 }),
@@ -374,7 +366,7 @@ describe('servidor MCP remoto', () => {
         ...older,
       ],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
 
     const [found] = (await call('ler_oportunidade', { ids: [1] })).oportunidades;
 
@@ -391,10 +383,10 @@ describe('servidor MCP remoto', () => {
   });
 
   test('publicação sem programa não tem edições anteriores', async (t) => {
-    const snapshot = makeSnapshot({
+    const data = makeData({
       opportunities: [makeUnprocessed(), makeUnprocessed({ id: 6, publicada_em: '2025-01-01' })],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
 
     const [found] = (await call('ler_oportunidade', { ids: [2] })).oportunidades;
 
@@ -402,7 +394,7 @@ describe('servidor MCP remoto', () => {
   });
 
   test(`ler recusa mais de ${MAX_IDS_PER_READ} ids por chamada`, async (t) => {
-    const { client } = await connect(t, makeSnapshot());
+    const { client } = await connect(t, makeData());
 
     const ids = Array.from({ length: MAX_IDS_PER_READ + 1 }, (_, index) => index + 1);
     const result = await client.callTool({ name: 'ler_oportunidade', arguments: { ids } });
@@ -413,10 +405,10 @@ describe('servidor MCP remoto', () => {
   test('ler_edital devolve o texto em partes cortadas em quebra de linha', async (t) => {
     const line = `${'a'.repeat(999)}\n`;
     const text = line.repeat(Math.ceil((DOCUMENT_PART_SIZE * 2.5) / line.length));
-    const snapshot = makeSnapshot({
+    const data = makeData({
       documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: text }],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
 
     const first = await call('ler_edital', { documento_id: 7 });
     const parts = [first.texto];
@@ -434,10 +426,10 @@ describe('servidor MCP remoto', () => {
 
   test('ler_edital corta no tamanho da parte quando não há quebra de linha', async (t) => {
     const text = 'a'.repeat(DOCUMENT_PART_SIZE + 1);
-    const snapshot = makeSnapshot({
+    const data = makeData({
       documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: text }],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
 
     const second = await call('ler_edital', { documento_id: 7, parte: 2 });
 
@@ -446,10 +438,10 @@ describe('servidor MCP remoto', () => {
   });
 
   test('ler_edital avisa quando o documento ou a parte não existe', async (t) => {
-    const snapshot = makeSnapshot({
+    const data = makeData({
       documents: [{ documento_id: 7, oportunidade_id: 1, titulo: 'Edital 1', url: EDITAL_URL, texto: 'curto' }],
     });
-    const { client } = await connect(t, snapshot);
+    const { client } = await connect(t, data);
 
     const unknown = await client.callTool({ name: 'ler_edital', arguments: { documento_id: 99 } });
     const beyond = await client.callTool({ name: 'ler_edital', arguments: { documento_id: 7, parte: 2 } });
@@ -459,17 +451,17 @@ describe('servidor MCP remoto', () => {
   });
 
   test('listar_universidades filtra por país, intercâmbio e busca sem acento nem caixa', async (t) => {
-    const snapshot = makeSnapshot({
+    const data = makeData({
       universities: [
         makeUniversity(),
         makeUniversity({ id: 2, instituicao: 'Université de Lyon', pais: 'FR', area: null, aceita_intercambio: false }),
       ],
     });
-    const { call } = await connect(t, snapshot);
+    const { call } = await connect(t, data);
     const idsFor = async (args: Record<string, unknown>) =>
       (await call('listar_universidades', args)).universidades.map((row: unknown[]) => row[0]);
 
-    assert.deepEqual(await idsFor({}), [1, 2]);
+    assert.deepEqual(await idsFor({}), [2, 1]);
     assert.deepEqual(await idsFor({ pais: 'FR' }), [2]);
     assert.deepEqual(await idsFor({ aceita_intercambio: true }), [1]);
     assert.deepEqual(await idsFor({ busca: 'ELETRICA' }), [1]);
@@ -480,7 +472,7 @@ describe('servidor MCP remoto', () => {
     const universities = Array.from({ length: UNIVERSITIES_PER_PAGE + 1 }, (_, index) =>
       makeUniversity({ id: index + 1, pais: index < 10 ? 'FR' : 'IT' }),
     );
-    const { call } = await connect(t, makeSnapshot({ universities }));
+    const { call } = await connect(t, makeData({ universities }));
 
     const small = await call('listar_universidades', { pais: 'FR' });
     const large = await call('listar_universidades');
@@ -498,11 +490,55 @@ describe('servidor MCP remoto', () => {
   });
 });
 
+describe('consultas diretas ao banco', () => {
+  test('uma mudança no banco aparece no pedido seguinte', async (t) => {
+    const { call } = await connect(t, makeData({ opportunities: [makeOpportunity()] }));
+    assert.equal((await call('listar_oportunidades')).total, 1);
+
+    await catalogWith(makeData());
+
+    assert.equal((await call('listar_oportunidades')).total, 2);
+  });
+
+  test('texto com SQL ou curingas na busca é só texto', async (t) => {
+    const { call } = await connect(t, makeData({ universities: [makeUniversity()] }));
+
+    for (const busca of ["' or 1=1 --", '%', "'; drop table universidades_ia; --"]) {
+      assert.equal((await call('listar_universidades', { busca })).total, 0);
+    }
+    assert.equal((await call('listar_universidades')).total, 1);
+  });
+
+  test('números enormes não quebram a consulta', async (t) => {
+    const { call } = await connect(t, makeData());
+
+    assert.deepEqual((await call('ler_oportunidade', { ids: [Number.MAX_SAFE_INTEGER] })).oportunidades, []);
+    assert.deepEqual((await call('listar_oportunidades', { pagina: Number.MAX_SAFE_INTEGER })).oportunidades, []);
+  });
+
+  test('uma falha do banco não revela detalhes', async (t) => {
+    const catalog = await catalogWith(makeData());
+    const logged = t.mock.method(console, 'error', () => {});
+    const failing = { ...catalog, read: () => Promise.reject(new Error('senha do banco')) };
+    const server = await createRemoteMcpServer(failing, API_ORIGIN);
+    const client = new Client({ name: 'teste', version: '1.0.0' });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    t.after(() => client.close());
+
+    const result = await client.callTool({ name: 'ler_oportunidade', arguments: { ids: [1] } });
+
+    assert.equal(result.isError, true);
+    assert.doesNotMatch(textOf(result), /senha/);
+    assert.equal(logged.mock.callCount(), 1);
+  });
+});
+
 describe('MCP remoto por HTTP', () => {
   async function serve(t: TestContext, options: Partial<Parameters<typeof createMcpHttpApp>[0]> = {}) {
-    const snapshot = makeSnapshot();
+    const catalog = await catalogWith(makeData());
     const app = createMcpHttpApp({
-      getSnapshot: async () => snapshot,
+      catalog,
       requestsPerMinute: 100,
       allowedHosts: ['localhost', '127.0.0.1'],
       ...options,
@@ -512,7 +548,7 @@ describe('MCP remoto por HTTP', () => {
     return new URL(`http://localhost:${(server.address() as AddressInfo).port}/mcp`);
   }
 
-  test('um cliente MCP de verdade conecta por HTTP e lê a cópia', async (t) => {
+  test('um cliente MCP de verdade conecta por HTTP e lê o banco', async (t) => {
     const url = await serve(t);
     const client = new Client({ name: 'teste-http', version: '1.0.0' });
     await client.connect(new StreamableHTTPClientTransport(url));
@@ -558,7 +594,7 @@ describe('ações do servidor MCP remoto', () => {
   const paramsOf = (link: string) => new URL(link).searchParams;
 
   test('salvar_na_agenda devolve o último dia e as etapas como eventos prontos', async (t) => {
-    const { call } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity({ prazo: '2027-01-10' })] }));
+    const { call } = await connect(t, makeData({ opportunities: [makeOpportunity({ prazo: '2027-01-10' })] }));
 
     const { eventos, arquivo_ics } = await call('salvar_na_agenda', {
       id: 1,
@@ -580,7 +616,7 @@ describe('ações do servidor MCP remoto', () => {
 
   test('salvar_na_agenda serve de lembrete para uma encerrada, sem o prazo que passou', async (t) => {
     const closed = makeOpportunity({ situacao: 'encerrada', prazo: '2026-05-01' });
-    const { call } = await connect(t, makeSnapshot({ opportunities: [closed] }));
+    const { call } = await connect(t, makeData({ opportunities: [closed] }));
 
     const reminder = { titulo: 'Ver se abriu', data: '2027-04-20' };
     const { eventos, arquivo_ics } = await call('salvar_na_agenda', { id: 1, etapas: [reminder] });
@@ -591,7 +627,7 @@ describe('ações do servidor MCP remoto', () => {
 
   test('salvar_na_agenda recusa quando não há nada a marcar, data que passou e id inexistente', async (t) => {
     const closed = makeOpportunity({ situacao: 'encerrada', prazo: '2026-05-01' });
-    const { client } = await connect(t, makeSnapshot({ opportunities: [closed] }));
+    const { client } = await connect(t, makeData({ opportunities: [closed] }));
     const result = (args: Record<string, unknown>) => client.callTool({ name: 'salvar_na_agenda', arguments: args });
 
     const refused = await Promise.all([
@@ -605,7 +641,7 @@ describe('ações do servidor MCP remoto', () => {
   });
 
   test('preparar_email usa só o contato da ficha e preserva acentos e quebras de linha', async (t) => {
-    const { call } = await connect(t, makeSnapshot());
+    const { call } = await connect(t, makeData());
 
     const email = await call('preparar_email', { id: 1, assunto: 'Dúvida & inscrição', corpo: 'Olá!\nTenho uma dúvida.' });
 
@@ -622,7 +658,7 @@ describe('ações do servidor MCP remoto', () => {
   });
 
   test('preparar_email sem contato na ficha indica o link oficial', async (t) => {
-    const { client } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity({ contato: null })] }));
+    const { client } = await connect(t, makeData({ opportunities: [makeOpportunity({ contato: null })] }));
 
     const result = await client.callTool({ name: 'preparar_email', arguments: { id: 1, assunto: 'Oi', corpo: 'Oi' } });
 
@@ -632,7 +668,7 @@ describe('ações do servidor MCP remoto', () => {
 
   test('acompanhar_prazos monta a agenda com os filtros e conta o que já está aberto', async (t) => {
     const france = makeOpportunity({ id: 3, paises: ['FR'] });
-    const { call } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity(), france] }));
+    const { call } = await connect(t, makeData({ opportunities: [makeOpportunity(), france] }));
 
     const agenda = await call('acompanhar_prazos', { pais: 'FR', com_bolsa: true });
 
@@ -646,7 +682,7 @@ describe('ações do servidor MCP remoto', () => {
     const editions = ['2025-04-22', '2026-04-29'].map((abre_em, index) =>
       makeOpportunity({ id: index + 1, abre_em, publicada_em: abre_em, prazo: null, situacao: 'encerrada' }),
     );
-    const { call } = await connect(t, makeSnapshot({ opportunities: editions }));
+    const { call } = await connect(t, makeData({ opportunities: editions }));
 
     const { oportunidades } = await call('ler_oportunidade', { ids: [2] });
 

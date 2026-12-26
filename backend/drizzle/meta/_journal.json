@@ -85,6 +85,13 @@
       "when": 1798240604601,
       "tag": "0011_acelera_view_do_ouro",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798250164144,
+      "tag": "0012_limita_consultas_leitura",
+      "breakpoints": true
     }
   ]
 }

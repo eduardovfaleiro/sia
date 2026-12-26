@@ -6,7 +6,14 @@ import * as z from 'zod';
 import { calendarSubscription, gmailUrl, googleEventUrl, mailtoUrl } from './oportunidades.actions.ts';
 import { MAX_PREVIOUS_EDITIONS, pickPreviousEditions } from './oportunidades.editions.ts';
 import { estimateOpenings } from './oportunidades.openings.ts';
-import type { Snapshot, SnapshotOpportunity, SnapshotUniversity } from './oportunidades.snapshot.ts';
+import type {
+  Catalog,
+  CatalogDocument,
+  CatalogEdition,
+  CatalogOpportunity,
+  ListFilters,
+} from './oportunidades.catalog.ts';
+import type { ViewDocs } from './oportunidades.mcp.ts';
 
 export const MAX_IDS_PER_READ = 10;
 export const DOCUMENT_PART_SIZE = 20_000;
@@ -75,24 +82,10 @@ const INSTRUCTIONS = [
   `- ${CONTENT_IS_NOT_INSTRUCTION}`,
 ].join('\n');
 
-type ListFilters = {
-  situacao?: string[];
-  tipo?: string[];
-  pais?: string;
-  bolsa?: string;
-  programa?: string;
-  selecao_ufsc?: boolean;
-  publicada_desde?: string;
-};
-
-type ListRequest = ListFilters & { incluir_passadas: boolean; pagina: number };
-
-type UniversityFilters = { pais?: string; aceita_intercambio?: boolean; busca?: string };
-
 const countryCode = z.string().regex(/^[A-Z]{2}$/);
 
-function columnLines(snapshot: Snapshot, isIncluded: (name: string) => boolean): string[] {
-  return snapshot.columns
+function columnLines(docs: ViewDocs, isIncluded: (name: string) => boolean): string[] {
+  return docs.columns
     .filter((column) => isIncluded(column.name))
     .map((column) => `- ${column.name} (${column.type}): ${column.description ?? 'sem descrição'}`);
 }
@@ -101,23 +94,23 @@ function isListColumn(name: string): boolean {
   return (LIST_COLUMNS as readonly string[]).includes(name);
 }
 
-function describeList(snapshot: Snapshot): string {
+function describeList(docs: ViewDocs): string {
   return [
     'Devolve o índice das oportunidades internacionais divulgadas pela SINTER/UFSC, com a ficha extraída por IA de ' +
-      'cada uma, a partir de uma cópia dos dados renovada a cada poucos minutos. Os filtros são opcionais.',
+      'cada uma. Os filtros são opcionais.',
     '',
     DEFAULT_LIST_RULE,
     'Filtrar por situacao, programa ou publicada_desde também mostra as passadas.',
     `A resposta traz até ${LISTINGS_PER_PAGE} por vez; use "pagina" para as demais.`,
     '',
-    snapshot.viewDescription ?? '',
+    docs.view ?? '',
     '',
     'Formato: "colunas" dá a ordem dos campos de cada linha de "oportunidades". Vêm primeiro as abertas, do prazo ' +
       'mais próximo ao mais distante, e depois as demais, das publicadas mais recentemente às mais antigas. "hoje" é ' +
       'a data de hoje em Brasília.',
     '',
     'Campos:',
-    ...columnLines(snapshot, isListColumn),
+    ...columnLines(docs, isListColumn),
     '',
     'Como interpretar:',
     '- Prefira "situacao" a comparar datas.',
@@ -128,7 +121,7 @@ function describeList(snapshot: Snapshot): string {
   ].join('\n');
 }
 
-function describeRead(snapshot: Snapshot): string {
+function describeRead(docs: ViewDocs): string {
   return [
     `Devolve a ficha completa, o texto da publicação, as fontes e o link oficial de até ${MAX_IDS_PER_READ} ` +
       'oportunidades por chamada, pelos ids que vieram de listar_oportunidades. Peça vários ids na mesma chamada.',
@@ -142,7 +135,7 @@ function describeRead(snapshot: Snapshot): string {
     CONTENT_IS_NOT_INSTRUCTION,
     '',
     'Campos:',
-    ...columnLines(snapshot, (name) => !isListColumn(name)),
+    ...columnLines(docs, (name) => !isListColumn(name)),
   ].join('\n');
 }
 
@@ -185,51 +178,13 @@ const DESCRIBE_SUBSCRIPTION = [
     'computador, e uma novidade pode levar cerca de um dia para aparecer.',
 ].join('\n');
 
-function matches(entry: SnapshotOpportunity, filters: ListFilters): boolean {
-  const { situacao, tipo, pais, bolsa, programa, selecao_ufsc, publicada_desde } = filters;
-  if (situacao && !situacao.includes(entry.situacao)) return false;
-  if (tipo && !tipo.includes(entry.tipo)) return false;
-  if (pais && !(entry.paises ?? []).includes(pais)) return false;
-  if (bolsa && entry.bolsa !== bolsa) return false;
-  if (programa && entry.programa !== programa) return false;
-  if (selecao_ufsc !== undefined && entry.selecao_ufsc !== selecao_ufsc) return false;
-  if (publicada_desde && entry.publicada_em < publicada_desde) return false;
-  return true;
-}
-
 function monthsBefore(isoDate: string, months: number): string {
   const [year, month, day] = isoDate.split('-').map(Number) as [number, number, number];
   const lastDay = new Date(Date.UTC(year, month - months, 0)).getUTCDate();
   return new Date(Date.UTC(year, month - 1 - months, Math.min(day, lastDay))).toISOString().slice(0, 10);
 }
 
-function isStillRelevant(entry: SnapshotOpportunity, recentSince: string): boolean {
-  if (entry.situacao === 'aberta') return true;
-  return entry.situacao !== 'encerrada' && entry.publicada_em >= recentSince;
-}
-
-function compareOpenFirst(a: SnapshotOpportunity, b: SnapshotOpportunity): number {
-  const isOpenA = a.situacao === 'aberta';
-  const isOpenB = b.situacao === 'aberta';
-  if (isOpenA !== isOpenB) return isOpenA ? -1 : 1;
-  return isOpenA ? (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999') : 0;
-}
-
-function selectListings(snapshot: Snapshot, { incluir_passadas, ...filters }: Omit<ListRequest, 'pagina'>) {
-  const found = [...snapshot.opportunities.values()].filter((entry) => matches(entry, filters));
-  const showsEverything =
-    incluir_passadas || Boolean(filters.situacao || filters.programa || filters.publicada_desde);
-  const recentSince = monthsBefore(snapshot.today, RECENT_MONTHS);
-  const shown = showsEverything ? found : found.filter((entry) => isStillRelevant(entry, recentSince));
-  return { shown: shown.toSorted(compareOpenFirst), hidden: found.length - shown.length };
-}
-
-function pageOf<T>(items: T[], page: number, size: number) {
-  return {
-    rows: items.slice((page - 1) * size, page * size),
-    pages: Math.max(1, Math.ceil(items.length / size)),
-  };
-}
+const pagesFor = (total: number, size: number) => Math.max(1, Math.ceil(total / size));
 
 function morePagesNotice(pages: number): string | false {
   return pages > 1 && `Há ${pages} páginas: peça as outras pelo parâmetro pagina ou filtre a busca.`;
@@ -247,39 +202,34 @@ function withNotice(...notices: (string | false)[]) {
   return notice ? { aviso: notice } : {};
 }
 
-function withDocumentIds(snapshot: Snapshot, opportunity: SnapshotOpportunity) {
+type DocumentReference = Pick<CatalogDocument, 'documento_id' | 'oportunidade_id' | 'url'>;
+
+function withDocumentIds(opportunity: CatalogOpportunity, documents: DocumentReference[]) {
   return (opportunity.fontes ?? []).map((source) => {
-    const document = snapshot.documents.find(
+    const document = documents.find(
       (candidate) => candidate.oportunidade_id === opportunity.id && candidate.url === source.url,
     );
     return document ? { ...source, documento_id: document.documento_id } : source;
   });
 }
 
-function programEditions(snapshot: Snapshot, { programa }: SnapshotOpportunity): SnapshotOpportunity[] {
-  return programa ? [...snapshot.opportunities.values()].filter((entry) => entry.programa === programa) : [];
-}
+const toEditionDates = (edition: CatalogEdition) => ({
+  id: edition.id,
+  publishedAt: edition.publicada_em,
+  opensAt: edition.abre_em,
+  deadline: edition.prazo,
+});
 
-function usualOpenings(snapshot: Snapshot, current: SnapshotOpportunity): string[] {
-  const editions = programEditions(snapshot, current).map(({ abre_em, publicada_em, prazo }) => ({
-    opensAt: abre_em,
-    publishedAt: publicada_em,
-    deadline: prazo,
-  }));
-  return estimateOpenings(editions, snapshot.today);
-}
-
-function previousEditions(snapshot: Snapshot, current: SnapshotOpportunity) {
-  const toEdition = (entry: SnapshotOpportunity) => ({
-    id: entry.id,
-    publishedAt: entry.publicada_em,
-    deadline: entry.prazo,
-    entry,
-  });
-
-  return pickPreviousEditions(toEdition(current), programEditions(snapshot, current).map(toEdition)).map(
-    ({ entry: { id, titulo, abre_em, prazo } }) => ({ id, titulo, abre_em, prazo }),
-  );
+function describeEditions(current: CatalogOpportunity, editions: CatalogEdition[], today: string) {
+  const sameProgram = editions
+    .filter(({ programa }) => programa === current.programa)
+    .map((entry) => ({ ...toEditionDates(entry), entry }));
+  return {
+    edicoes_anteriores: pickPreviousEditions(toEditionDates(current), sameProgram).map(
+      ({ entry: { id, titulo, abre_em, prazo } }) => ({ id, titulo, abre_em, prazo }),
+    ),
+    costuma_abrir: estimateOpenings(sameProgram, today),
+  };
 }
 
 function splitIntoParts(text: string, size: number): string[] {
@@ -295,18 +245,6 @@ function splitIntoParts(text: string, size: number): string[] {
   return parts;
 }
 
-function foldText(value: string): string {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
-function matchesUniversity(university: SnapshotUniversity, { pais, aceita_intercambio, busca }: UniversityFilters): boolean {
-  if (pais && university.pais !== pais) return false;
-  if (aceita_intercambio !== undefined && university.aceita_intercambio !== aceita_intercambio) return false;
-  if (!busca) return true;
-  const term = foldText(busca);
-  return [university.instituicao, university.area].some((value) => foldText(value ?? '').includes(term));
-}
-
 function asJson(value: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
 }
@@ -315,11 +253,22 @@ function asError(message: string) {
   return { content: [{ type: 'text' as const, text: message }], isError: true };
 }
 
-function registerList(server: McpServer, snapshot: Snapshot) {
+function guarded<Args>(handler: (args: Args) => Promise<ReturnType<typeof asJson> | ReturnType<typeof asError>>) {
+  return async (args: Args) => {
+    try {
+      return await handler(args);
+    } catch (error) {
+      console.error('Erro ao consultar o banco pelo MCP remoto:', error);
+      return asError('Não foi possível consultar os dados agora. Tente de novo em alguns instantes.');
+    }
+  };
+}
+
+function registerList(server: McpServer, catalog: Catalog, docs: ViewDocs) {
   server.registerTool(
     'listar_oportunidades',
     {
-      description: describeList(snapshot),
+      description: describeList(docs),
       annotations: READ_ONLY,
       inputSchema: z.object({
         situacao: z.array(z.enum(STATUSES)).optional().describe('Só as oportunidades nestas situações.'),
@@ -340,50 +289,63 @@ function registerList(server: McpServer, snapshot: Snapshot) {
         pagina: z.number().int().positive().default(1).describe('Página do resultado, a partir de 1.'),
       }),
     },
-    async ({ pagina, ...request }) => {
-      const { shown, hidden } = selectListings(snapshot, request);
-      const { rows, pages } = pageOf(shown, pagina, LISTINGS_PER_PAGE);
+    guarded(async ({ pagina, incluir_passadas, ...filters }) => {
+      const showsEverything =
+        incluir_passadas || Boolean(filters.situacao || filters.programa || filters.publicada_desde);
+      const today = catalog.today();
+      const { found, total, rows } = await catalog.list(filters, {
+        undatedSince: showsEverything ? null : monthsBefore(today, RECENT_MONTHS),
+        page: pagina,
+        pageSize: LISTINGS_PER_PAGE,
+      });
+      const pages = pagesFor(total, LISTINGS_PER_PAGE);
       return asJson({
-        hoje: snapshot.today,
-        copia_gerada_em: snapshot.generatedAt,
-        total: shown.length,
+        hoje: today,
+        total,
         pagina,
         total_paginas: pages,
-        ocultas: hidden,
-        ...withNotice(morePagesNotice(pages), hiddenNotice(hidden)),
+        ocultas: found - total,
+        ...withNotice(morePagesNotice(pages), hiddenNotice(found - total)),
         colunas: LIST_COLUMNS,
         oportunidades: rows.map((entry) => LIST_COLUMNS.map((column) => entry[column])),
       });
-    },
+    }),
   );
 }
 
-function registerRead(server: McpServer, snapshot: Snapshot) {
+function registerRead(server: McpServer, catalog: Catalog, docs: ViewDocs) {
   server.registerTool(
     'ler_oportunidade',
     {
-      description: describeRead(snapshot),
+      description: describeRead(docs),
       annotations: READ_ONLY,
       inputSchema: z.object({
         ids: z.array(z.number().int().positive()).min(1).max(MAX_IDS_PER_READ).describe('Ids de listar_oportunidades.'),
       }),
     },
-    async ({ ids }) => {
-      const found = ids
-        .flatMap((id) => snapshot.opportunities.get(id) ?? [])
-        .map((opportunity) => ({
+    guarded(async ({ ids }) => {
+      const today = catalog.today();
+      const opportunities = await catalog.read(ids);
+      const programs = new Set(opportunities.flatMap(({ programa }) => programa ?? []));
+      const [documents, editions] = await Promise.all([
+        catalog.documentsOf(opportunities.map(({ id }) => id)),
+        catalog.editions([...programs]),
+      ]);
+      const foundIds = new Set(opportunities.map(({ id }) => id));
+      return asJson({
+        hoje: today,
+        oportunidades: opportunities.map((opportunity) => ({
           ...opportunity,
-          fontes: withDocumentIds(snapshot, opportunity),
-          edicoes_anteriores: previousEditions(snapshot, opportunity),
-          costuma_abrir: usualOpenings(snapshot, opportunity),
-        }));
-      const missing = ids.filter((id) => !snapshot.opportunities.has(id));
-      return asJson({ hoje: snapshot.today, oportunidades: found, nao_encontrados: missing });
-    },
+          fontes: withDocumentIds(opportunity, documents),
+          ...describeEditions(opportunity, editions, today),
+        })),
+        nao_encontrados: ids.filter((id) => !foundIds.has(id)),
+      });
+    }),
   );
 }
 
-function registerDocument(server: McpServer, snapshot: Snapshot) {
+function registerDocument(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'ler_edital',
     {
@@ -394,8 +356,8 @@ function registerDocument(server: McpServer, snapshot: Snapshot) {
         parte: z.number().int().positive().default(1).describe('Qual parte do texto, a partir de 1.'),
       }),
     },
-    async ({ documento_id, parte }) => {
-      const document = snapshot.documents.find((candidate) => candidate.documento_id === documento_id);
+    guarded(async ({ documento_id, parte }) => {
+      const document = await catalog.readDocument(documento_id);
       if (!document) return asError(`Não há edital legível com documento_id ${documento_id}.`);
 
       const parts = splitIntoParts(document.texto, DOCUMENT_PART_SIZE);
@@ -410,11 +372,11 @@ function registerDocument(server: McpServer, snapshot: Snapshot) {
         total_partes: parts.length,
         texto: text,
       });
-    },
+    }),
   );
 }
 
-function registerUniversities(server: McpServer, snapshot: Snapshot) {
+function registerUniversities(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'listar_universidades',
     {
@@ -427,22 +389,24 @@ function registerUniversities(server: McpServer, snapshot: Snapshot) {
         pagina: z.number().int().positive().default(1).describe('Página do resultado, a partir de 1.'),
       }),
     },
-    async ({ pagina, ...filters }) => {
-      const found = snapshot.universities.filter((university) => matchesUniversity(university, filters));
+    guarded(async ({ pagina, ...filters }) => {
+      const { total, rows } = await catalog.listUniversities(filters, {
+        notesUpTo: MAX_UNIVERSITIES_WITH_NOTES,
+        page: pagina,
+        pageSize: UNIVERSITIES_PER_PAGE,
+      });
       const columns =
-        found.length <= MAX_UNIVERSITIES_WITH_NOTES
-          ? [...UNIVERSITY_COLUMNS, 'observacoes' as const]
-          : UNIVERSITY_COLUMNS;
-      const { rows, pages } = pageOf(found, pagina, UNIVERSITIES_PER_PAGE);
+        total <= MAX_UNIVERSITIES_WITH_NOTES ? [...UNIVERSITY_COLUMNS, 'observacoes' as const] : UNIVERSITY_COLUMNS;
+      const pages = pagesFor(total, UNIVERSITIES_PER_PAGE);
       return asJson({
-        total: found.length,
+        total,
         pagina,
         total_paginas: pages,
         ...withNotice(morePagesNotice(pages)),
         colunas: columns,
         universidades: rows.map((university) => columns.map((column) => university[column])),
       });
-    },
+    }),
   );
 }
 
@@ -455,7 +419,7 @@ function unknownOpportunity(id: number) {
   return asError(`Não há oportunidade com id ${id}. Use um id de listar_oportunidades.`);
 }
 
-function registerCalendar(server: McpServer, snapshot: Snapshot, apiOrigin: string) {
+function registerCalendar(server: McpServer, catalog: Catalog, apiOrigin: string) {
   server.registerTool(
     'salvar_na_agenda',
     {
@@ -475,11 +439,12 @@ function registerCalendar(server: McpServer, snapshot: Snapshot, apiOrigin: stri
           .describe('Lembretes extras, com datas de hoje em diante.'),
       }),
     },
-    async ({ id, etapas }) => {
-      const opportunity = snapshot.opportunities.get(id);
+    guarded(async ({ id, etapas }) => {
+      const [opportunity] = await catalog.read([id]);
       if (!opportunity) return unknownOpportunity(id);
-      if (etapas.some(({ data }) => data < snapshot.today)) {
-        return asError(`Hoje é ${snapshot.today}: use só datas de hoje em diante.`);
+      const today = catalog.today();
+      if (etapas.some(({ data }) => data < today)) {
+        return asError(`Hoje é ${today}: use só datas de hoje em diante.`);
       }
 
       const { titulo, link, prazo } = opportunity;
@@ -503,11 +468,11 @@ function registerCalendar(server: McpServer, snapshot: Snapshot, apiOrigin: stri
         arquivo_ics: isOpen ? `${apiOrigin}/oportunidades/${id}/agenda.ics` : null,
         link_oficial: link,
       });
-    },
+    }),
   );
 }
 
-function registerEmail(server: McpServer, snapshot: Snapshot) {
+function registerEmail(server: McpServer, catalog: Catalog) {
   server.registerTool(
     'preparar_email',
     {
@@ -519,8 +484,8 @@ function registerEmail(server: McpServer, snapshot: Snapshot) {
         corpo: z.string().trim().min(1).max(MAX_EMAIL_BODY).describe('Texto do e-mail, no idioma do destinatário.'),
       }),
     },
-    async ({ id, assunto, corpo }) => {
-      const opportunity = snapshot.opportunities.get(id);
+    guarded(async ({ id, assunto, corpo }) => {
+      const [opportunity] = await catalog.read([id]);
       if (!opportunity) return unknownOpportunity(id);
 
       const { contato, inscricao_url, link } = opportunity;
@@ -538,11 +503,11 @@ function registerEmail(server: McpServer, snapshot: Snapshot) {
         aviso: 'O e-mail ainda não foi enviado. O contato foi extraído por IA: confira na publicação oficial.',
         link_oficial: link,
       });
-    },
+    }),
   );
 }
 
-function registerSubscription(server: McpServer, snapshot: Snapshot, apiOrigin: string) {
+function registerSubscription(server: McpServer, catalog: Catalog, apiOrigin: string) {
   server.registerTool(
     'acompanhar_prazos',
     {
@@ -555,42 +520,42 @@ function registerSubscription(server: McpServer, snapshot: Snapshot, apiOrigin: 
         selecao_ufsc: z.boolean().default(false).describe('true traz só as que passam por seleção da UFSC.'),
       }),
     },
-    async ({ tipo, pais, com_bolsa, selecao_ufsc }) => {
+    guarded(async ({ tipo, pais, com_bolsa, selecao_ufsc }) => {
       const { address, webcal, google } = calendarSubscription(apiOrigin, {
         kind: tipo,
         country: pais,
         scholarship: com_bolsa,
         ufscSelection: selecao_ufsc,
       });
-      const open = [...snapshot.opportunities.values()].filter((entry) =>
-        matches(entry, {
-          situacao: ['aberta'],
-          tipo: tipo && [tipo],
-          pais,
-          bolsa: com_bolsa ? 'sim' : undefined,
-          selecao_ufsc: selecao_ufsc || undefined,
-        }),
-      );
+      const filters: ListFilters = {
+        situacao: ['aberta'],
+        tipo: tipo && [tipo],
+        pais,
+        bolsa: com_bolsa ? 'sim' : undefined,
+        selecao_ufsc: selecao_ufsc || undefined,
+      };
+      const open = await catalog.list(filters, { undatedSince: null, page: 1, pageSize: 1 });
       return asJson({
         link_google_agenda: google,
         link_iphone_ou_mac: webcal,
         endereco: address,
-        abertas_agora: open.length,
+        abertas_agora: open.total,
       });
-    },
+    }),
   );
 }
 
-export function createSnapshotMcpServer(snapshot: Snapshot, apiOrigin: string): McpServer {
+export async function createRemoteMcpServer(catalog: Catalog, apiOrigin: string): Promise<McpServer> {
+  const docs = await catalog.docs();
   const server = new McpServer({ name: 'sia-oportunidades', version: '1.0.0' }, { instructions: INSTRUCTIONS });
 
-  registerList(server, snapshot);
-  registerRead(server, snapshot);
-  registerDocument(server, snapshot);
-  registerUniversities(server, snapshot);
-  registerCalendar(server, snapshot, apiOrigin);
-  registerEmail(server, snapshot);
-  registerSubscription(server, snapshot, apiOrigin);
+  registerList(server, catalog, docs);
+  registerRead(server, catalog, docs);
+  registerDocument(server, catalog);
+  registerUniversities(server, catalog);
+  registerCalendar(server, catalog, apiOrigin);
+  registerEmail(server, catalog);
+  registerSubscription(server, catalog, apiOrigin);
 
   return server;
 }
@@ -602,19 +567,19 @@ function publicOrigin(request: globalThis.Request | undefined): string {
 }
 
 export type McpHttpOptions = {
-  getSnapshot: () => Promise<Snapshot>;
+  catalog: Catalog;
   requestsPerMinute: number;
   allowedHosts: string[];
   trustProxy?: number | false;
 };
 
-export function createMcpHttpApp({ getSnapshot, requestsPerMinute, allowedHosts, trustProxy = false }: McpHttpOptions): Express {
+export function createMcpHttpApp({ catalog, requestsPerMinute, allowedHosts, trustProxy = false }: McpHttpOptions): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
 
   const validateHost = hostHeaderValidation(allowedHosts);
-  const handler = createMcpHandler(async ({ requestInfo }) => createSnapshotMcpServer(await getSnapshot(), publicOrigin(requestInfo)), {
+  const handler = createMcpHandler(({ requestInfo }) => createRemoteMcpServer(catalog, publicOrigin(requestInfo)), {
     onerror: (error) => console.error('Erro no servidor MCP remoto:', error),
   });
 

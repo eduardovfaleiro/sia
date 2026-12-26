@@ -271,10 +271,11 @@ sem `DATABASE_URL`. Os testes usam o `READONLY_DATABASE_URL` do `.env.test` e o 
 O **MCP remoto** (`oportunidades.mcp-remote.ts`, montado por `src/remote-mcp.ts`) é o que o público conecta, pela
 página `/conectar-ia`. Ele roda **dentro da API, em `/mcp`** (`src/app.ts`, o mesmo Express que a Vercel publica pelo
 `export default`). A checagem de Host e o rate limit valem só para `/mcp`, e ele é montado antes do `express.json()`,
-que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada
-no primeiro pedido e
-reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
-banco. Sete ferramentas. Quatro leem: `listar_oportunidades` (o índice
+que consumiria o corpo do pedido. Ele **não aceita SQL de fora**: cada ferramenta tem a
+sua consulta fixa e parametrizada (`oportunidades.catalog.ts`) sobre as views do ouro, com o `sia_leitura`, num pool
+próprio de 3 conexões. Não há cópia dos dados em memória, só dos comentários das colunas. O papel tem no banco
+`statement_timeout` de 5 s e transações só de leitura (migration 0012). Uma falha do banco vira uma mensagem genérica, e
+o erro real vai para o log. Sete ferramentas. Quatro leem: `listar_oportunidades` (o índice
 em tabela compacta, `colunas` + linhas, sem link e sem texto, com filtros opcionais, 100 por página; por padrão só as
 abertas e as sem prazo publicadas há no máximo 6 meses, a regra do "Em aberto" do site, com as demais contadas em
 `ocultas` e visíveis com `incluir_passadas`), `ler_oportunidade` (ficha, texto,
