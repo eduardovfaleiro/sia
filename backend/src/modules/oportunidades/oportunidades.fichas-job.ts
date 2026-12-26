@@ -60,6 +60,8 @@ export async function runExtraction({ client, model, limit, concurrency, ids }: 
     addUsage(usage, extraction.usage);
     const { id, rawHash, sourcesHash } = publication;
     await saveFicha(id, extraction.ficha, { model, version: FICHA_VERSION, rawHash, sourcesHash });
+    const { publicationKind, kind, audience } = extraction.ficha;
+    console.log(`Ficha da publicação ${id}: ${publicationKind}, ${kind ?? 'sem tipo'}, público: ${audience.join(', ') || 'não informado'}`);
   };
 
   const worker = async () => {
