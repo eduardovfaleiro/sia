@@ -1,5 +1,7 @@
 import { feedbackHref } from "@/shared/feedback";
-import { Band, Cluster, Container, Text, TextLink } from "@/shared/ui";
+import { Band, Cluster, Container, Text, TextLink, VisuallyHidden } from "@/shared/ui";
+
+const INSTAGRAM_URL = "https://www.instagram.com/sia.ufsc/";
 
 export function SiteFooter() {
   const feedbackUrl = feedbackHref("Site em geral");
@@ -19,6 +21,12 @@ export function SiteFooter() {
             </TextLink>
           </Text>
           <Cluster gap="md">
+            <Text size="caption">
+              <TextLink href={INSTAGRAM_URL} external>
+                <VisuallyHidden>Instagram: </VisuallyHidden>
+                @sia.ufsc
+              </TextLink>
+            </Text>
             {feedbackUrl && (
               <Text size="caption">
                 <TextLink href={feedbackUrl} external>

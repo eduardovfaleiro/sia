@@ -28,7 +28,7 @@ export function Tabs({ label, tabs, layout = "grid" }: TabsProps) {
               scroll={false}
               aria-current={tab.current ? "page" : undefined}
               className={cx(
-                "flex min-h-11 w-full rounded-control items-center justify-center gap-2 py-1 text-center text-caption font-bold no-underline select-none sm:px-4",
+                "flex min-h-11 w-full rounded-control items-center justify-center gap-2 py-1 text-center text-caption font-bold no-underline select-none sm:px-3",
                 row ? "px-1 whitespace-nowrap" : "px-2 label-case",
                 tab.current ? "bg-ink text-surface edge-thin" : "bg-surface text-ink-muted edge-thin hover:text-ink",
               )}

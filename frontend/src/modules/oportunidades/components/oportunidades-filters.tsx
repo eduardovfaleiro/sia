@@ -13,13 +13,7 @@ import {
   type FilterMenuOption,
 } from "@/shared/ui";
 import { countryName } from "../oportunidades.format";
-import {
-  kindFilterLabels,
-  languageLabels,
-  shortKindLabels,
-  statusFilterLabels,
-  UNPROCESSED_EXPLANATION,
-} from "../oportunidades.labels";
+import { languageLabels, shortKindLabels, statusFilterLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
 import { filtersForKind, hrefFor, KIND_FILTERS, KINDS, STATUS_FILTERS } from "../oportunidades.search-params";
 import type { OportunidadesFilterOptions, OportunidadesFilters as Filters } from "../oportunidades.types";
 
@@ -126,7 +120,7 @@ export function OportunidadesFilters({ filters, options, total }: OportunidadesF
   }));
   const tabs = visibleKinds(filters.kind, options).map((kind) => ({
     href: hrefFor(filtersForKind(filters, kind)),
-    label: kindFilterLabels[kind],
+    label: shortKindLabels[kind],
     count: kind === "tudo" ? totalOf(options) : options?.kinds[kind],
     current: kind === filters.kind,
   }));
