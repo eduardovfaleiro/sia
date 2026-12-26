@@ -137,7 +137,7 @@ const SYSTEM_PROMPT = [
   '- deadlineEvidence: trecho copiado literalmente da fonte que cita o dia do deadline; null se deadline for null.',
   '- countries: lista de códigos ISO 3166-1 alfa-2 dos países onde a oportunidade acontece, sem repetição. Atividade online: o país da instituição que oferece (Brasil é BR).',
   `- scholarship: ${SCHOLARSHIP_VALUES.join(' | ')}. sim: quem participa recebe algum apoio (bolsa, auxílio, passagens, hospedagem, refeições ou isenção de taxas), mesmo que pague outros custos. nao: a participação é paga, mesmo com desconto. Curso online ou de idiomas apenas gratuito e prêmio não são bolsa: nao_informado.`,
-  `- audience: lista de ${AUDIENCE_VALUES.join(' | ')}.`,
+  `- audience: lista de ${AUDIENCE_VALUES.join(' | ')}. Quem pode se inscrever. "Estudantes" sem nível: graduacao e pos_graduacao. Aberto a qualquer pessoa: os quatro. Servidores, profissionais, empresas, recém-formados: outros. Nada dito: lista vazia.`,
   `- languages: lista de ${LANGUAGE_VALUES.join(' | ')}. Idiomas ensinados ou certificados; só quando kind é cursos_descontos, senão [].`,
   '- online: true só se a atividade é toda à distância. Híbrido ou não dito: false.',
   '- summary: uma frase em português, sempre preenchida. Nunca copie nomes de estudantes, aqui nem em outro campo.',
