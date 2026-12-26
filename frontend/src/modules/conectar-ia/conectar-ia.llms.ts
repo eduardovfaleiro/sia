@@ -6,7 +6,7 @@ export async function llmsText(): Promise<string> {
   const siteUrl = await readPublicUrl();
   const mcpUrl = await readMcpPublicUrl();
 
-  return `# SIA · Oportunidades internacionais da UFSC
+  return `# Sia · Oportunidades internacionais da UFSC
 
 > Intercâmbios, bolsas, cursos, descontos, eventos internacionais e auxílios para estudantes de graduação da Universidade Federal de Santa Catarina (UFSC), reunidos das publicações da SINTER, com prazo, requisitos, bolsa e texto dos editais. Gratuito e atualizado todo dia.
 

@@ -6,8 +6,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "SIA · Oportunidades internacionais da UFSC",
-    template: "%s · SIA",
+    default: "Sia · Oportunidades internacionais da UFSC",
+    template: "%s · Sia",
   },
   description: "Oportunidades internacionais de graduação publicadas pela SINTER/UFSC, com consulta por IA.",
 };

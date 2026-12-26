@@ -1,5 +1,5 @@
 export function pageForAi(siteUrl: string, oportunidades: string): string {
-  return `# SIA · Oportunidades internacionais da UFSC, em texto para IAs
+  return `# Sia · Oportunidades internacionais da UFSC, em texto para IAs
 
 Esta página reúne as oportunidades internacionais em aberto para a graduação da UFSC. É um projeto independente, sem vínculo oficial com a universidade. Os dados foram organizados por IA e podem ter erros: vale o que está na publicação oficial, ligada em cada item.
 
