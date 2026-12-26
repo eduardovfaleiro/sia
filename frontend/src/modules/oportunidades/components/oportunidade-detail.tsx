@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { feedbackHref } from "@/shared/feedback";
-import { Heading, Stack, Text, TextLink } from "@/shared/ui";
+import { ButtonLink, Heading, Notice, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchOportunidade } from "../oportunidades.api";
 import { kindLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
 import { parseOportunidadeId } from "../oportunidades.route-id";
@@ -43,26 +43,26 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
         {oportunidade.summary && <Text size="lead">{oportunidade.summary}</Text>}
       </Stack>
       <FactsSection oportunidade={oportunidade} />
+      <Notice tone="caution" title="Confira antes de se inscrever">
+        <Stack gap="sm" align="start">
+          <Text>
+            {oportunidade.kind === "nao_processadas"
+              ? UNPROCESSED_EXPLANATION
+              : "Estes dados foram organizados por IA e podem ter erros. Valem os da publicação oficial."}
+          </Text>
+          {feedbackUrl && (
+            <ButtonLink href={feedbackUrl} tone="secondary" size="sm" external>
+              Viu algo errado? Avise
+            </ButtonLink>
+          )}
+        </Stack>
+      </Notice>
       <BenefitsSection {...oportunidade} />
       <EligibilitySection {...oportunidade} />
       <ScheduleSection {...oportunidade} />
       <ApplicationSection {...oportunidade} />
       <OportunidadeDocuments oportunidade={oportunidade} />
       <EditionsSection {...oportunidade} />
-      <Stack gap="sm">
-        <Text size="caption" tone="muted">
-          {oportunidade.kind === "nao_processadas"
-            ? UNPROCESSED_EXPLANATION
-            : "Estes dados foram organizados por IA e podem ter erros. Valem os da publicação oficial."}
-        </Text>
-        {feedbackUrl && (
-          <Text>
-            <TextLink href={feedbackUrl} external>
-              Algo errado aqui? Avise
-            </TextLink>
-          </Text>
-        )}
-      </Stack>
     </Stack>
   );
 }

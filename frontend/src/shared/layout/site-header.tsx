@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { feedbackHref } from "@/shared/feedback";
 import { Band, ButtonLink, Cluster, Container, Text, VisuallyHidden } from "@/shared/ui";
 import { SiteLogo } from "./site-logo";
 
 export function SiteHeader() {
+  const feedbackUrl = feedbackHref("Site em geral");
+
   return (
     <Band as="header" tone="accent">
       <Container>
@@ -26,6 +29,13 @@ export function SiteHeader() {
                   Conectar com IA
                 </ButtonLink>
               </li>
+              {feedbackUrl && (
+                <li>
+                  <ButtonLink href={feedbackUrl} tone="secondary" size="sm" external>
+                    Dar feedback
+                  </ButtonLink>
+                </li>
+              )}
             </Cluster>
           </nav>
         </Cluster>
