@@ -110,7 +110,8 @@ export async function OportunidadesList({ searchParams }: { searchParams: Search
       {panel}
       <Cluster justify="between" gap="sm">
         <Text size="caption" font="mono" label>
-          {total} {total === 1 ? "oportunidade" : "oportunidades"} · página {result.data.page} de {totalPages}
+          {total} {total === 1 ? "oportunidade" : "oportunidades"}
+          {totalPages > 1 && ` · página ${result.data.page} de ${totalPages}`}
         </Text>
         {hasActiveFilters(filters) && <TextLink href={hrefFor(clearFilters(filters))}>Limpar filtros</TextLink>}
       </Cluster>

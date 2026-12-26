@@ -1,16 +1,8 @@
-import { ButtonLink, Grid, Heading, Stack, Text } from "@/shared/ui";
+import { ButtonLink, Cluster, Heading, Stack, Text } from "@/shared/ui";
 
 const CONNECTIONS = [
-  {
-    href: "/conectar-ia",
-    label: "Conectar com IA",
-    benefit: "Ache a bolsa, salve o prazo e prepare o e-mail de inscrição, tudo numa conversa.",
-  },
-  {
-    href: "/conectar-agenda",
-    label: "Conectar com agenda",
-    benefit: "Os prazos entram sozinhos no seu calendário, com aviso uma semana antes.",
-  },
+  { href: "/conectar-ia", label: "Conectar com IA" },
+  { href: "/conectar-agenda", label: "Conectar com agenda" },
 ];
 
 export function OportunidadesIntro() {
@@ -20,18 +12,13 @@ export function OportunidadesIntro() {
       <Text size="lead">
         Intercâmbios, bolsas e programas para estudantes de graduação da UFSC, publicados pela SINTER.
       </Text>
-      <Grid columns={2} gap="lg">
-        {CONNECTIONS.map(({ href, label, benefit }) => (
-          <Stack key={href} gap="md" align="start">
-            <ButtonLink href={href} size="lg">
-              {label}
-            </ButtonLink>
-            <Text size="caption" tone="muted">
-              {benefit}
-            </Text>
-          </Stack>
+      <Cluster gap="md">
+        {CONNECTIONS.map(({ href, label }) => (
+          <ButtonLink key={href} href={href} size="lg">
+            {label}
+          </ButtonLink>
         ))}
-      </Grid>
+      </Cluster>
     </Stack>
   );
 }

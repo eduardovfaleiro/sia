@@ -11,7 +11,6 @@ import {
   ChatWindow,
   Cluster,
   Stack,
-  Text,
 } from "@/shared/ui";
 import { chatDemos } from "../conectar-ia.demos";
 import { scheduleSteps, typedDraft, visibleLineCount, type TimedStep } from "../conectar-ia.timeline";
@@ -117,16 +116,13 @@ export function ChatDemo() {
             <ChatStepView key={`${demo.id}-${index}`} step={step} elapsed={elapsed} />
           ))}
         </ChatWindow>
-        <Cluster justify="between" gap="md">
-          <Text size="caption" tone="muted">
-            Simulação com dados do SIA de dezembro de 2026. A resposta da sua IA pode variar.
-          </Text>
-          {!reducedMotion && (
+        {!reducedMotion && (
+          <div>
             <Button size="sm" tone="secondary" onClick={() => (finished ? play(demo) : setPlayedMs(duration))}>
               {finished ? "Ver de novo" : "Pular animação"}
             </Button>
-          )}
-        </Cluster>
+          </div>
+        )}
       </Stack>
     </div>
   );

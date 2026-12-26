@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Box, CodeBlock, Heading, Notice, Stack, Text } from "@/shared/ui";
+import { Box, CodeBlock, Heading, Stack, Text } from "@/shared/ui";
 import { ChatDemo } from "./chat-demo";
 import { ConnectSection } from "./connect-section";
 import { QuickStart } from "./quick-start";
@@ -26,7 +26,6 @@ export function ConectarIaGuide() {
           <Heading level={2} id="comece-agora">
             Comece agora, sem instalar nada
           </Heading>
-          <Text>Mande esta mensagem para a sua IA. Ela lê as oportunidades abertas e já começa a ajudar.</Text>
           <Suspense fallback={<CodeBlock>Carregando mensagem…</CodeBlock>}>
             <QuickStart />
           </Suspense>
@@ -34,13 +33,6 @@ export function ConectarIaGuide() {
       </Box>
 
       <ConnectSection />
-
-      <Notice title="Antes de confiar na resposta">
-        <Text size="caption">
-          Os dados vêm dos sites da SINTER/UFSC. Prazo, países, bolsa e público foram extraídos por IA e podem estar
-          errados. A fonte é sempre o link da UFSC: peça à IA para citá-lo e confira.
-        </Text>
-      </Notice>
     </Stack>
   );
 }
