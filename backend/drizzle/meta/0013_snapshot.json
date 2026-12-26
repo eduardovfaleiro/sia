@@ -1,0 +1,1370 @@
+{
+  "id": "44b45ca0-4d41-4771-8d6a-40c267b55461",
+  "prevId": "26c833a2-fbf8-4766-9f0e-de6ceda093ae",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.oportunidades_instagram": {
+      "name": "oportunidades_instagram",
+      "schema": "",
+      "columns": {
+        "oportunidade_id": {
+          "name": "oportunidade_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "situacao_instagram",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iniciada_em": {
+          "name": "iniciada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "publicada_em": {
+          "name": "publicada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "midia_id": {
+          "name": "midia_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_instagram_oportunidade_id_oportunidades_bruto_id_fk": {
+          "name": "oportunidades_instagram_oportunidade_id_oportunidades_bruto_id_fk",
+          "tableFrom": "oportunidades_instagram",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "oportunidade_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "publicada_com_midia": {
+          "name": "publicada_com_midia",
+          "value": "(\"oportunidades_instagram\".\"situacao\" = 'publicada') = (\"oportunidades_instagram\".\"midia_id\" is not null)"
+        },
+        "publicada_com_data": {
+          "name": "publicada_com_data",
+          "value": "(\"oportunidades_instagram\".\"situacao\" = 'publicada') = (\"oportunidades_instagram\".\"publicada_em\" is not null)"
+        },
+        "erro_somente_em_falha": {
+          "name": "erro_somente_em_falha",
+          "value": "(\"oportunidades_instagram\".\"situacao\" = 'falha') = (\"oportunidades_instagram\".\"erro\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades": {
+      "name": "oportunidades",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publicada_em": {
+          "name": "publicada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modificada_em": {
+          "name": "modificada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conteudo_html": {
+          "name": "conteudo_html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conteudo_texto": {
+          "name": "conteudo_texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "removida_em": {
+          "name": "removida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "eh_resultado": {
+          "name": "eh_resultado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "principal_id": {
+          "name": "principal_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_id_oportunidades_bruto_id_fk": {
+          "name": "oportunidades_id_oportunidades_bruto_id_fk",
+          "tableFrom": "oportunidades",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "oportunidades_principal_id_oportunidades_bruto_id_fk": {
+          "name": "oportunidades_principal_id_oportunidades_bruto_id_fk",
+          "tableFrom": "oportunidades",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "principal_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "atualizado_apos_criado": {
+          "name": "atualizado_apos_criado",
+          "value": "\"oportunidades\".\"atualizado_em\" >= \"oportunidades\".\"criado_em\""
+        },
+        "principal_e_outra_publicacao": {
+          "name": "principal_e_outra_publicacao",
+          "value": "\"oportunidades\".\"principal_id\" <> \"oportunidades\".\"id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_fichas": {
+      "name": "oportunidades_fichas",
+      "schema": "",
+      "columns": {
+        "oportunidade_id": {
+          "name": "oportunidade_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "paises": {
+          "name": "paises",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "prazo": {
+          "name": "prazo",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bolsa": {
+          "name": "bolsa",
+          "type": "situacao_bolsa",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publico": {
+          "name": "publico",
+          "type": "publico_alvo[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::publico_alvo[]"
+        },
+        "versao_ficha": {
+          "name": "versao_ficha",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "modelo": {
+          "name": "modelo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash_bruto": {
+          "name": "hash_bruto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "extraida_em": {
+          "name": "extraida_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "tipo_publicacao": {
+          "name": "tipo_publicacao",
+          "type": "tipo_publicacao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_oportunidade",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "programa": {
+          "name": "programa",
+          "type": "programa",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "selecao_ufsc": {
+          "name": "selecao_ufsc",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "abre_em": {
+          "name": "abre_em",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prazo_trecho": {
+          "name": "prazo_trecho",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "idiomas": {
+          "name": "idiomas",
+          "type": "idioma[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "online": {
+          "name": "online",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resumo": {
+          "name": "resumo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "beneficios": {
+          "name": "beneficios",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quem_pode": {
+          "name": "quem_pode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cursos_aceitos": {
+          "name": "cursos_aceitos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "passos": {
+          "name": "passos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vagas": {
+          "name": "vagas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contato": {
+          "name": "contato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inscricao_url": {
+          "name": "inscricao_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hash_fontes": {
+          "name": "hash_fontes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_fichas_oportunidade_id_oportunidades_bruto_id_fk": {
+          "name": "oportunidades_fichas_oportunidade_id_oportunidades_bruto_id_fk",
+          "tableFrom": "oportunidades_fichas",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "oportunidade_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "paises_em_codigo_iso": {
+          "name": "paises_em_codigo_iso",
+          "value": "array_to_string(\"oportunidades_fichas\".\"paises\", ',') ~ '^([A-Z]{2}(,[A-Z]{2})*)?$'"
+        },
+        "ficha_v2_completa": {
+          "name": "ficha_v2_completa",
+          "value": "\"oportunidades_fichas\".\"versao_ficha\" <> 'v2' or (\"oportunidades_fichas\".\"tipo_publicacao\" is not null and \"oportunidades_fichas\".\"resumo\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_documentos_vinculos": {
+      "name": "oportunidades_documentos_vinculos",
+      "schema": "",
+      "columns": {
+        "oportunidade_id": {
+          "name": "oportunidade_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "documento_id": {
+          "name": "documento_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_documentos_vinculos_oportunidade_id_oportunidades_bruto_id_fk": {
+          "name": "oportunidades_documentos_vinculos_oportunidade_id_oportunidades_bruto_id_fk",
+          "tableFrom": "oportunidades_documentos_vinculos",
+          "tableTo": "oportunidades_bruto",
+          "columnsFrom": [
+            "oportunidade_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "oportunidades_documentos_vinculos_documento_id_oportunidades_documentos_id_fk": {
+          "name": "oportunidades_documentos_vinculos_documento_id_oportunidades_documentos_id_fk",
+          "tableFrom": "oportunidades_documentos_vinculos",
+          "tableTo": "oportunidades_documentos",
+          "columnsFrom": [
+            "documento_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "oportunidades_documentos_vinculos_oportunidade_id_documento_id_pk": {
+          "name": "oportunidades_documentos_vinculos_oportunidade_id_documento_id_pk",
+          "columns": [
+            "oportunidade_id",
+            "documento_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_documentos": {
+      "name": "oportunidades_documentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "oportunidades_documentos_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "situacao_documento",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "motivo": {
+          "name": "motivo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verificado_em": {
+          "name": "verificado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "oportunidades_documentos_url_unique": {
+          "name": "oportunidades_documentos_url_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "url"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "disponivel_com_texto_e_hash": {
+          "name": "disponivel_com_texto_e_hash",
+          "value": "\"oportunidades_documentos\".\"situacao\" <> 'disponivel' or (\"oportunidades_documentos\".\"texto\" is not null and \"oportunidades_documentos\".\"hash\" is not null)"
+        },
+        "motivo_somente_em_indisponivel": {
+          "name": "motivo_somente_em_indisponivel",
+          "value": "(\"oportunidades_documentos\".\"situacao\" = 'indisponivel') = (\"oportunidades_documentos\".\"motivo\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_ingestoes": {
+      "name": "oportunidades_ingestoes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "oportunidades_ingestoes_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "iniciada_em": {
+          "name": "iniciada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finalizada_em": {
+          "name": "finalizada_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "status_ingestao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'em_andamento'"
+        },
+        "recebidas": {
+          "name": "recebidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "novas": {
+          "name": "novas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "atualizadas": {
+          "name": "atualizadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "inalteradas": {
+          "name": "inalteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "removidas": {
+          "name": "removidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "coleta_completa": {
+          "name": "coleta_completa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "finalizada_em_conforme_status": {
+          "name": "finalizada_em_conforme_status",
+          "value": "(\"oportunidades_ingestoes\".\"status\" = 'em_andamento') = (\"oportunidades_ingestoes\".\"finalizada_em\" is null)"
+        },
+        "finalizada_apos_inicio": {
+          "name": "finalizada_apos_inicio",
+          "value": "\"oportunidades_ingestoes\".\"finalizada_em\" >= \"oportunidades_ingestoes\".\"iniciada_em\""
+        },
+        "erro_somente_em_falha": {
+          "name": "erro_somente_em_falha",
+          "value": "(\"oportunidades_ingestoes\".\"status\" = 'falha') = (\"oportunidades_ingestoes\".\"erro\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_bruto": {
+      "name": "oportunidades_bruto",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "oportunidades_bruto_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "10001",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "origem": {
+          "name": "origem",
+          "type": "origem_publicacao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wp_id": {
+          "name": "wp_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "coletado_em": {
+          "name": "coletado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ingestao_id": {
+          "name": "ingestao_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "oportunidades_bruto_ingestao_id_oportunidades_ingestoes_id_fk": {
+          "name": "oportunidades_bruto_ingestao_id_oportunidades_ingestoes_id_fk",
+          "tableFrom": "oportunidades_bruto",
+          "tableTo": "oportunidades_ingestoes",
+          "columnsFrom": [
+            "ingestao_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "oportunidades_bruto_origem_wp_id_unique": {
+          "name": "oportunidades_bruto_origem_wp_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "origem",
+            "wp_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.oportunidades_reprocessamentos": {
+      "name": "oportunidades_reprocessamentos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "oportunidades_reprocessamentos_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "iniciado_em": {
+          "name": "iniciado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finalizado_em": {
+          "name": "finalizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "status_ingestao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'em_andamento'"
+        },
+        "lidas": {
+          "name": "lidas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "recriadas": {
+          "name": "recriadas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "alteradas": {
+          "name": "alteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "inalteradas": {
+          "name": "inalteradas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "finalizado_em_conforme_status": {
+          "name": "finalizado_em_conforme_status",
+          "value": "(\"oportunidades_reprocessamentos\".\"status\" = 'em_andamento') = (\"oportunidades_reprocessamentos\".\"finalizado_em\" is null)"
+        },
+        "finalizado_apos_inicio": {
+          "name": "finalizado_apos_inicio",
+          "value": "\"oportunidades_reprocessamentos\".\"finalizado_em\" >= \"oportunidades_reprocessamentos\".\"iniciado_em\""
+        },
+        "erro_somente_em_falha": {
+          "name": "erro_somente_em_falha",
+          "value": "(\"oportunidades_reprocessamentos\".\"status\" = 'falha') = (\"oportunidades_reprocessamentos\".\"erro\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.universidades_convenios": {
+      "name": "universidades_convenios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "universidades_convenios_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "instituicao": {
+          "name": "instituicao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pais": {
+          "name": "pais",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "continente": {
+          "name": "continente",
+          "type": "continente",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "site": {
+          "name": "site",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inicio": {
+          "name": "inicio",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "termino": {
+          "name": "termino",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aceita_intercambio": {
+          "name": "aceita_intercambio",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "localizacao": {
+          "name": "localizacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.publico_alvo": {
+      "name": "publico_alvo",
+      "schema": "public",
+      "values": [
+        "graduacao",
+        "pos_graduacao",
+        "docentes_pesquisadores",
+        "outros"
+      ]
+    },
+    "public.idioma": {
+      "name": "idioma",
+      "schema": "public",
+      "values": [
+        "ingles",
+        "espanhol",
+        "frances",
+        "alemao",
+        "italiano",
+        "mandarim",
+        "portugues",
+        "outro"
+      ]
+    },
+    "public.situacao_documento": {
+      "name": "situacao_documento",
+      "schema": "public",
+      "values": [
+        "disponivel",
+        "indisponivel"
+      ]
+    },
+    "public.programa": {
+      "name": "programa",
+      "schema": "public",
+      "values": [
+        "elap",
+        "outgoing",
+        "escala_grado",
+        "uhk",
+        "rwu",
+        "offenburg",
+        "phw"
+      ]
+    },
+    "public.status_ingestao": {
+      "name": "status_ingestao",
+      "schema": "public",
+      "values": [
+        "em_andamento",
+        "sucesso",
+        "falha"
+      ]
+    },
+    "public.situacao_instagram": {
+      "name": "situacao_instagram",
+      "schema": "public",
+      "values": [
+        "preparando",
+        "publicando",
+        "publicada",
+        "falha"
+      ]
+    },
+    "public.tipo_oportunidade": {
+      "name": "tipo_oportunidade",
+      "schema": "public",
+      "values": [
+        "intercambio",
+        "cursos_descontos",
+        "eventos_premios"
+      ]
+    },
+    "public.tipo_publicacao": {
+      "name": "tipo_publicacao",
+      "schema": "public",
+      "values": [
+        "abertura",
+        "retificacao",
+        "resultado",
+        "noticia"
+      ]
+    },
+    "public.origem_publicacao": {
+      "name": "origem_publicacao",
+      "schema": "public",
+      "values": [
+        "oportunidades",
+        "sinter"
+      ]
+    },
+    "public.situacao_bolsa": {
+      "name": "situacao_bolsa",
+      "schema": "public",
+      "values": [
+        "sim",
+        "nao",
+        "nao_informado"
+      ]
+    },
+    "public.continente": {
+      "name": "continente",
+      "schema": "public",
+      "values": [
+        "africa",
+        "america-central",
+        "america-do-norte",
+        "america-do-sul",
+        "asia",
+        "europa",
+        "oceania"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {
+    "public.editais_ia": {
+      "columns": {
+        "oportunidade_id": {
+          "name": "oportunidade_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "documento_id": {
+          "name": "documento_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "name": "editais_ia",
+      "schema": "public",
+      "isExisting": true,
+      "materialized": false
+    },
+    "public.oportunidades_ia": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resumo": {
+          "name": "resumo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publicada_em": {
+          "name": "publicada_em",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "abre_em": {
+          "name": "abre_em",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prazo": {
+          "name": "prazo",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prazo_trecho": {
+          "name": "prazo_trecho",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "situacao": {
+          "name": "situacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "paises": {
+          "name": "paises",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bolsa": {
+          "name": "bolsa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "publico": {
+          "name": "publico",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "programa": {
+          "name": "programa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "selecao_ufsc": {
+          "name": "selecao_ufsc",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "idiomas": {
+          "name": "idiomas",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "online": {
+          "name": "online",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "beneficios": {
+          "name": "beneficios",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quem_pode": {
+          "name": "quem_pode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cursos_aceitos": {
+          "name": "cursos_aceitos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "passos": {
+          "name": "passos",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vagas": {
+          "name": "vagas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contato": {
+          "name": "contato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inscricao_url": {
+          "name": "inscricao_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fontes": {
+          "name": "fontes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "texto": {
+          "name": "texto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "name": "oportunidades_ia",
+      "schema": "public",
+      "isExisting": true,
+      "materialized": false
+    },
+    "public.universidades_ia": {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "instituicao": {
+          "name": "instituicao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pais": {
+          "name": "pais",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "continente": {
+          "name": "continente",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "site": {
+          "name": "site",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inicio": {
+          "name": "inicio",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "termino": {
+          "name": "termino",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aceita_intercambio": {
+          "name": "aceita_intercambio",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "localizacao": {
+          "name": "localizacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "name": "universidades_ia",
+      "schema": "public",
+      "isExisting": true,
+      "materialized": false
+    }
+  },
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

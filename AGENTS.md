@@ -67,6 +67,7 @@ npm run ingest:universidades # busca as universidades conveniadas da SINTER e su
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run extract-fichas    # lê com a IA as publicações sem ficha v2 atual (AI_* no .env; no máximo FICHAS_LIMIT, padrão 50)
+npm run publish:instagram # publica no @sia.ufsc de verdade; só o GitHub Actions deve rodar
 npm run fichas:export -- <pasta>                       # escreve as publicações pendentes em lotes, para uma IA sem API
 npm run fichas:import -- <pasta> --model <modelo>      # valida e grava as respostas dos lotes (--replace regrava as já feitas)
 npm run fichas:dump -- <arquivo.jsonl>                 # salva as fichas v2 do banco num arquivo
@@ -226,6 +227,18 @@ muda de um banco para outro. As regras de cada campo ficam no prompt (`oportunid
 outra exceção à regra do `index.ts`.
 
 `oportunidades.principal_id` liga uma retificação ou republicação à publicação principal (nulo: é a principal).
+
+**Instagram (@sia.ufsc):** depois de ler as fichas, o workflow roda `src/publish-instagram.ts`, que publica até
+`INSTAGRAM_DAILY_LIMIT` oportunidades por dia: as do ouro com ficha, ainda em aberto, publicadas desde `INSTAGRAM_SINCE`
+e que ainda não saíram, primeiro as de prazo mais próximo. Os primeiros `INSTAGRAM_INITIAL_POSTS` posts do perfil
+aceitam publicações de qualquer data, para ele não começar vazio. A imagem é a do site
+(`/oportunidades/<id>/instagram.jpg`, em `frontend/.../oportunidades.instagram-image.tsx`), que o Instagram baixa. Na
+legenda, a IA escreve só a abertura, e o texto é recusado se tiver número que não está na ficha, emoji, link ou hashtag;
+prazo e quem pode vêm da ficha pelo código. Sem IA, a abertura é o resumo da ficha.
+`oportunidades_instagram` guarda a situação de cada uma e impede post repetido: a linha vira `publicando` **antes** do
+pedido, e o pedido de publicar nunca é repetido sozinho. Se a conexão cai nessa hora, ela fica em `publicando`, o
+workflow falha e é preciso conferir no perfil. O aplicativo "SIA UFSC" na Meta usa o login unificado (`graph.facebook.com`,
+com o id da conta no endereço), e o token, secret `INSTAGRAM_ACCESS_TOKEN`, não vence. **Não rode com o banco de dev:** os ids são outros, e a imagem publicada seria a de outra oportunidade.
 
 **Universidades conveniadas** (`modules/universidades/`): `npm run ingest:universidades` busca as páginas da SINTER e
 substitui `universidades_convenios` numa transação; recusa se vier menos da metade do que já existe. É um job separado

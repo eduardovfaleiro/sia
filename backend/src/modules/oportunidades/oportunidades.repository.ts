@@ -15,7 +15,7 @@ import type {
 export type PageRequest = { page: number; pageSize: number };
 
 
-const stillRelevant = sql`(
+export const stillRelevant = sql`(
   ${oportunidadesAi.status} = 'aberta'
   or (
     ${oportunidadesAi.status} <> 'encerrada'

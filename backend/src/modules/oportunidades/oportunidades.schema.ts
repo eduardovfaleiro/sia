@@ -192,6 +192,27 @@ export const oportunidadesDocumentLinks = pgTable(
   (t) => [primaryKey({ columns: [t.opportunityId, t.documentId] })],
 );
 
+export const instagramStatus = pgEnum('situacao_instagram', ['preparando', 'publicando', 'publicada', 'falha']);
+
+export const instagramPosts = pgTable(
+  'oportunidades_instagram',
+  {
+    opportunityId: integer('oportunidade_id')
+      .primaryKey()
+      .references(() => oportunidadesRaw.id, { onDelete: 'cascade' }),
+    status: instagramStatus('situacao').notNull(),
+    startedAt: timestamptz('iniciada_em').notNull().defaultNow(),
+    publishedAt: timestamptz('publicada_em'),
+    mediaId: text('midia_id'),
+    error: text('erro'),
+  },
+  (t) => [
+    check('publicada_com_midia', sql`(${t.status} = 'publicada') = (${t.mediaId} is not null)`),
+    check('publicada_com_data', sql`(${t.status} = 'publicada') = (${t.publishedAt} is not null)`),
+    check('erro_somente_em_falha', sql`(${t.status} = 'falha') = (${t.error} is not null)`),
+  ],
+);
+
 export type OpportunitySource = {
   tipo: 'publicacao' | 'edital' | 'retificacao';
   titulo: string;

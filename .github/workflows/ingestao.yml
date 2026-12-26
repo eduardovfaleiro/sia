@@ -60,6 +60,20 @@ jobs:
           AI_EXTRA_BODY: '{"temperature":null,"response_format":null}'
         run: node src/extract-fichas.ts
 
+      - name: Publica as oportunidades novas no Instagram
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: "17841423713696060"
+          INSTAGRAM_SITE_URL: https://sia-ufsc.vercel.app
+          INSTAGRAM_SINCE: "2026-12-27"
+          INSTAGRAM_DAILY_LIMIT: "3"
+          INSTAGRAM_INITIAL_POSTS: "3"
+          AI_BASE_URL: https://api.anthropic.com/v1
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: claude-haiku-5-5
+          AI_EXTRA_BODY: '{"temperature":null,"response_format":null}'
+        run: node src/publish-instagram.ts
+
       - name: Coleta as universidades conveniadas
         if: ${{ !cancelled() }}
         continue-on-error: true
