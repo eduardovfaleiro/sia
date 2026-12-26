@@ -234,6 +234,15 @@ substitui `universidades_convenios` numa transação; recusa se vier menos da me
 para uma falha nele não derrubar a ingestão das oportunidades: roda no fim do workflow do GitHub Actions, mas não no
 agendador local.
 
+**Agendas públicas do Google** (`backend/google-agenda/`): o app do Google Agenda no celular não assina um `.ics`, então
+o botão do Google em `/conectar-agenda` adiciona uma agenda do próprio Google, uma para cada opção da página. O dono é
+a conta `sia.ufsc@gmail.com`. Quem as preenche é um projeto do Google Apps Script nessa conta ("SIA: sincronizar
+agendas"), que de hora em hora lê o `/agenda.ics` do site e grava só o que mudou. Ele apaga todo evento futuro que não
+está no site: não crie eventos à mão nessas agendas. Se o site falha ou vem vazio, nada é apagado, e o Google avisa a
+conta por e-mail. O código roda no Google, não no Node: depois de mudar `sincronizar.js` ou `appsscript.json`, copie
+para o projeto e rode `instalar`. Os ids das agendas estão ali e em `frontend/.../oportunidades.alerts.ts`: mude os dois
+juntos. Trocar um id obriga quem já conectou a conectar de novo.
+
 **Detecção de problemas** (`modules/verificacao/`, `.github/workflows/verificacao.yml`): a cada 6 horas confere, só por
 HTTP, o site, a API e o banco, a agenda, o MCP, se há oportunidades em aberto, se acumulam publicações sem ficha, prazos
 distantes demais e links de inscrição que sumiram (404/410). Achou problema, o workflow falha e o GitHub avisa por
