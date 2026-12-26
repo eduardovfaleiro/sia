@@ -1,6 +1,6 @@
 import { feedbackHref } from "@/shared/feedback";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/shared/instagram";
-import { Band, Cluster, Container, Text, TextLink, VisuallyHidden } from "@/shared/ui";
+import { Band, Cluster, Container, OnlyOn, Text, TextLink, VisuallyHidden } from "@/shared/ui";
 
 export function SiteFooter() {
   const feedbackUrl = feedbackHref("Site em geral");
@@ -27,15 +27,14 @@ export function SiteFooter() {
               </TextLink>
             </Text>
             {feedbackUrl && (
-              <Text size="caption">
-                <TextLink href={feedbackUrl} external>
-                  Achou um erro?
-                </TextLink>
-              </Text>
+              <OnlyOn screen="desktop">
+                <Text size="caption">
+                  <TextLink href={feedbackUrl} external>
+                    Achou um erro?
+                  </TextLink>
+                </Text>
+              </OnlyOn>
             )}
-            <Text size="caption">
-              <TextLink href="/sobre">Sobre</TextLink>
-            </Text>
             <Text size="caption">
               <TextLink href="/privacidade">Privacidade</TextLink>
             </Text>
