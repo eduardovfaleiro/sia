@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Box, FieldList, Heading, List, Notice, Stack, Text, TextLink, type Field } from "@/shared/ui";
+import { Box, Cluster, FieldList, Heading, List, Notice, Stack, Text, TextLink, type Field } from "@/shared/ui";
 import { factFields } from "../oportunidades.facts";
 import { formatDate, formatList } from "../oportunidades.format";
 import { googleEventUrl } from "../oportunidades.google-event";
+import { originLinks, type OriginLink } from "../oportunidades.sources";
 import type { OportunidadeDetail, OportunidadeEdition } from "../oportunidades.types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -26,10 +27,31 @@ function dateFields(opensAt: string | null, deadline: string | null): Field[] {
   );
 }
 
+function originFields(origins: OriginLink[]): Field[] {
+  if (origins.length === 0) return [];
+
+  const value = (
+    <Cluster as="ul" gap="md">
+      {origins.map((origin) => (
+        <li key={origin.href}>
+          <TextLink href={origin.href} external>
+            {origin.name}
+          </TextLink>
+        </li>
+      ))}
+    </Cluster>
+  );
+  return [{ label: origins.length > 1 ? "Fontes" : "Fonte", value }];
+}
+
 export function FactsSection({ oportunidade }: { oportunidade: OportunidadeDetail }) {
   const { vacancies } = oportunidade;
   const facts = factFields(oportunidade);
-  const fields = vacancies === null ? facts : [...facts, { label: "Vagas", value: String(vacancies) }];
+  const fields = [
+    ...facts,
+    ...(vacancies === null ? [] : [{ label: "Vagas", value: String(vacancies) }]),
+    ...originFields(originLinks(oportunidade)),
+  ];
   if (fields.length === 0) return null;
 
   return <FieldList fields={fields} />;

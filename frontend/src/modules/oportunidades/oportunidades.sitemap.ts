@@ -1,9 +1,9 @@
 import { cacheLife } from "next/cache";
 import { fetchOportunidadesPage } from "./oportunidades.api";
+import { fetchListedKinds } from "./oportunidades.open";
 import type { OportunidadeKind, OportunidadesFilters } from "./oportunidades.types";
 
 const PAGE_SIZE = 50;
-const KINDS: OportunidadeKind[] = ["intercambio", "cursos_descontos", "eventos_premios"];
 
 export type OportunidadePath = { path: string; publishedAt: string };
 
@@ -30,5 +30,6 @@ export async function listOportunidadePaths(): Promise<OportunidadePath[]> {
   "use cache";
   cacheLife("days");
 
-  return (await Promise.all(KINDS.map(listKindPaths))).flat();
+  const kinds = await fetchListedKinds("todas");
+  return (await Promise.all(kinds.map(listKindPaths))).flat();
 }

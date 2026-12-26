@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import { feedbackHref } from "@/shared/feedback";
 import { Heading, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchOportunidade } from "../oportunidades.api";
-import { kindLabels, UNPROCESSED_EXPLANATION } from "../oportunidades.labels";
+import { kindLabels, UNPROCESSED_EXPLANATION, UNPROCESSED_INSTAGRAM_EXPLANATION } from "../oportunidades.labels";
 import { parseOportunidadeId } from "../oportunidades.route-id";
 import { loadSafely } from "../oportunidades.safe-load";
 import { hrefForKind } from "../oportunidades.search-params";
+import { isInstagramPost } from "../oportunidades.sources";
+import type { OportunidadeKind } from "../oportunidades.types";
 import { OportunidadeBadges } from "./oportunidade-badges";
 import { OportunidadeDocuments } from "./oportunidade-documents";
 import {
@@ -17,6 +19,11 @@ import {
   ScheduleSection,
 } from "./oportunidade-sections";
 import { Unavailable } from "./unavailable";
+
+function reviewWarning(kind: OportunidadeKind, fromInstagram: boolean): string {
+  if (kind === "nao_processadas") return fromInstagram ? UNPROCESSED_INSTAGRAM_EXPLANATION : UNPROCESSED_EXPLANATION;
+  return `Organizado por IA, pode ter erro. Confira ${fromInstagram ? "no post do Instagram da SINTER" : "na publicação oficial"}.`;
+}
 
 export async function OportunidadeDetailView({ params }: { params: Promise<{ id: string }> }) {
   const id = parseOportunidadeId((await params).id);
@@ -30,6 +37,7 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
   const oportunidade = result.data;
   if (!oportunidade) notFound();
 
+  const fromInstagram = isInstagramPost(oportunidade.link);
   const feedbackUrl = feedbackHref(`${oportunidade.title} (/oportunidades/${id})`);
 
   return (
@@ -44,9 +52,7 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
       </Stack>
       <FactsSection oportunidade={oportunidade} />
       <Text size="caption">
-        {oportunidade.kind === "nao_processadas"
-          ? UNPROCESSED_EXPLANATION
-          : "Organizado por IA, pode ter erro. Confira na publicação oficial."}{" "}
+        {reviewWarning(oportunidade.kind, fromInstagram)}{" "}
         {feedbackUrl && (
           <TextLink href={feedbackUrl} external>
             Viu algo errado? Avise

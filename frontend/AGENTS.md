@@ -58,6 +58,7 @@ três filtros de ruído. `icon.svg` e `apple-icon.png` são a cabeça com as cor
   e `/oportunidades/filtros`. Cada aba tem seus filtros (`KIND_FILTERS` em `oportunidades.search-params.ts`); trocar de
   aba descarta da URL os que a aba nova não tem. No celular, abas e filtros viram uma linha fixa abaixo do cabeçalho
   (`PhoneToolbar`), com os filtros num painel que sobe de baixo (`FilterSheet`). A aba "Não processadas" (publicações sem ficha) não aparece na barra, para os filtros não mudarem de lugar: elas estão em "Tudo", e a aba, aberta pelo endereço, só filtra por situação.
+  A aba "Auxílios" (valores pagos só a quem já estuda na UFSC) aparece só com contagem maior que zero ou quando é a atual, e não tem filtro próprio nem agenda do Google. Com mais de quatro abas, a linha do celular desliza para o lado (`ScrollRow`).
   Página inválida vira 1; fora do intervalo mostra aviso com links para a
   primeira e a última.
 - `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do

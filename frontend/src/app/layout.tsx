@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import { SiteFooter, SiteHeader, SkipLink } from "@/shared/layout";
+import { SiteFooter, SiteHeader, SiteNotice, SkipLink } from "@/shared/layout";
 import { fontVariables } from "@/shared/theme/fonts";
 import "./globals.css";
 
@@ -17,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${fontVariables} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SkipLink targetId="conteudo" />
+        <SiteNotice />
         <SiteHeader />
         <main id="conteudo" className="flex-1">
           {children}

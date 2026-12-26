@@ -12,6 +12,7 @@ export const kindLabels: Record<OportunidadeKind, string> = {
   intercambio: "Intercâmbio",
   cursos_descontos: "Cursos e descontos",
   eventos_premios: "Eventos e prêmios",
+  auxilios: "Auxílios",
   nao_processadas: "Não processadas",
 };
 
@@ -25,6 +26,9 @@ export const shortKindLabels: Record<OportunidadeKindFilter, string> = {
 
 export const UNPROCESSED_EXPLANATION =
   "Publicações recentes que ainda não foram organizadas. Confira os detalhes no site oficial.";
+
+export const UNPROCESSED_INSTAGRAM_EXPLANATION =
+  "Publicações recentes que ainda não foram organizadas. Confira os detalhes no post do Instagram da SINTER.";
 
 export const languageLabels: Record<OportunidadeLanguage, string> = {
   ingles: "Inglês",

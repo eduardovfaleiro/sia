@@ -39,6 +39,13 @@
   }
 }
 
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility below-header {
   top: var(--header-height);
 }

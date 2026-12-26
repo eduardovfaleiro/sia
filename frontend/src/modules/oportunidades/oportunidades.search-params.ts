@@ -20,6 +20,7 @@ export const KIND_FILTERS: Record<OportunidadeKindFilter, readonly FilterName[]>
   intercambio: ["country", "scholarshipOnly", "ufscSelectionOnly"],
   cursos_descontos: ["language"],
   eventos_premios: ["country", "onlineOnly"],
+  auxilios: [],
   nao_processadas: [],
 };
 

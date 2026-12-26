@@ -9,6 +9,7 @@ import {
   RemovableChips,
   Tabs,
   Text,
+  TextLink,
   Toolbar,
   type FilterMenuOption,
 } from "@/shared/ui";
@@ -57,8 +58,12 @@ function languageOptions(filters: Filters, options: Options): FilterMenuOption[]
   ];
 }
 
-function visibleKinds(current: Filters["kind"]) {
-  return KINDS.filter((kind) => kind !== "nao_processadas" || kind === current);
+function visibleKinds(current: Filters["kind"], options: Options) {
+  return KINDS.filter((kind) => {
+    if (kind === current) return true;
+    if (kind === "auxilios") return (options?.kinds.auxilios ?? 0) > 0;
+    return kind !== "nao_processadas";
+  });
 }
 
 function totalOf(options: Options) {
@@ -113,10 +118,10 @@ export function OportunidadesFilters({ filters, options, total }: OportunidadesF
   const available = KIND_FILTERS[filters.kind];
   const toggles = toggleLinks(filters, options);
   const chips = activeChips(filters);
-  const tabs = visibleKinds(filters.kind).map((kind) => ({
+  const tabs = visibleKinds(filters.kind, options).map((kind) => ({
     href: hrefFor(filtersForKind(filters, kind)),
     label: shortKindLabels[kind],
-    count: kind === "tudo" ? totalOf(options) : options?.kinds[kind],
+    count: kind === "tudo" ? totalOf(options) : options ? (options.kinds[kind] ?? 0) : undefined,
     current: kind === filters.kind,
   }));
   const phoneTabs = tabs.map(({ href, label, current }) => ({ href, label, current }));
@@ -168,6 +173,14 @@ export function OportunidadesFilters({ filters, options, total }: OportunidadesF
         </section>
       </Toolbar>
       {filters.kind === "nao_processadas" && <Text>{UNPROCESSED_EXPLANATION}</Text>}
+      {filters.kind === "auxilios" && (
+        <Text size="caption">
+          Procurando intercâmbio com bolsa?{" "}
+          <TextLink href={hrefFor({ ...filtersForKind(filters, "intercambio"), scholarshipOnly: true })}>
+            Veja aqui
+          </TextLink>
+        </Text>
+      )}
     </>
   );
 }

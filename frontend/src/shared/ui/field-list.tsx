@@ -11,7 +11,7 @@ export function FieldList({ fields }: { fields: Field[] }) {
       {fields.map((field) => (
         <div key={field.label} className="contents">
           <dt className="font-mono text-caption font-bold label-case text-ink-muted pt-0.5">{field.label}</dt>
-          <dd className="min-w-0 text-body">{field.value}</dd>
+          <dd className="min-w-0 text-body wrap-anywhere">{field.value}</dd>
         </div>
       ))}
     </dl>

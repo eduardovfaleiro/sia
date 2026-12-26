@@ -1,5 +1,6 @@
 import { ButtonLink, Cluster, Stack, Text } from "@/shared/ui";
 import { safeHttpUrl } from "../oportunidades.format";
+import { isInstagramPost } from "../oportunidades.sources";
 import type { OportunidadeDetail, OportunidadeSource } from "../oportunidades.types";
 
 type DocumentLink = { href: string; label: string; textAvailable: boolean };
@@ -28,7 +29,8 @@ function documentLinks({ sources, link }: OportunidadeDetail): DocumentLink[] {
   if (!publicationHref) return documents;
 
   const textAvailable = sources.find((source) => source.kind === "publicacao")?.textAvailable ?? true;
-  return [...documents, { href: publicationHref, label: "Ver publicação original", textAvailable }];
+  const label = isInstagramPost(publicationHref) ? "Ver o post no Instagram da SINTER" : "Ver publicação original";
+  return [...documents, { href: publicationHref, label, textAvailable }];
 }
 
 export function OportunidadeDocuments({ oportunidade }: { oportunidade: OportunidadeDetail }) {

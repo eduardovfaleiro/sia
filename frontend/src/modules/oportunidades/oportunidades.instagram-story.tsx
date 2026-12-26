@@ -110,7 +110,8 @@ function Story({ items, daysLeft, mascot }: { items: OportunidadeDetail[]; daysL
         >
           <div style={{ display: "flex" }}>Link na bio</div>
           <div style={{ display: "flex", marginTop: 8, fontWeight: 600, fontSize: 32 }}>sia-ufsc.vercel.app</div>
-          <div style={{ display: "flex", marginTop: 8, fontWeight: 600, fontSize: 32 }}>Fonte oficial: @sinterufsc</div>
+          <div style={{ display: "flex", marginTop: 20, fontWeight: 600, fontSize: 26 }}>Site oficial da SINTER:</div>
+          <div style={{ display: "flex", marginTop: 4, fontWeight: 600, fontSize: 26 }}>oportunidadesinternacionais.ufsc.br</div>
         </div>
         <img src={mascot} width={400} height={337} alt="" />
       </div>
