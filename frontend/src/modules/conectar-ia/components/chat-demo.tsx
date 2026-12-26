@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   Button,
+  ChatActionCard,
   ChatAnswerLine,
   ChatQuestion,
   ChatThinking,
@@ -38,6 +39,8 @@ function ChatStepView({ step, elapsed }: { step: TimedStep; elapsed: number }) {
   if (step.kind === "tool") {
     return <ChatToolCall name={step.name} label={step.label} result={elapsed >= step.endsAt ? step.result : null} />;
   }
+
+  if (step.kind === "action") return <ChatActionCard title={step.title} detail={step.detail} action={step.action} />;
 
   const count = visibleLineCount(step, elapsed);
   if (count === 0) return <ChatThinking />;

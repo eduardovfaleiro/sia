@@ -1,44 +1,17 @@
-export type AiProvider = {
-  id: string;
-  name: string;
-  settingsUrl: string;
-  settingsLabel: string;
-  helpUrl: string;
-  availability: string;
-  steps: string[];
-  prefillsForm?: boolean;
-};
-
 export const CONNECTOR_NAME = "SIA UFSC";
 
-export const aiProviders: AiProvider[] = [
-  {
-    id: "claude",
-    name: "Claude",
-    settingsUrl: "https://claude.ai/customize/connectors",
-    settingsLabel: "Adicionar ao Claude",
-    prefillsForm: true,
-    helpUrl: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
-    availability: "Funciona em todos os planos, inclusive o gratuito (que permite um conector personalizado).",
-    steps: [
-      "Clique no botão abaixo e faça login. O formulário abre já preenchido.",
-      "Confira o endereço, escolha “No sign-in” (sem login) e clique em “Add”. Se aparecer “Continue”, clique antes.",
-      "Numa conversa, clique no “+”, abra “Connectors” e ative o “SIA UFSC”.",
-    ],
-  },
-  {
-    id: "chatgpt",
-    name: "ChatGPT",
-    settingsUrl: "https://chatgpt.com/plugins",
-    settingsLabel: "Abrir plugins do ChatGPT",
-    helpUrl: "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-    availability:
-      "Segundo a OpenAI, só funciona no ChatGPT pela web e em planos Business, Enterprise ou Edu; o administrador do workspace pode bloquear.",
-    steps: [
-      "Abra a página de plugins do ChatGPT pelo botão abaixo.",
-      "Clique no “+”, escolha “Add custom MCP server” e dê um nome, como “SIA UFSC”.",
-      "Em “Connection”, cole o endereço do servidor, sem autenticação. Aceite o aviso de risco e clique em “Create as a plugin”.",
-      "Numa conversa nova, digite @ e escolha o plugin do SIA. Repita o @ a cada pergunta nova.",
-    ],
-  },
+export const aiChats = [
+  { name: "ChatGPT", newChatUrl: "https://chatgpt.com/" },
+  { name: "Claude", newChatUrl: "https://claude.ai/new" },
 ];
+
+export const chatGptSteps = [
+  "Abra a página de plugins do ChatGPT na web, clique no “+” e escolha “Add custom MCP server”.",
+  "Dê um nome, como “SIA UFSC”, cole o endereço abaixo e deixe sem autenticação.",
+  "Numa conversa nova, digite @ e escolha o plugin do SIA.",
+];
+
+export const CHATGPT_PLUGINS_URL = "https://chatgpt.com/plugins";
+export const CHATGPT_HELP_URL = "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt";
+export const CLAUDE_HELP_URL =
+  "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp";

@@ -8,6 +8,12 @@ export function formatDate(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+const conjunction = new Intl.ListFormat("pt-BR", { type: "conjunction" });
+
+export function formatList(items: string[]): string {
+  return conjunction.format(items);
+}
+
 export function countryName(code: string): string {
   try {
     return regionNames.of(code.toUpperCase()) ?? code;

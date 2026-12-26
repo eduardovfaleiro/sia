@@ -59,6 +59,7 @@ export type OportunidadeDetail = Oportunidade & {
   deadlineEvidence: string | null;
   sources: OportunidadeSource[];
   previousEditions: OportunidadeEdition[];
+  usualOpenings: string[];
 };
 
 export type OportunidadesPage = {

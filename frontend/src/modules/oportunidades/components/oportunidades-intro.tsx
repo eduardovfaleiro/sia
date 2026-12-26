@@ -12,7 +12,7 @@ export function OportunidadesIntro() {
           Conectar com IA
         </ButtonLink>
         <Text size="caption" tone="muted">
-          Pergunte sobre estas oportunidades direto no Claude ou no ChatGPT.
+          Ache a bolsa, salve o prazo e prepare o e-mail de inscrição, tudo numa conversa.
         </Text>
       </Stack>
       <Text>

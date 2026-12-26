@@ -12,6 +12,10 @@ export async function llmsText(): Promise<string> {
 
 O SIA é um projeto independente, sem vínculo oficial com a UFSC. Os dados são organizados por IA e podem ter erros: confirme na publicação original, que tem link em cada oportunidade.
 
+## Leitura rápida
+
+- [Oportunidades em aberto, em texto](${siteUrl}/ia): requisitos, prazos, contatos e links oficiais numa página só
+
 ## Servidor MCP
 
 Quem usa um assistente de IA com suporte a MCP pode conectar o SIA e perguntar direto na conversa.
@@ -26,6 +30,9 @@ Ferramentas:
 - \`ler_oportunidade\`: ficha completa, fontes e edições anteriores
 - \`ler_edital\`: texto dos editais em PDF
 - \`listar_universidades\`: universidades conveniadas com a UFSC
+- \`salvar_na_agenda\`: links com o prazo e os lembretes já preenchidos no Google Agenda
+- \`preparar_email\`: e-mail pronto para o contato oficial, que a pessoa revisa e envia
+- \`acompanhar_prazos\`: agenda para assinar, com filtros por país, bolsa e tipo
 
 Exemplos de perguntas:
 

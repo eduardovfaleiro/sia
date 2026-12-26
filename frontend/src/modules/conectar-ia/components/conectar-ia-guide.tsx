@@ -1,10 +1,8 @@
 import { Suspense } from "react";
-import { Box, Grid, Heading, Notice, Stack, Text } from "@/shared/ui";
-import { aiProviders } from "../conectar-ia.content";
+import { Box, CodeBlock, Heading, Notice, Stack, Text } from "@/shared/ui";
 import { ChatDemo } from "./chat-demo";
-import { McpUrlBox } from "./mcp-url-box";
-import { McpUrlFallback } from "./mcp-url-fallback";
-import { ProviderGuide } from "./provider-guide";
+import { ConnectSection } from "./connect-section";
+import { QuickStart } from "./quick-start";
 
 export function ConectarIaGuide() {
   return (
@@ -12,9 +10,8 @@ export function ConectarIaGuide() {
       <Stack gap="md">
         <Heading level={1}>Conectar com IA</Heading>
         <Text size="lead">
-          Conecte o Claude ou o ChatGPT às oportunidades internacionais da UFSC e pergunte em português, do seu jeito.
+          Ache a bolsa, salve o prazo e prepare o e-mail de inscrição, tudo numa conversa com a IA que você já usa.
         </Text>
-        <Text>A IA passa a ler as oportunidades, o texto dos editais e as universidades conveniadas com a UFSC.</Text>
       </Stack>
 
       <Stack as="section" gap="md" aria-labelledby="na-pratica">
@@ -24,33 +21,24 @@ export function ConectarIaGuide() {
         <ChatDemo />
       </Stack>
 
-      <Box as="section" tone="accent" elevated aria-labelledby="endereco-servidor">
-        <Stack gap="sm">
-          <Heading level={2} size="subtitle" id="endereco-servidor">
-            Endereço do servidor
+      <Box as="section" tone="accent" elevated aria-labelledby="comece-agora">
+        <Stack gap="md">
+          <Heading level={2} id="comece-agora">
+            Comece agora, sem instalar nada
           </Heading>
-          <Text>Use no ChatGPT, ou no Claude se preferir preencher à mão.</Text>
-          <Suspense fallback={<McpUrlFallback />}>
-            <McpUrlBox />
+          <Text>Mande esta mensagem para a sua IA. Ela lê as oportunidades abertas e já começa a ajudar.</Text>
+          <Suspense fallback={<CodeBlock>Carregando mensagem…</CodeBlock>}>
+            <QuickStart />
           </Suspense>
         </Stack>
       </Box>
 
-      <Stack as="section" gap="md" aria-labelledby="passo-a-passo">
-        <Heading level={2} id="passo-a-passo">
-          Passo a passo
-        </Heading>
-        <Grid columns={2} gap="lg">
-          {aiProviders.map((provider) => (
-            <ProviderGuide key={provider.id} provider={provider} />
-          ))}
-        </Grid>
-      </Stack>
+      <ConnectSection />
 
       <Notice title="Antes de confiar na resposta">
         <Text size="caption">
-          Os dados vêm dos sites da SINTER/UFSC. Prazo, países, bolsa e público foram
-          extraídos por IA e podem estar errados. A fonte é sempre o link da UFSC: peça à IA para citá-lo e confira.
+          Os dados vêm dos sites da SINTER/UFSC. Prazo, países, bolsa e público foram extraídos por IA e podem estar
+          errados. A fonte é sempre o link da UFSC: peça à IA para citá-lo e confira.
         </Text>
       </Notice>
     </Stack>

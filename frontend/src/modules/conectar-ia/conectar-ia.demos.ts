@@ -1,6 +1,7 @@
 export type ChatStep =
   | { kind: "question"; text: string }
   | { kind: "tool"; name: string; label: string; result: string }
+  | { kind: "action"; title: string; detail: string; action: string }
   | { kind: "answer"; lines: { text: string; item?: boolean }[] };
 
 export type ChatDemo = { id: string; label: string; steps: ChatStep[] };
@@ -33,7 +34,7 @@ export const chatDemos: ChatDemo[] = [
           { text: "Se o padrão continuar, a próxima chance é no fim de abril. Ainda não há data oficial." },
         ],
       },
-      { kind: "question", text: "O que eu já posso adiantar?" },
+      { kind: "question", text: "Me lembra quando estiver perto? E o que já dá para adiantar?" },
       {
         kind: "tool",
         name: "ler_edital",
@@ -47,8 +48,14 @@ export const chatDemos: ChatDemo[] = [
           { text: "Carta de motivação em espanhol, com até 400 palavras", item: true },
           { text: "Vídeo de apresentação em espanhol, com até 4 minutos", item: true },
           { text: "Formulário assinado pelo coordenador, com pelo menos uma disciplina para validar", item: true },
-          { text: "Quer que eu comece pelo rascunho da carta?" },
+          { text: "E aqui está o seu lembrete:" },
         ],
+      },
+      {
+        kind: "action",
+        title: "📅 Ver se as inscrições abriram",
+        detail: "20 de abril · com o link da publicação oficial",
+        action: "Salvar no Google Agenda",
       },
     ],
   },
@@ -83,6 +90,19 @@ export const chatDemos: ChatDemo[] = [
           { text: "Atenção: quem está com a matrícula trancada ou já fez intercâmbio com bolsa pela UFSC não pode." },
         ],
       },
+      { kind: "question", text: "Não sei a média do meu curso. Pergunta para eles?" },
+      {
+        kind: "tool",
+        name: "preparar_email",
+        label: "Escrevendo o e-mail",
+        result: "contato oficial da seleção",
+      },
+      {
+        kind: "action",
+        title: "✉️ Dúvida sobre o IAA mínimo",
+        detail: "“Olá! Sou estudante de Design, com IAA 7,8. Onde encontro a média do meu curso para saber se posso me inscrever?”",
+        action: "Revisar e enviar",
+      },
     ],
   },
   {
@@ -106,15 +126,18 @@ export const chatDemos: ChatDemo[] = [
           { text: "Ter convênio não garante vaga: é preciso passar na seleção da UFSC." },
         ],
       },
-      { kind: "question", text: "Escreve um e-mail em inglês para a primeira, perguntando das disciplinas" },
+      { kind: "question", text: "Me avisa quando aparecer alguma coisa para lá?" },
       {
-        kind: "answer",
-        lines: [
-          { text: "Aqui está, é só trocar o nome:" },
-          {
-            text: "“Dear International Office, I am a Mechanical Engineering student at UFSC, in Brazil, a partner of RWTH Aachen. Could you tell me which courses are taught in English for exchange students? Kind regards, [your name]”",
-          },
-        ],
+        kind: "tool",
+        name: "acompanhar_prazos",
+        label: "Montando uma agenda só da Alemanha",
+        result: "atualiza sozinha",
+      },
+      {
+        kind: "action",
+        title: "🔔 Prazos na Alemanha",
+        detail: "Assine uma vez: cada oportunidade nova entra no seu calendário, sem cadastro.",
+        action: "Assinar agenda",
       },
     ],
   },

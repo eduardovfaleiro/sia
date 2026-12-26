@@ -5,17 +5,20 @@ const TYPING_MS = 32;
 const BEFORE_SEND_MS = 350;
 const TOOL_MS = 1_500;
 const THINKING_MS = 700;
+const ACTION_MS = 900;
 const LINE_MS = 550;
 const BETWEEN_STEPS_MS = 500;
 const BEFORE_NEXT_QUESTION_MS = 2_000;
 
 type Timed<Kind extends ChatStep["kind"]> = Extract<ChatStep, { kind: Kind }> & { startsAt: number; endsAt: number };
 
-export type TimedStep = Timed<"question"> | Timed<"tool"> | Timed<"answer">;
+export type TimedStep = Timed<"question"> | Timed<"tool"> | Timed<"answer"> | Timed<"action">;
 
 function stepDuration(step: ChatStep): number {
   if (step.kind === "question") return step.text.length * TYPING_MS + BEFORE_SEND_MS;
-  return step.kind === "tool" ? TOOL_MS : THINKING_MS + step.lines.length * LINE_MS;
+  if (step.kind === "tool") return TOOL_MS;
+  if (step.kind === "action") return ACTION_MS;
+  return THINKING_MS + step.lines.length * LINE_MS;
 }
 
 export function scheduleSteps(steps: ChatStep[]): TimedStep[] {

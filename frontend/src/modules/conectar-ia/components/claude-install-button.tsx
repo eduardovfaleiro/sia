@@ -6,7 +6,7 @@ export async function ClaudeInstallButton({ label }: { label: string }) {
   const url = await readMcpPublicUrl();
 
   return (
-    <ButtonLink href={claudeInstallUrl(CONNECTOR_NAME, url)} external>
+    <ButtonLink href={claudeInstallUrl(CONNECTOR_NAME, url)} size="lg" external>
       {label}
     </ButtonLink>
   );

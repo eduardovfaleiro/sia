@@ -65,6 +65,20 @@ export function ChatAnswerLine({ item = false, children }: { item?: boolean; chi
   );
 }
 
+export function ChatActionCard({ title, detail, action }: { title: string; detail: string; action: string }) {
+  return (
+    <div className="chat-enter flex max-w-11/12 flex-col items-start gap-3 self-start rounded-box bg-surface p-4 edge-strong shadow-raised-sm">
+      <div>
+        <Text weight="bold">{title}</Text>
+        <Text size="caption" tone="muted">
+          {detail}
+        </Text>
+      </div>
+      <span className="bg-positive px-3 py-2 text-caption font-bold text-positive-ink label-case edge-thin">{action}</span>
+    </div>
+  );
+}
+
 export function ChatThinking() {
   return (
     <span aria-hidden="true" className="chat-thinking">
