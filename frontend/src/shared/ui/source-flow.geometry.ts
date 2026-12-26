@@ -51,17 +51,19 @@ function phoneLayout(count: number): FlowLayout {
   const width = 328;
   const center = width / 2;
   const rail = 14;
-  const sources = Array.from({ length: count }, (_, index) => ({ x: 36, y: index * 72, w: 288, h: 60 }));
-  const sourcesBottom = count * 72 - 12;
-  const mascot = { x: center - 90, y: sourcesBottom + 44, w: 180, h: 160 };
-  const caption = { x: center - 130, y: mascot.y + mascot.h + 8, w: 260, h: 48 };
-  const card = { x: 20, y: caption.y + caption.h + 40, w: 288, h: 196 };
+  const sources = Array.from({ length: count }, (_, index) => ({ x: 36, y: index * 54, w: 288, h: 46 }));
+  const sourcesBottom = count * 54 - 8;
+  const mascot = { x: 40, y: sourcesBottom + 24, w: 144, h: 128 };
+  const mascotCenter = mascot.x + mascot.w / 2;
+  const mascotBottom = mascot.y + mascot.h;
+  const caption = { x: 188, y: mascot.y + 40, w: 136, h: 72 };
+  const card = { x: 20, y: mascotBottom + 24, w: 288, h: 184 };
   const cardBottom = card.y + card.h;
   const destinations = [0, 1, 2, 3].map((index) => ({
-    x: (index % 2) * 172,
-    y: cardBottom + 48 + Math.floor(index / 2) * 84,
-    w: 156,
-    h: 48,
+    x: index * 83,
+    y: cardBottom + 36,
+    w: 78,
+    h: 44,
   }));
 
   const inputs = sources.map(({ x, y, h }, index) => {
@@ -72,23 +74,20 @@ function phoneLayout(count: number): FlowLayout {
       [
         [start, point(rail + 6, start.y), point(rail, start.y + 6), corner],
         straight(corner, railEnd),
-        [railEnd, point(rail, sourcesBottom + 34), point(center, sourcesBottom + 10), point(center, mascot.y + 14)],
+        [railEnd, point(rail, sourcesBottom + 20), point(mascotCenter, sourcesBottom), point(mascotCenter, mascot.y + 10)],
       ],
       index,
     );
   });
-  const output = sketch([straight(point(center, caption.y + caption.h), point(center, card.y))], 5);
+  const output = sketch([straight(point(mascotCenter, mascotBottom), point(mascotCenter, card.y))], 5);
   const deliveries = destinations.map(({ x, y, w }, index) => {
-    const start = point(center, cardBottom);
-    const bend = point(center, y - 48);
     const end = point(x + w / 2, y);
-    const turn: Curve = [bend, point(center, y - 20), point(end.x, y - 32), end];
-    return sketch(bend.y > start.y ? [straight(start, bend), turn] : [turn], index + 7);
+    return sketch([[point(center, cardBottom), point(center, y - 12), point(end.x, y - 24), end]], index + 7);
   });
 
   return {
     width,
-    height: destinations[3].y + 48 + 8,
+    height: cardBottom + 36 + 44 + 8,
     sources,
     mascot,
     caption,
@@ -102,11 +101,11 @@ function phoneLayout(count: number): FlowLayout {
 
 function wideLayout(count: number): FlowLayout {
   const width = 960;
-  const sourcesHalf = (count * 96 - 24) / 2;
+  const sourcesHalf = (count * 80 - 12) / 2;
   const middle = Math.max(sourcesHalf, 100) + 4;
   const height = middle + Math.max(sourcesHalf, 140) + 4;
   const sourcesTop = middle - sourcesHalf;
-  const sources = Array.from({ length: count }, (_, index) => ({ x: 0, y: sourcesTop + index * 96, w: 240, h: 72 }));
+  const sources = Array.from({ length: count }, (_, index) => ({ x: 0, y: sourcesTop + index * 80, w: 240, h: 68 }));
   const mascot = { x: 306, y: middle - 92, w: 180, h: 160 };
   const caption = { x: 296, y: middle + 82, w: 200, h: 56 };
   const card = { x: 540, y: middle - 100, w: 244, h: 200 };

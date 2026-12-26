@@ -109,7 +109,7 @@ export function SourceFlow({ description, sources, caption, example, destination
             >
               <div className="relative h-full overflow-hidden rounded-box bg-mascot-light edge-strong shadow-raised-sm">
                 <span className={cx("absolute inset-0", DESTINATION_STEPS[index], DESTINATION_FILLS[index])} />
-                <FlowLabel node={destination} />
+                <FlowLabel node={destination} compact />
               </div>
             </div>
           ))}
@@ -119,9 +119,14 @@ export function SourceFlow({ description, sources, caption, example, destination
   );
 }
 
-function FlowLabel({ node }: { node: FlowNode }) {
+function FlowLabel({ node, compact = false }: { node: FlowNode; compact?: boolean }) {
   return (
-    <span className="relative flex h-full flex-col items-center justify-center px-1 text-center leading-tight font-bold text-balance">
+    <span
+      className={cx(
+        "relative flex h-full flex-col items-center justify-center px-1 text-center leading-tight font-bold text-balance",
+        compact && "text-caption lg:text-body",
+      )}
+    >
       {node.name}
       {node.address && <span className="text-caption font-regular whitespace-nowrap">{node.address}</span>}
     </span>
@@ -137,7 +142,7 @@ function FlowCard({ example }: { example: FlowExample }) {
       </div>
       <div className="flex flex-1 flex-col justify-between p-3">
         <p className="leading-tight font-bold text-balance">{example.title}</p>
-        <dl className="flex flex-col gap-2">
+        <dl className="flex flex-col gap-1 lg:gap-2">
           {example.fields.map((field, index) => (
             <div key={field.label} className="flex items-center justify-between gap-2">
               <dt className="text-caption text-ink-muted">{field.label}</dt>
