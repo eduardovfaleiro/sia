@@ -51,13 +51,18 @@ function phoneLayout(count: number): FlowLayout {
   const width = 328;
   const center = width / 2;
   const rail = 14;
-  const sources = Array.from({ length: count }, (_, index) => ({ x: 36, y: index * 60, w: 288, h: 48 }));
-  const sourcesBottom = count * 60 - 12;
+  const sources = Array.from({ length: count }, (_, index) => ({ x: 36, y: index * 72, w: 288, h: 60 }));
+  const sourcesBottom = count * 72 - 12;
   const mascot = { x: center - 90, y: sourcesBottom + 44, w: 180, h: 160 };
   const caption = { x: center - 130, y: mascot.y + mascot.h + 8, w: 260, h: 48 };
   const card = { x: 20, y: caption.y + caption.h + 40, w: 288, h: 196 };
   const cardBottom = card.y + card.h;
-  const destinations = [0, 1, 2].map((index) => ({ x: index * 112, y: cardBottom + 48, w: 104, h: 48 }));
+  const destinations = [0, 1, 2, 3].map((index) => ({
+    x: (index % 2) * 172,
+    y: cardBottom + 48 + Math.floor(index / 2) * 84,
+    w: 156,
+    h: 48,
+  }));
 
   const inputs = sources.map(({ x, y, h }, index) => {
     const start = point(x, y + h / 2);
@@ -74,16 +79,16 @@ function phoneLayout(count: number): FlowLayout {
   });
   const output = sketch([straight(point(center, caption.y + caption.h), point(center, card.y))], 5);
   const deliveries = destinations.map(({ x, y, w }, index) => {
+    const start = point(center, cardBottom);
+    const bend = point(center, y - 48);
     const end = point(x + w / 2, y);
-    return sketch(
-      [[point(center, cardBottom), point(center, cardBottom + 28), point(end.x, cardBottom + 16), end]],
-      index + 7,
-    );
+    const turn: Curve = [bend, point(center, y - 20), point(end.x, y - 32), end];
+    return sketch(bend.y > start.y ? [straight(start, bend), turn] : [turn], index + 7);
   });
 
   return {
     width,
-    height: cardBottom + 48 + 48 + 8,
+    height: destinations[3].y + 48 + 8,
     sources,
     mascot,
     caption,
@@ -97,20 +102,20 @@ function phoneLayout(count: number): FlowLayout {
 
 function wideLayout(count: number): FlowLayout {
   const width = 960;
-  const sourcesHalf = (count * 96 - 32) / 2;
+  const sourcesHalf = (count * 96 - 24) / 2;
   const middle = Math.max(sourcesHalf, 100) + 4;
   const height = middle + Math.max(sourcesHalf, 140) + 4;
   const sourcesTop = middle - sourcesHalf;
-  const sources = Array.from({ length: count }, (_, index) => ({ x: 0, y: sourcesTop + index * 96, w: 208, h: 64 }));
+  const sources = Array.from({ length: count }, (_, index) => ({ x: 0, y: sourcesTop + index * 96, w: 240, h: 72 }));
   const mascot = { x: 306, y: middle - 92, w: 180, h: 160 };
   const caption = { x: 296, y: middle + 82, w: 200, h: 56 };
   const card = { x: 540, y: middle - 100, w: 244, h: 200 };
-  const destinations = [0, 1, 2].map((index) => ({ x: 840, y: middle - 26 + (index - 1) * 96, w: 116, h: 52 }));
+  const destinations = [0, 1, 2, 3].map((index) => ({ x: 840, y: middle - 26 + (index - 1.5) * 76, w: 116, h: 52 }));
   const hub = point(mascot.x + 8, middle);
 
   const inputs = sources.map(({ x, y, w, h }, index) => {
     const start = point(x + w, y + h / 2);
-    return sketch([[start, point(start.x + 60, start.y), point(hub.x - 60, hub.y), hub]], index);
+    return sketch([[start, point(start.x + 44, start.y), point(hub.x - 44, hub.y), hub]], index);
   });
   const output = sketch([straight(point(mascot.x + mascot.w - 4, middle), point(card.x, middle))], 5);
   const deliveries = destinations.map(({ x, y, h }, index) => {

@@ -12,12 +12,14 @@ export type FlowExample = {
   fields: { label: string; value: string }[];
 };
 
+export type FlowNode = { name: string; address: string | null };
+
 type SourceFlowProps = {
   description: string;
-  sources: string[];
+  sources: FlowNode[];
   caption: string;
   example: FlowExample;
-  destinations: string[];
+  destinations: FlowNode[];
 };
 
 const CYCLE_SECONDS = 11;
@@ -26,8 +28,8 @@ const PAPER_GAP_SECONDS = 0.22;
 
 const FIELD_STEPS = ["flow-field-1", "flow-field-2", "flow-field-3"];
 const GAP_STEPS = ["flow-gap-1", "flow-gap-2", "flow-gap-3"];
-const DESTINATION_STEPS = ["flow-arrive-1", "flow-arrive-2", "flow-arrive-3"];
-const DESTINATION_FILLS = ["bg-mascot-bag", "bg-danger", "bg-positive"];
+const DESTINATION_STEPS = ["flow-arrive-1", "flow-arrive-2", "flow-arrive-3", "flow-arrive-4"];
+const DESTINATION_FILLS = ["bg-mascot-bag", "bg-danger", "bg-positive", "bg-accent"];
 
 const layerClasses = {
   phone: "absolute inset-0 lg:invisible lg:overflow-hidden",
@@ -74,7 +76,7 @@ export function SourceFlow({ description, sources, caption, example, destination
           <FlowWires layout={wide} layer="wide" />
 
           {sources.map((source, index) => (
-            <div key={source} className={nodeClasses} style={place(phone.sources[index], wide.sources[index])}>
+            <div key={source.name} className={nodeClasses} style={place(phone.sources[index], wide.sources[index])}>
               <div
                 className="flow-source relative h-full rounded-box bg-mascot-light edge-strong shadow-raised-sm"
                 style={{ animationDelay: turnDelay(index, sources.length) }}
@@ -83,9 +85,7 @@ export function SourceFlow({ description, sources, caption, example, destination
                   className="flow-source-light absolute inset-0 bg-accent opacity-0"
                   style={{ animationDelay: turnDelay(index, sources.length) }}
                 />
-                <span className="relative flex h-full items-center justify-center px-3 text-center leading-tight font-bold text-balance">
-                  {source}
-                </span>
+                <FlowLabel node={source} />
               </div>
             </div>
           ))}
@@ -103,21 +103,28 @@ export function SourceFlow({ description, sources, caption, example, destination
 
           {destinations.map((destination, index) => (
             <div
-              key={destination}
+              key={destination.name}
               className={nodeClasses}
               style={place(phone.destinations[index], wide.destinations[index])}
             >
               <div className="relative h-full overflow-hidden rounded-box bg-mascot-light edge-strong shadow-raised-sm">
                 <span className={cx("absolute inset-0", DESTINATION_STEPS[index], DESTINATION_FILLS[index])} />
-                <span className="relative flex h-full items-center justify-center px-1 text-center leading-tight font-bold">
-                  {destination}
-                </span>
+                <FlowLabel node={destination} />
               </div>
             </div>
           ))}
         </div>
       </PauseOffscreen>
     </figure>
+  );
+}
+
+function FlowLabel({ node }: { node: FlowNode }) {
+  return (
+    <span className="relative flex h-full flex-col items-center justify-center px-1 text-center leading-tight font-bold text-balance">
+      {node.name}
+      {node.address && <span className="text-caption font-regular whitespace-nowrap">{node.address}</span>}
+    </span>
   );
 }
 

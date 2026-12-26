@@ -260,6 +260,10 @@
   animation: flow-arrive-3 11s ease-out infinite;
 }
 
+@utility flow-arrive-4 {
+  animation: flow-arrive-4 11s ease-out infinite;
+}
+
 @keyframes flow-field-1 {
   0%,
   60% {
@@ -395,6 +399,21 @@
     opacity: 0;
   }
   85%,
+  95.5% {
+    opacity: 1;
+  }
+  99%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flow-arrive-4 {
+  0%,
+  85% {
+    opacity: 0;
+  }
+  87%,
   95.5% {
     opacity: 1;
   }

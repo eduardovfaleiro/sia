@@ -21,7 +21,7 @@ export { NavLink } from "./nav-link";
 export { Notice } from "./notice";
 export { Pagination } from "./pagination";
 export { Scribble } from "./scribble";
-export { SourceFlow, type FlowExample } from "./source-flow";
+export { SourceFlow, type FlowExample, type FlowNode } from "./source-flow";
 export { SpeechBubble } from "./speech-bubble";
 export { Tabs, type Tab } from "./tabs";
 export { Text, VisuallyHidden } from "./text";

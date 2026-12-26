@@ -7,15 +7,22 @@ const NOT_A_NOTICE = /formul[aá]rio|anexo|modelo/i;
 
 const opportunitiesSite = {
   name: "Site de Oportunidades da UFSC",
+  address: "oportunidadesinternacionais.ufsc.br",
   url: "https://oportunidadesinternacionais.ufsc.br/",
 };
-const sinterSite = { name: "Site da SINTER", url: "https://sinter.ufsc.br/" };
-const sinterInstagram = { name: "Instagram da SINTER", url: "https://www.instagram.com/sinterufsc/" };
+const sinterSite = { name: "Site da SINTER", address: "sinter.ufsc.br", url: "https://sinter.ufsc.br/" };
+const sinterInstagram = {
+  name: "Instagram da SINTER",
+  address: "@sinterufsc",
+  url: "https://www.instagram.com/sinterufsc/",
+};
 
-export const readSources: { name: string; url: string | null }[] = [
+export type ReadSource = { name: string; address: string | null; url: string | null };
+
+export const readSources: ReadSource[] = [
   opportunitiesSite,
   sinterSite,
-  { name: "Editais em PDF", url: null },
+  { name: "Editais em PDF", address: null, url: null },
   sinterInstagram,
 ];
 
