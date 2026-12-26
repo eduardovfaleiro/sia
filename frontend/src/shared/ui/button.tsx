@@ -43,7 +43,6 @@ type ButtonLinkProps = {
   file?: boolean;
   tone?: ButtonTone;
   size?: ButtonSize;
-  onClick?: () => void;
   children: ReactNode;
 };
 
@@ -53,14 +52,13 @@ export function ButtonLink({
   file = false,
   tone = "primary",
   size = "md",
-  onClick,
   children,
 }: ButtonLinkProps) {
   const className = buttonClasses(tone, size);
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={className} onClick={onClick}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {children}
         <span aria-hidden="true">↗</span>
         <VisuallyHidden> (abre em nova aba)</VisuallyHidden>
@@ -70,14 +68,14 @@ export function ButtonLink({
 
   if (file) {
     return (
-      <a href={href} className={className} onClick={onClick}>
+      <a href={href} className={className}>
         {children}
       </a>
     );
   }
 
   return (
-    <Link href={href} className={className} onClick={onClick}>
+    <Link href={href} className={className}>
       {children}
     </Link>
   );

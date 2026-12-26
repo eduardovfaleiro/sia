@@ -10,7 +10,6 @@ export { OportunidadesIntro } from "./components/oportunidades-intro";
 export { OportunidadesList } from "./components/oportunidades-list";
 export { OportunidadesListFallback } from "./components/oportunidades-list-fallback";
 export { forwardDeadlinesCalendar, forwardOportunidadeCalendar } from "./oportunidades.calendar-proxy";
-export { loadSafely } from "./oportunidades.safe-load";
 export { oportunidadeMetadata } from "./oportunidades.metadata";
 export { describeOportunidades } from "./oportunidades.plain-text";
 export { listOportunidadePaths } from "./oportunidades.sitemap";
