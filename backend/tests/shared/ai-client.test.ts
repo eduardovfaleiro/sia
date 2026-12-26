@@ -62,6 +62,13 @@ describe('createAiClient', () => {
     assert.deepEqual(JSON.parse(init.body as string).thinking, { type: 'disabled' });
   });
 
+  test('tira do pedido os campos que o corpo extra define como nulos', async (t) => {
+    const fetch = mockFetch(t, completion('{}'));
+    await complete(t, { extraBody: { temperature: null, response_format: null } });
+    const init = fetch.mock.calls[0]!.arguments[1] as RequestInit;
+    assert.deepEqual(Object.keys(JSON.parse(init.body as string)).sort(), ['max_tokens', 'messages', 'model']);
+  });
+
   test('conta à parte os tokens de entrada em cache, nos dois formatos', async (t) => {
     const usage = { prompt_tokens: 100, completion_tokens: 20 };
     mockFetch(

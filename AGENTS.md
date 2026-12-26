@@ -49,8 +49,8 @@ de cada pasta, perto do banco: o padrão da Vercel é `iad1`, nos EUA, e cada co
 (`.github/workflows/ingestao.yml`: todo dia às 06:00 de Brasília e pelo botão *Run workflow*). O workflow aplica as
 migrations e roda a ingestão com os secrets `DATABASE_URL` (escrita, session pooler, porta 5432) e
 `READONLY_DATABASE_URL` (dá login ao `sia_leitura`); a opção `importar_fichas` carrega as fichas do eval, só na
-primeira carga. Depois, lê com a IA as publicações novas (secrets `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` e
-`AI_EXTRA_BODY`; sem a chave, só refaz as ligações) e atualiza as universidades conveniadas. Na Vercel, a API conecta só como `sia_leitura` (transaction pooler, porta 6543): nada público tem
+primeira carga. Depois, lê com a IA as publicações novas (Claude Haiku 5.5, configurado no
+próprio workflow; o único secret é `AI_API_KEY`, e sem ele só refaz as ligações) e atualiza as universidades conveniadas. Na Vercel, a API conecta só como `sia_leitura` (transaction pooler, porta 6543): nada público tem
 credencial de escrita. Pelo pooler, o usuário vem como `papel.id-do-projeto` (`sia_leitura.btfz...`); o
 `enableReadOnlyLogin` usa só a parte antes do ponto. GitHub Actions e Vercel só falam IPv4: use sempre as URLs do pooler,
 nunca a conexão direta `db.<id>.supabase.co`.

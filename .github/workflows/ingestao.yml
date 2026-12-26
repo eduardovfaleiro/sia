@@ -54,10 +54,10 @@ jobs:
 
       - name: Extrai as fichas das publicações novas
         env:
-          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_BASE_URL: https://api.anthropic.com/v1
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          AI_MODEL: ${{ secrets.AI_MODEL }}
-          AI_EXTRA_BODY: ${{ secrets.AI_EXTRA_BODY }}
+          AI_MODEL: claude-haiku-5-5
+          AI_EXTRA_BODY: '{"temperature":null,"response_format":null}'
         run: node src/extract-fichas.ts
 
       - name: Coleta as universidades conveniadas

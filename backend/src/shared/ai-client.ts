@@ -60,10 +60,12 @@ export function createAiClient({ baseUrl, apiKey, model, extraBody = {} }: AiCon
     async complete(messages) {
       const usage: AiUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
       const body = JSON.stringify({
-        response_format: { type: 'json_object' },
-        temperature: 0,
-        max_tokens: MAX_TOKENS,
-        ...extraBody,
+        ...withoutNulls({
+          response_format: { type: 'json_object' },
+          temperature: 0,
+          max_tokens: MAX_TOKENS,
+          ...extraBody,
+        }),
         model,
         messages,
       });
@@ -92,6 +94,10 @@ export function addUsage(total: AiUsage, usage: AiUsage): void {
   total.inputTokens += usage.inputTokens;
   total.outputTokens += usage.outputTokens;
   total.cachedInputTokens += usage.cachedInputTokens;
+}
+
+function withoutNulls(fields: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== null));
 }
 
 async function requestCompletion(url: string, key: string, body: string): Promise<Completion> {
