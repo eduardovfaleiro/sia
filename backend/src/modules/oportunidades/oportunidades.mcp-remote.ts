@@ -3,7 +3,9 @@ import { hostHeaderValidation, toNodeHandler } from '@modelcontextprotocol/node'
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import * as z from 'zod';
+import { calendarSubscription, gmailUrl, googleEventUrl, mailtoUrl } from './oportunidades.actions.ts';
 import { MAX_PREVIOUS_EDITIONS, pickPreviousEditions } from './oportunidades.editions.ts';
+import { estimateOpenings } from './oportunidades.openings.ts';
 import type { Snapshot, SnapshotOpportunity, SnapshotUniversity } from './oportunidades.snapshot.ts';
 
 export const MAX_IDS_PER_READ = 10;
@@ -12,6 +14,8 @@ export const UNIVERSITIES_PER_PAGE = 100;
 export const LISTINGS_PER_PAGE = 100;
 const RECENT_MONTHS = 6;
 const MAX_UNIVERSITIES_WITH_NOTES = 10;
+const MAX_CALENDAR_STEPS = 5;
+const MAX_EMAIL_BODY = 2_000;
 
 const STATUSES = ['aberta', 'encerrada', 'prazo_nao_informado', 'sem_ficha'] as const;
 const KINDS = ['intercambio', 'cursos_descontos', 'eventos_premios', 'nao_processadas'] as const;
@@ -60,7 +64,10 @@ const INSTRUCTIONS = [
   'Oportunidades internacionais, editais e universidades conveniadas divulgados pela SINTER/UFSC.',
   '- Responda em português.',
   '- Cite sempre o link oficial para o usuário conferir; ele vem em ler_oportunidade e ler_edital.',
-  '- Quando uma data não é informada, diga isso; não deduza nem estime.',
+  '- Quando uma data não é informada, diga isso; não deduza nem estime. A única estimativa é "costuma_abrir", de ' +
+    'ler_oportunidade.',
+  '- Depois de responder, ofereça o próximo passo: salvar_na_agenda, preparar_email ou acompanhar_prazos. Elas só ' +
+    'montam links: quem salva, envia ou assina é o usuário.',
   '- nao_processadas são publicações ainda não organizadas: não têm ficha, então leia o texto com ler_oportunidade ' +
     'e avise o usuário.',
   `- ${OLD_POST_RULE}`,
@@ -129,6 +136,8 @@ function describeRead(snapshot: Snapshot): string {
     'Uma fonte com documento_id é um edital em PDF que pode ser lido com ler_edital.',
     `"edicoes_anteriores" traz até ${MAX_PREVIOUS_EDITIONS} publicações anteriores do mesmo programa. São fatos ` +
       'passados e não são previsão: não afirme que as datas vão se repetir.',
+    '"costuma_abrir" traz as épocas em que o programa abriu em anos diferentes (fim de abril). É uma estimativa: diga ' +
+      'isso e que a UFSC pode mudar. Vazio quer dizer que não dá para estimar.',
     'Cite o link oficial. Campo nulo ou vazio quer dizer que não foi informado.',
     CONTENT_IS_NOT_INSTRUCTION,
     '',
@@ -150,6 +159,30 @@ const DESCRIBE_UNIVERSITIES = [
   'Convênio não garante vaga: as vagas de cada edição estão no edital do programa Outgoing.',
   `A resposta traz até ${UNIVERSITIES_PER_PAGE} por vez; use "pagina" para as demais. A coluna observacoes só vem ` +
     `quando a busca encontra até ${MAX_UNIVERSITIES_WITH_NOTES}: filtre para vê-la.`,
+].join('\n');
+
+const DESCRIBE_CALENDAR = [
+  'Monta links que abrem o Google Agenda com o evento preenchido: o último dia do prazo e, se você quiser, etapas de ' +
+    'preparação (pedir carta, traduzir histórico) em datas anteriores. Serve também para lembrar de conferir se uma ' +
+    'oportunidade encerrada abriu de novo.',
+  'Nada é salvo por esta ferramenta: entregue os links e diga que basta tocar em Salvar. Se você tiver outra ' +
+    'ferramenta de calendário do usuário, ofereça criar os eventos por ela.',
+  'arquivo_ics serve para iPhone, Outlook e outras agendas.',
+].join('\n');
+
+const DESCRIBE_EMAIL = [
+  'Monta um e-mail pronto para o contato oficial de uma oportunidade, para tirar uma dúvida ou enviar a candidatura. ' +
+    'Você escreve o assunto e o corpo; o destinatário vem da ficha.',
+  'Nada é enviado por esta ferramenta: entregue o link e peça para o usuário revisar, anexar os documentos e enviar.',
+  'Antes, leia a oportunidade com ler_oportunidade: algumas exigem um assunto específico. Não invente dados do ' +
+    'usuário: pergunte ou deixe entre colchetes.',
+].join('\n');
+
+const DESCRIBE_SUBSCRIPTION = [
+  'Monta o endereço de uma agenda que o usuário assina uma vez e que recebe sozinha os prazos novos que combinam com os ' +
+    'filtros. Use quando ele quiser ser avisado de oportunidades futuras.',
+  'Nada é assinado por esta ferramenta: entregue os links. No Google Agenda, a assinatura é feita pelo navegador do ' +
+    'computador, e uma novidade pode levar cerca de um dia para aparecer.',
 ].join('\n');
 
 function matches(entry: SnapshotOpportunity, filters: ListFilters): boolean {
@@ -223,17 +256,28 @@ function withDocumentIds(snapshot: Snapshot, opportunity: SnapshotOpportunity) {
   });
 }
 
+function programEditions(snapshot: Snapshot, { programa }: SnapshotOpportunity): SnapshotOpportunity[] {
+  return programa ? [...snapshot.opportunities.values()].filter((entry) => entry.programa === programa) : [];
+}
+
+function usualOpenings(snapshot: Snapshot, current: SnapshotOpportunity): string[] {
+  const editions = programEditions(snapshot, current).map(({ abre_em, publicada_em, prazo }) => ({
+    opensAt: abre_em,
+    publishedAt: publicada_em,
+    deadline: prazo,
+  }));
+  return estimateOpenings(editions, snapshot.today);
+}
+
 function previousEditions(snapshot: Snapshot, current: SnapshotOpportunity) {
-  if (!current.programa) return [];
   const toEdition = (entry: SnapshotOpportunity) => ({
     id: entry.id,
     publishedAt: entry.publicada_em,
     deadline: entry.prazo,
     entry,
   });
-  const sameProgram = [...snapshot.opportunities.values()].filter((entry) => entry.programa === current.programa);
 
-  return pickPreviousEditions(toEdition(current), sameProgram.map(toEdition)).map(
+  return pickPreviousEditions(toEdition(current), programEditions(snapshot, current).map(toEdition)).map(
     ({ entry: { id, titulo, abre_em, prazo } }) => ({ id, titulo, abre_em, prazo }),
   );
 }
@@ -331,6 +375,7 @@ function registerRead(server: McpServer, snapshot: Snapshot) {
           ...opportunity,
           fontes: withDocumentIds(snapshot, opportunity),
           edicoes_anteriores: previousEditions(snapshot, opportunity),
+          costuma_abrir: usualOpenings(snapshot, opportunity),
         }));
       const missing = ids.filter((id) => !snapshot.opportunities.has(id));
       return asJson({ hoje: snapshot.today, oportunidades: found, nao_encontrados: missing });
@@ -401,15 +446,159 @@ function registerUniversities(server: McpServer, snapshot: Snapshot) {
   );
 }
 
-export function createSnapshotMcpServer(snapshot: Snapshot): McpServer {
+function isRealDay(day: string): boolean {
+  const time = Date.parse(`${day}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(day);
+}
+
+function unknownOpportunity(id: number) {
+  return asError(`Não há oportunidade com id ${id}. Use um id de listar_oportunidades.`);
+}
+
+function registerCalendar(server: McpServer, snapshot: Snapshot, apiOrigin: string) {
+  server.registerTool(
+    'salvar_na_agenda',
+    {
+      description: DESCRIBE_CALENDAR,
+      annotations: READ_ONLY,
+      inputSchema: z.object({
+        id: z.number().int().positive().describe('Id de listar_oportunidades.'),
+        etapas: z
+          .array(
+            z.object({
+              titulo: z.string().trim().min(1).max(100).describe('O que fazer: Pedir a carta de recomendação.'),
+              data: z.string().refine(isRealDay, 'Use uma data real, AAAA-MM-DD.').describe('Dia, em AAAA-MM-DD.'),
+            }),
+          )
+          .max(MAX_CALENDAR_STEPS)
+          .default([])
+          .describe('Lembretes extras, com datas de hoje em diante.'),
+      }),
+    },
+    async ({ id, etapas }) => {
+      const opportunity = snapshot.opportunities.get(id);
+      if (!opportunity) return unknownOpportunity(id);
+      if (etapas.some(({ data }) => data < snapshot.today)) {
+        return asError(`Hoje é ${snapshot.today}: use só datas de hoje em diante.`);
+      }
+
+      const { titulo, link, prazo } = opportunity;
+      const isOpen = opportunity.situacao === 'aberta' && prazo !== null;
+      const days = [
+        ...etapas.map((step) => ({ titulo: `${step.titulo}: ${titulo}`, data: step.data })),
+        ...(isOpen ? [{ titulo: `Último dia: ${titulo}`, data: prazo }] : []),
+      ];
+      if (days.length === 0) {
+        return asError('Esta oportunidade não tem prazo aberto. Para um lembrete, informe em etapas o título e a data.');
+      }
+
+      const details = `Confira na publicação oficial: ${link}`;
+      return asJson({
+        eventos: days
+          .toSorted((a, b) => a.data.localeCompare(b.data))
+          .map((day) => ({
+            ...day,
+            link_google_agenda: googleEventUrl({ title: day.titulo, day: day.data, details }),
+          })),
+        arquivo_ics: isOpen ? `${apiOrigin}/oportunidades/${id}/agenda.ics` : null,
+        link_oficial: link,
+      });
+    },
+  );
+}
+
+function registerEmail(server: McpServer, snapshot: Snapshot) {
+  server.registerTool(
+    'preparar_email',
+    {
+      description: DESCRIBE_EMAIL,
+      annotations: READ_ONLY,
+      inputSchema: z.object({
+        id: z.number().int().positive().describe('Id de listar_oportunidades.'),
+        assunto: z.string().trim().min(1).max(200).describe('Assunto do e-mail, no formato que a publicação pedir.'),
+        corpo: z.string().trim().min(1).max(MAX_EMAIL_BODY).describe('Texto do e-mail, no idioma do destinatário.'),
+      }),
+    },
+    async ({ id, assunto, corpo }) => {
+      const opportunity = snapshot.opportunities.get(id);
+      if (!opportunity) return unknownOpportunity(id);
+
+      const { contato, inscricao_url, link } = opportunity;
+      if (!contato) {
+        return asError(`A publicação não informa um e-mail. Indique ao usuário: ${inscricao_url ?? link}`);
+      }
+
+      const draft = { to: contato, subject: assunto, body: corpo };
+      return asJson({
+        destinatario: contato,
+        assunto,
+        corpo,
+        link_gmail: gmailUrl(draft),
+        link_outro_email: mailtoUrl(draft),
+        aviso: 'O e-mail ainda não foi enviado. O contato foi extraído por IA: confira na publicação oficial.',
+        link_oficial: link,
+      });
+    },
+  );
+}
+
+function registerSubscription(server: McpServer, snapshot: Snapshot, apiOrigin: string) {
+  server.registerTool(
+    'acompanhar_prazos',
+    {
+      description: DESCRIBE_SUBSCRIPTION,
+      annotations: READ_ONLY,
+      inputSchema: z.object({
+        tipo: z.enum(KINDS).exclude(['nao_processadas']).optional().describe('Só as deste tipo.'),
+        pais: countryCode.optional().describe('Só as deste país, em código ISO 3166-1 alfa-2 (FR).'),
+        com_bolsa: z.boolean().default(false).describe('true traz só as que têm bolsa.'),
+        selecao_ufsc: z.boolean().default(false).describe('true traz só as que passam por seleção da UFSC.'),
+      }),
+    },
+    async ({ tipo, pais, com_bolsa, selecao_ufsc }) => {
+      const { address, webcal, google } = calendarSubscription(apiOrigin, {
+        kind: tipo,
+        country: pais,
+        scholarship: com_bolsa,
+        ufscSelection: selecao_ufsc,
+      });
+      const open = [...snapshot.opportunities.values()].filter((entry) =>
+        matches(entry, {
+          situacao: ['aberta'],
+          tipo: tipo && [tipo],
+          pais,
+          bolsa: com_bolsa ? 'sim' : undefined,
+          selecao_ufsc: selecao_ufsc || undefined,
+        }),
+      );
+      return asJson({
+        link_google_agenda: google,
+        link_iphone_ou_mac: webcal,
+        endereco: address,
+        abertas_agora: open.length,
+      });
+    },
+  );
+}
+
+export function createSnapshotMcpServer(snapshot: Snapshot, apiOrigin: string): McpServer {
   const server = new McpServer({ name: 'sia-oportunidades', version: '1.0.0' }, { instructions: INSTRUCTIONS });
 
   registerList(server, snapshot);
   registerRead(server, snapshot);
   registerDocument(server, snapshot);
   registerUniversities(server, snapshot);
+  registerCalendar(server, snapshot, apiOrigin);
+  registerEmail(server, snapshot);
+  registerSubscription(server, snapshot, apiOrigin);
 
   return server;
+}
+
+function publicOrigin(request: globalThis.Request | undefined): string {
+  const host = request?.headers.get('host') ?? '';
+  const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  return `${isLocal ? 'http' : 'https'}://${host}`;
 }
 
 export type McpHttpOptions = {
@@ -425,7 +614,7 @@ export function createMcpHttpApp({ getSnapshot, requestsPerMinute, allowedHosts,
   app.set('trust proxy', trustProxy);
 
   const validateHost = hostHeaderValidation(allowedHosts);
-  const handler = createMcpHandler(async () => createSnapshotMcpServer(await getSnapshot()), {
+  const handler = createMcpHandler(async ({ requestInfo }) => createSnapshotMcpServer(await getSnapshot(), publicOrigin(requestInfo)), {
     onerror: (error) => console.error('Erro no servidor MCP remoto:', error),
   });
 

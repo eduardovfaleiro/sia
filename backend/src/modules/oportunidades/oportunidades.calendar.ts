@@ -19,6 +19,8 @@ const brasiliaDay = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+export const brasiliaToday = (now: Date) => brasiliaDay.format(now);
+
 function addDays(day: string, amount: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + amount);
@@ -90,7 +92,7 @@ function opportunityLines(opportunity: CalendarOpportunity, today: string, stamp
 }
 
 export function buildCalendar(opportunities: CalendarOpportunity[], now: Date): string {
-  const today = brasiliaDay.format(now);
+  const today = brasiliaToday(now);
   const stamp = compactInstant(now);
   const lines = [
     'BEGIN:VCALENDAR',

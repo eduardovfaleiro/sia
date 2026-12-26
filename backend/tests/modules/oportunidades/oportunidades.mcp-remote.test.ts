@@ -21,7 +21,16 @@ import type {
   SnapshotUniversity,
 } from '../../../src/modules/oportunidades/oportunidades.snapshot.ts';
 
-const TOOL_NAMES = ['ler_edital', 'ler_oportunidade', 'listar_oportunidades', 'listar_universidades'];
+const API_ORIGIN = 'https://api.exemplo';
+const TOOL_NAMES = [
+  'acompanhar_prazos',
+  'ler_edital',
+  'ler_oportunidade',
+  'listar_oportunidades',
+  'listar_universidades',
+  'preparar_email',
+  'salvar_na_agenda',
+];
 const LINK = 'https://oportunidadesinternacionais.ufsc.br/bolsa-na-italia/';
 const EDITAL_URL = 'https://sinter.ufsc.br/edital.pdf';
 
@@ -126,7 +135,7 @@ function textOf(result: ToolResult): string {
 }
 
 async function connect(t: TestContext, snapshot: Snapshot) {
-  const server = createSnapshotMcpServer(snapshot);
+  const server = createSnapshotMcpServer(snapshot, API_ORIGIN);
   const client = new Client({ name: 'teste', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
@@ -151,7 +160,7 @@ describe('servidor MCP remoto', () => {
     );
   });
 
-  test('oferece quatro ferramentas, todas marcadas como só leitura', async (t) => {
+  test('oferece sete ferramentas, todas marcadas como só leitura', async (t) => {
     const { client } = await connect(t, makeSnapshot());
 
     const { tools } = await client.listTools();
@@ -179,6 +188,9 @@ describe('servidor MCP remoto', () => {
     assert.match(instructions, /incluir_passadas/);
     assert.match(describe('ler_oportunidade'), /Quem pode se inscrever/);
     assert.match(describe('ler_oportunidade'), /não (é|são) previsão/);
+    assert.match(describe('ler_oportunidade'), /costuma_abrir.*estimativa/);
+    assert.match(describe('salvar_na_agenda'), /Nada é salvo/);
+    assert.match(describe('preparar_email'), /Nada é enviado/);
     assert.match(describe('ler_edital'), /elegibilidade/);
     assert.match(describe('ler_edital'), /PDF/);
     assert.match(describe('listar_universidades'), /não garante vaga/);
@@ -539,5 +551,105 @@ describe('MCP remoto por HTTP', () => {
     });
 
     assert.equal(status, 403);
+  });
+});
+
+describe('ações do servidor MCP remoto', () => {
+  const paramsOf = (link: string) => new URL(link).searchParams;
+
+  test('salvar_na_agenda devolve o último dia e as etapas como eventos prontos', async (t) => {
+    const { call } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity({ prazo: '2027-01-10' })] }));
+
+    const { eventos, arquivo_ics } = await call('salvar_na_agenda', {
+      id: 1,
+      etapas: [{ titulo: 'Pedir a carta de recomendação', data: '2027-01-02' }],
+    });
+
+    assert.deepEqual(
+      eventos.map((event: { titulo: string; data: string }) => [event.titulo, event.data]),
+      [
+        ['Pedir a carta de recomendação: Bolsa na Itália', '2027-01-02'],
+        ['Último dia: Bolsa na Itália', '2027-01-10'],
+      ],
+    );
+    const params = paramsOf(eventos[1].link_google_agenda);
+    assert.equal(params.get('dates'), '20270110/20270111');
+    assert.match(params.get('details') ?? '', new RegExp(LINK));
+    assert.equal(arquivo_ics, `${API_ORIGIN}/oportunidades/1/agenda.ics`);
+  });
+
+  test('salvar_na_agenda serve de lembrete para uma encerrada, sem o prazo que passou', async (t) => {
+    const closed = makeOpportunity({ situacao: 'encerrada', prazo: '2026-05-01' });
+    const { call } = await connect(t, makeSnapshot({ opportunities: [closed] }));
+
+    const reminder = { titulo: 'Ver se abriu', data: '2027-04-20' };
+    const { eventos, arquivo_ics } = await call('salvar_na_agenda', { id: 1, etapas: [reminder] });
+
+    assert.deepEqual(eventos.map((event: { data: string }) => event.data), ['2027-04-20']);
+    assert.equal(arquivo_ics, null);
+  });
+
+  test('salvar_na_agenda recusa quando não há nada a marcar, data que passou e id inexistente', async (t) => {
+    const closed = makeOpportunity({ situacao: 'encerrada', prazo: '2026-05-01' });
+    const { client } = await connect(t, makeSnapshot({ opportunities: [closed] }));
+    const result = (args: Record<string, unknown>) => client.callTool({ name: 'salvar_na_agenda', arguments: args });
+
+    const refused = await Promise.all([
+      result({ id: 1 }),
+      result({ id: 1, etapas: [{ titulo: 'Ontem', data: '2026-12-24' }] }),
+      result({ id: 1, etapas: [{ titulo: 'Dia que não existe', data: '2027-02-31' }] }),
+      result({ id: 99 }),
+    ]);
+
+    assert.deepEqual(refused.map(({ isError }) => isError), [true, true, true, true]);
+  });
+
+  test('preparar_email usa só o contato da ficha e preserva acentos e quebras de linha', async (t) => {
+    const { call } = await connect(t, makeSnapshot());
+
+    const email = await call('preparar_email', { id: 1, assunto: 'Dúvida & inscrição', corpo: 'Olá!\nTenho uma dúvida.' });
+
+    const gmail = paramsOf(email.link_gmail);
+    assert.equal(email.destinatario, 'sinter@contato.ufsc.br');
+    assert.deepEqual(
+      [gmail.get('to'), gmail.get('su'), gmail.get('body')],
+      ['sinter@contato.ufsc.br', 'Dúvida & inscrição', 'Olá!\nTenho uma dúvida.'],
+    );
+    assert.equal(
+      email.link_outro_email,
+      `mailto:sinter@contato.ufsc.br?subject=${encodeURIComponent('Dúvida & inscrição')}&body=${encodeURIComponent('Olá!\r\nTenho uma dúvida.')}`,
+    );
+  });
+
+  test('preparar_email sem contato na ficha indica o link oficial', async (t) => {
+    const { client } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity({ contato: null })] }));
+
+    const result = await client.callTool({ name: 'preparar_email', arguments: { id: 1, assunto: 'Oi', corpo: 'Oi' } });
+
+    assert.equal(result.isError, true);
+    assert.match(textOf(result), new RegExp(LINK));
+  });
+
+  test('acompanhar_prazos monta a agenda com os filtros e conta o que já está aberto', async (t) => {
+    const france = makeOpportunity({ id: 3, paises: ['FR'] });
+    const { call } = await connect(t, makeSnapshot({ opportunities: [makeOpportunity(), france] }));
+
+    const agenda = await call('acompanhar_prazos', { pais: 'FR', com_bolsa: true });
+
+    const address = `${API_ORIGIN}/oportunidades/agenda.ics?pais=FR&bolsa=sim`;
+    assert.equal(agenda.endereco, address);
+    assert.equal(paramsOf(agenda.link_google_agenda).get('cid'), address.replace('https:', 'webcal:'));
+    assert.equal(agenda.abertas_agora, 1);
+  });
+
+  test('ler_oportunidade traz a época em que o programa costuma abrir', async (t) => {
+    const editions = ['2025-04-22', '2026-04-29'].map((abre_em, index) =>
+      makeOpportunity({ id: index + 1, abre_em, publicada_em: abre_em, prazo: null, situacao: 'encerrada' }),
+    );
+    const { call } = await connect(t, makeSnapshot({ opportunities: editions }));
+
+    const { oportunidades } = await call('ler_oportunidade', { ids: [2] });
+
+    assert.deepEqual(oportunidades[0].costuma_abrir, ['fim de abril']);
   });
 });

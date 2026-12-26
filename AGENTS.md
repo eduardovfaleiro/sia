@@ -274,12 +274,15 @@ página `/conectar-ia`. Ele roda **dentro da API, em `/mcp`** (`src/app.ts`, o m
 que consumiria o corpo do pedido. Ele **não roda SQL**: lê uma cópia da view (`oportunidades.snapshot.ts`), carregada
 no primeiro pedido e
 reaproveitada por 10 minutos (`reuseFor`, uma carga só mesmo com pedidos simultâneos), então nenhum pedido chega ao
-banco. Quatro ferramentas: `listar_oportunidades` (o índice
+banco. Sete ferramentas. Quatro leem: `listar_oportunidades` (o índice
 em tabela compacta, `colunas` + linhas, sem link e sem texto, com filtros opcionais, 100 por página; por padrão só as
 abertas e as sem prazo publicadas há no máximo 6 meses, a regra do "Em aberto" do site, com as demais contadas em
 `ocultas` e visíveis com `incluir_passadas`), `ler_oportunidade` (ficha, texto,
 fontes, link e edições anteriores de até 10 ids), `ler_edital` (o texto de um PDF, em partes) e `listar_universidades`
-(os convênios). O `id` é o interno da view, não o número do post no site: o endereço é o da coluna `link` (não há link
+(os convênios). Três **montam links e não executam nada** (`oportunidades.actions.ts`), porque o servidor é público e
+sem login: `salvar_na_agenda` (evento preenchido no Google Agenda, com etapas de preparo), `preparar_email` (o
+destinatário é sempre o contato da ficha, nunca um escolhido pela IA) e `acompanhar_prazos` (assinatura da agenda com
+filtros; o endereço da API vem do `Host` do pedido, já validado). O `id` é o interno da view, não o número do post no site: o endereço é o da coluna `link` (não há link
 curto `?p=`). Na frente: validação do `Host`
 (`MCP_ALLOWED_HOSTS`, contra DNS rebinding) e rate limit por IP (`MCP_REQUESTS_PER_MINUTE`; atrás de proxy, ajuste
 `MCP_TRUST_PROXY` para o número de proxies, senão todos os pedidos parecem vir do mesmo IP). Mesma exceção ao
@@ -297,6 +300,9 @@ A API lê só da view `oportunidades_ia`, então em produção conecta como `sia
   mesmo com 0; países e idiomas listam só os que têm alguma oportunidade.
 - `GET /oportunidades/:id`: a ficha completa, o link, as fontes e até 5 edições anteriores do mesmo programa (publicadas
   antes, mais recentes primeiro). `404` em JSON se o id não existe ou não é um inteiro do banco.
+  `usualOpenings` (no MCP, `costuma_abrir`) estima as épocas em que o programa abre (`oportunidades.openings.ts`): só
+  com aberturas em anos diferentes, dos últimos 3 anos, a no máximo 21 dias uma da outra no calendário. Vazio: não dá
+  para estimar. Em todo lugar que aparece, diga que é estimativa.
 - `GET /oportunidades/agenda.ics` e `/:id/agenda.ics`: os prazos abertos em iCalendar (`oportunidades.calendar.ts`),
   com os filtros da lista (sem `tipo`, todas as abas). Cada um vira "Último dia" e, sete dias antes, "Falta 1 semana":
   um evento à parte porque o Google Agenda ignora alarmes de agendas assinadas.

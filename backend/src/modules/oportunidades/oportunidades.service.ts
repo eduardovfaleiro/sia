@@ -1,5 +1,6 @@
-import { buildCalendar } from './oportunidades.calendar.ts';
+import { brasiliaToday, buildCalendar } from './oportunidades.calendar.ts';
 import { pickPreviousEditions } from './oportunidades.editions.ts';
+import { estimateOpenings } from './oportunidades.openings.ts';
 import {
   countActiveOportunidades,
   countByCountry,
@@ -88,6 +89,7 @@ export async function getOportunidade(id: number): Promise<OportunidadeDetail | 
       opensAt,
       deadline,
     })),
+    usualOpenings: estimateOpenings(editions, brasiliaToday(new Date())),
   };
 }
 

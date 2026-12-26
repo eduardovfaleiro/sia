@@ -442,6 +442,7 @@ describe('GET /oportunidades/:id', () => {
         { kind: 'edital', title: 'Edital', url: EDITAL, textAvailable: true },
       ],
       previousEditions: [],
+      usualOpenings: [],
     });
   });
 
@@ -477,6 +478,19 @@ describe('GET /oportunidades/:id', () => {
       { ...previousEditions[0], title: undefined },
       { id: await idOf(15), title: undefined, opensAt: '2025-01-02', deadline: '2025-02-01' },
     );
+  });
+
+  test('estima quando costuma abrir pelas edições do mesmo programa', async (t) => {
+    const years = [new Date().getUTCFullYear() - 1, new Date().getUTCFullYear() - 2];
+    await seed(
+      t,
+      years.map((year) => ({
+        publishedOn: `${year}-04-22`,
+        ficha: { program: 'elap', opensAt: `${year}-04-22`, deadline: `${year}-05-20` } as const,
+      })),
+    );
+
+    assert.deepEqual((await getDetail(10001)).usualOpenings, ['fim de abril']);
   });
 
   test('sem programa não há edições anteriores', async (t) => {
