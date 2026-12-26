@@ -209,9 +209,7 @@ decide, por legenda e arte, se cada um é oportunidade e se já está no banco. 
 ingestão com sucesso; a ficha sai do `extract-fichas`. A ingestão do WordPress só coleta `COLLECTED_SOURCES`, então não
 remove essas publicações. `oportunidades_sinter_instagram` é a memória dos posts analisados, para não pagar a IA duas
 vezes. Se o site publica depois o mesmo, a do Instagram é marcada como removida (`comparada_ate` evita repetir a
-comparação). Por enquanto, o passo do workflow só roda
-como simulação (`simular_instagram`), que não grava nada: ao ligar de vez, tire `inputs.simular_instagram` da condição
-dele e mude `SHOW_INSTAGRAM` em `frontend/.../oportunidades.sources.ts`.
+comparação). No workflow, roda todo dia depois da coleta; `simular_instagram` só mostra o que entraria, sem gravar.
 
 `oportunidades_documentos` guarda o texto dos PDFs, um por `url`: `disponivel` exige texto e hash, `indisponivel` exige
 o `motivo`. `oportunidades_documentos_vinculos` liga publicação e documento, com o texto do link. Quem preenche é a

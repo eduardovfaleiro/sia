@@ -67,7 +67,7 @@ jobs:
         run: node src/fichas-load.ts evals/oportunidades/fichas-v2.jsonl
 
       - name: Lê o Instagram da SINTER
-        if: ${{ !cancelled() && inputs.simular_instagram && !inputs.stories && !inputs.reler_fichas && steps.migrations.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.stories && !inputs.reler_fichas && steps.migrations.outcome == 'success' }}
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_ACCOUNT_ID: "17841423713696060"
