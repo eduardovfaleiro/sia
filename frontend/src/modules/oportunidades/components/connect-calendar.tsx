@@ -43,10 +43,7 @@ export async function ConnectCalendarSubscribe({ searchParams }: { searchParams:
             Apple (iPhone e Mac)
           </ButtonLink>
         </Cluster>
-        <Text size="caption">
-          No Google, conecte pelo computador: depois os prazos aparecem também no celular. Novidades podem levar cerca
-          de um dia para chegar.
-        </Text>
+        <Text size="caption">Novidades podem levar cerca de um dia para chegar.</Text>
       </Stack>
     </Box>
   );
