@@ -1,14 +1,9 @@
 import Link from "next/link";
 import { feedbackHref } from "@/shared/feedback";
-import { Band, Cluster, Container, Mascot, NavLink, NavMenu, type NavMenuItem } from "@/shared/ui";
+import { Band, Cluster, Container, Mascot, NavLink } from "@/shared/ui";
 
 export function SiteHeader() {
   const feedbackUrl = feedbackHref("Site em geral");
-
-  const menuItems: NavMenuItem[] = [
-    ...(feedbackUrl ? [{ label: "Feedback", href: feedbackUrl, external: true }] : []),
-    { label: "Sobre", href: "/sobre" },
-  ];
 
   return (
     <Band as="header" tone="accent" compact pinned>
@@ -37,13 +32,10 @@ export function SiteHeader() {
                   </NavLink>
                 </li>
               )}
-              <li className="hidden sm:block">
+              <li>
                 <NavLink href="/sobre" quiet>
                   Sobre
                 </NavLink>
-              </li>
-              <li className="sm:hidden">
-                <NavMenu label="Mais" items={menuItems} />
               </li>
             </Cluster>
           </nav>

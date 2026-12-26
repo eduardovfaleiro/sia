@@ -18,7 +18,6 @@ export { Cluster, Container, Grid, OnlyOn, Split, Stack } from "./layout";
 export { List } from "./list";
 export { Mascot } from "./mascot";
 export { NavLink } from "./nav-link";
-export { NavMenu, type NavMenuItem } from "./nav-menu";
 export { Notice } from "./notice";
 export { Pagination } from "./pagination";
 export { Scribble } from "./scribble";
