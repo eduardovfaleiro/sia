@@ -15,6 +15,7 @@ import {
   sinterInstagramPosts,
 } from '../../../src/modules/oportunidades/oportunidades.schema.ts';
 import {
+  describeDecision,
   runSinterInstagram,
   type SinterInstagramRun,
 } from '../../../src/modules/oportunidades/oportunidades.sinter-instagram.ts';
@@ -293,6 +294,40 @@ describe('runSinterInstagram', () => {
     );
     assert.deepEqual(await memory(), []);
     assert.deepEqual(await fromInstagram(), []);
+  });
+});
+
+describe('log da simulação', () => {
+  test('mostra a data de cada post e o trecho só das adicionadas, numa linha', async (t) => {
+    await seedSite(t, sitePost(1));
+    const posts = [
+      media('a', { caption: 'Bolsa em Lyon\n\nVeja a arte', publishedAt: new Date('2026-03-04T15:00:00.000Z') }),
+      media('b', { publishedAt: new Date('2026-03-06T01:00:00.000Z') }),
+    ];
+
+    const { summary } = await run({
+      posts,
+      dryRun: true,
+      answers: { a: { transcription: 'Até\n10/05' }, b: { relevant: false, title: 'Aviso' } },
+    });
+
+    assert.deepEqual(summary.decisions.map(describeDecision), [
+      '- [adicionada] Bolsa em Lyon (https://www.instagram.com/p/a/), post de 2026-03-04 | legenda: Bolsa em Lyon Veja a arte | artes: Até 10/05',
+      '- [irrelevante] Aviso (https://www.instagram.com/p/b/), post de 2026-03-05',
+    ]);
+  });
+
+  test('corta a legenda e a transcrição longas', async (t) => {
+    await seedSite(t, sitePost(1));
+
+    const { summary } = await run({
+      posts: [media('a', { caption: 'l'.repeat(1000) })],
+      dryRun: true,
+      answers: { a: { transcription: 't'.repeat(1000) } },
+    });
+
+    const line = describeDecision(summary.decisions[0]!);
+    assert.ok(line.endsWith(` | legenda: ${'l'.repeat(300)}… | artes: ${'t'.repeat(300)}…`));
   });
 });
 

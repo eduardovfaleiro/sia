@@ -1,4 +1,4 @@
-import { runSinterInstagram, type PostDecision } from './modules/oportunidades/oportunidades.sinter-instagram.ts';
+import { describeDecision, runSinterInstagram } from './modules/oportunidades/oportunidades.sinter-instagram.ts';
 import { findRepeated, readInstagramPost } from './modules/oportunidades/oportunidades.sinter-instagram-reading.ts';
 import { aiConfigFromEnv, createAiClient } from './shared/ai-client.ts';
 import { closeConnection } from './shared/db.ts';
@@ -38,9 +38,4 @@ try {
   process.exitCode = 1;
 } finally {
   await closeConnection();
-}
-
-function describeDecision({ title, status, duplicateOf, duplicateOfTitle, link }: PostDecision): string {
-  const original = duplicateOf === null ? '' : ` de "${duplicateOfTitle}" (id ${duplicateOf})`;
-  return `- [${status}${original}] ${title} (${link})`;
 }

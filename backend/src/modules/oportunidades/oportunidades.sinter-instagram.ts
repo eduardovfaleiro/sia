@@ -21,6 +21,7 @@ import {
 
 const RECENT_POSTS = 30;
 const MAX_CONSECUTIVE_FAILURES = 3;
+const EXCERPT_CHARS = 300;
 
 export type SinterInstagramRun = {
   reader: InstagramReader;
@@ -38,6 +39,8 @@ export type PostDecision = {
   status: 'adicionada' | 'repetida' | 'irrelevante';
   duplicateOf: number | null;
   duplicateOfTitle: string | null;
+  publishedAt: string;
+  excerpt: { caption: string; transcription: string } | null;
 };
 
 export type SinterInstagramSummary = {
@@ -135,6 +138,8 @@ async function analyzePosts(
         status,
         duplicateOf: original?.id ?? null,
         duplicateOfTitle: original?.title ?? null,
+        publishedAt: input.publishedAt,
+        excerpt: status === 'adicionada' ? { caption: post.caption, transcription: reading.transcription } : null,
       });
     });
   }
@@ -166,9 +171,23 @@ async function replaceWithSite(
         status: 'repetida',
         duplicateOf: original.id,
         duplicateOfTitle: original.title,
+        publishedAt: publication.publishedAt,
+        excerpt: null,
       });
     });
   }
+}
+
+export function describeDecision(decision: PostDecision): string {
+  const { title, status, duplicateOf, duplicateOfTitle, link, publishedAt, excerpt } = decision;
+  const original = duplicateOf === null ? '' : ` de "${duplicateOfTitle}" (id ${duplicateOf})`;
+  const content = excerpt ? ` | legenda: ${shorten(excerpt.caption)} | artes: ${shorten(excerpt.transcription)}` : '';
+  return `- [${status}${original}] ${title} (${link}), post de ${publishedAt}${content}`;
+}
+
+function shorten(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length > EXCERPT_CHARS ? `${line.slice(0, EXCERPT_CHARS)}…` : line;
 }
 
 const COUNTERS = { adicionada: 'added', repetida: 'repeated', irrelevante: 'irrelevant' } as const;
