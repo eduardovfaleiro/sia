@@ -678,6 +678,34 @@ describe('ações do servidor MCP remoto', () => {
     assert.equal(agenda.abertas_agora, 1);
   });
 
+  test('acompanhar_prazos usa a agenda pública do Google quando existe uma para o pedido', async (t) => {
+    const { call } = await connect(t, makeData({ opportunities: [makeOpportunity()] }));
+    const requests = [{}, { tipo: 'intercambio' }, { com_bolsa: true }, { selecao_ufsc: true }];
+
+    const calendars = [];
+    for (const request of requests) {
+      const agenda = await call('acompanhar_prazos', request);
+      assert.equal(agenda.google_funciona_no_celular, true);
+      assert.equal(agenda.link_google_todos_os_prazos, undefined);
+      calendars.push(atob(paramsOf(agenda.link_google_agenda).get('cid') ?? ''));
+    }
+
+    assert.equal(new Set(calendars).size, requests.length);
+    assert.ok(calendars.every((id) => id.endsWith('@group.calendar.google.com')));
+  });
+
+  test('acompanhar_prazos sem agenda pública avisa do computador e oferece a de todos os prazos', async (t) => {
+    const { call } = await connect(t, makeData({ opportunities: [makeOpportunity()] }));
+    const everything = await call('acompanhar_prazos', {});
+
+    for (const request of [{ pais: 'FR' }, { tipo: 'intercambio', com_bolsa: true }, { tipo: 'eventos_premios' }]) {
+      const agenda = await call('acompanhar_prazos', request);
+      assert.equal(agenda.google_funciona_no_celular, false);
+      assert.match(paramsOf(agenda.link_google_agenda).get('cid') ?? '', /^webcal:/);
+      assert.equal(agenda.link_google_todos_os_prazos, everything.link_google_agenda);
+    }
+  });
+
   test('ler_oportunidade traz a época em que o programa costuma abrir', async (t) => {
     const editions = ['2025-04-22', '2026-04-29'].map((abre_em, index) =>
       makeOpportunity({ id: index + 1, abre_em, publicada_em: abre_em, prazo: null, situacao: 'encerrada' }),

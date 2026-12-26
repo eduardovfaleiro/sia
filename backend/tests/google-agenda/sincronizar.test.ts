@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import vm from 'node:vm';
+import { PUBLIC_CALENDARS } from '../../src/modules/oportunidades/oportunidades.actions.ts';
 import { buildCalendar, type CalendarOpportunity } from '../../src/modules/oportunidades/oportunidades.calendar.ts';
 
 type GoogleEvent = {
@@ -79,8 +80,8 @@ function setUp({ feed = buildCalendar([spain], NOW), failingQuery = null as stri
   vm.runInContext(SCRIPT, context);
 
   const run = (name: string) => vm.runInContext(`${name}()`, context);
-  const ids = vm.runInContext('AGENDAS.map(({ id }) => id)', context) as string[];
-  return { state, triggers, run, ids: [...ids], eventsOf };
+  const agendas = JSON.parse(vm.runInContext('JSON.stringify(AGENDAS)', context)) as { id: string; filtro: string }[];
+  return { state, triggers, run, agendas, ids: agendas.map(({ id }) => id), eventsOf };
 }
 
 const summaries = (events: GoogleEvent[]) => events.map(({ start, summary }) => `${start.date} ${summary}`);
@@ -165,6 +166,11 @@ describe('sincronização com o Google Agenda', () => {
       ids.map((id) => eventsOf(id).length).sort(),
       [0, 2, 2, 2],
     );
+  });
+
+  test('o MCP oferece as mesmas agendas que o script preenche', () => {
+    const filled = setUp().agendas.map(({ filtro, id }) => [filtro.replace('?', ''), id]);
+    assert.deepEqual(Object.fromEntries(filled), PUBLIC_CALENDARS);
   });
 
   test('instalar deixa um só agendamento, mesmo rodando duas vezes', () => {

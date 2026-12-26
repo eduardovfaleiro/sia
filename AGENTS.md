@@ -240,8 +240,9 @@ a conta `sia.ufsc@gmail.com`. Quem as preenche é um projeto do Google Apps Scri
 agendas"), que de hora em hora lê o `/agenda.ics` do site e grava só o que mudou. Ele apaga todo evento futuro que não
 está no site: não crie eventos à mão nessas agendas. Se o site falha ou vem vazio, nada é apagado, e o Google avisa a
 conta por e-mail. O código roda no Google, não no Node: depois de mudar `sincronizar.js` ou `appsscript.json`, copie
-para o projeto e rode `instalar`. Os ids das agendas estão ali e em `frontend/.../oportunidades.alerts.ts`: mude os dois
-juntos. Trocar um id obriga quem já conectou a conectar de novo.
+para o projeto e rode `instalar`. Os ids das agendas estão ali, em `oportunidades.actions.ts` (para o `acompanhar_prazos`
+do MCP) e em `frontend/.../oportunidades.alerts.ts`: mude os três juntos. Filtro sem agenda própria (um país, por
+exemplo) continua com o `.ics`, que no Google só conecta pelo computador. Trocar um id obriga quem já conectou a conectar de novo.
 
 **Detecção de problemas** (`modules/verificacao/`, `.github/workflows/verificacao.yml`): a cada 6 horas confere, só por
 HTTP, o site, a API e o banco, a agenda, o MCP, se há oportunidades em aberto, se acumulam publicações sem ficha, prazos

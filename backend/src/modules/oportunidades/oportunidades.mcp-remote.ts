@@ -174,8 +174,10 @@ const DESCRIBE_EMAIL = [
 const DESCRIBE_SUBSCRIPTION = [
   'Monta o endereço de uma agenda que o usuário assina uma vez e que recebe sozinha os prazos novos que combinam com os ' +
     'filtros. Use quando ele quiser ser avisado de oportunidades futuras.',
-  'Nada é assinado por esta ferramenta: entregue os links. No Google Agenda, a assinatura é feita pelo navegador do ' +
-    'computador, e uma novidade pode levar cerca de um dia para aparecer.',
+  'Nada é assinado por esta ferramenta: entregue os links. Uma novidade pode levar cerca de um dia para aparecer.',
+  'Se google_funciona_no_celular for true, link_google_agenda serve para celular e computador. Se for false, ele só ' +
+    'conecta pelo navegador do computador, uma vez, e depois a agenda aparece também no celular: diga isso ao usuário ' +
+    'e ofereça link_google_todos_os_prazos, que conecta pelo celular mas traz todos os prazos, sem o filtro dele.',
 ].join('\n');
 
 function monthsBefore(isoDate: string, months: number): string {
@@ -521,7 +523,7 @@ function registerSubscription(server: McpServer, catalog: Catalog, apiOrigin: st
       }),
     },
     guarded(async ({ tipo, pais, com_bolsa, selecao_ufsc }) => {
-      const { address, webcal, google } = calendarSubscription(apiOrigin, {
+      const { address, webcal, google, worksOnPhone, everything } = calendarSubscription(apiOrigin, {
         kind: tipo,
         country: pais,
         scholarship: com_bolsa,
@@ -537,6 +539,8 @@ function registerSubscription(server: McpServer, catalog: Catalog, apiOrigin: st
       const open = await catalog.list(filters, { undatedSince: null, page: 1, pageSize: 1 });
       return asJson({
         link_google_agenda: google,
+        google_funciona_no_celular: worksOnPhone,
+        link_google_todos_os_prazos: worksOnPhone ? undefined : everything,
         link_iphone_ou_mac: webcal,
         endereco: address,
         abertas_agora: open.total,
