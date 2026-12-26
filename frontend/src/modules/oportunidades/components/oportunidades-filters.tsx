@@ -22,7 +22,7 @@ function statusOptions(filters: Filters, options: Options): FilterMenuOption[] {
 
 function countryOptions(filters: Filters, options: Options): FilterMenuOption[] {
   return [
-    { value: "", name: "Todos os países", total: null, href: hrefFor({ ...filters, country: null }) },
+    { value: "", name: "Todos", total: null, href: hrefFor({ ...filters, country: null }) },
     ...withSelected(options?.countries ?? [], filters.country).map(({ code, total }) => ({
       value: code,
       name: countryName(code),
@@ -34,7 +34,7 @@ function countryOptions(filters: Filters, options: Options): FilterMenuOption[] 
 
 function languageOptions(filters: Filters, options: Options): FilterMenuOption[] {
   return [
-    { value: "", name: "Todos os idiomas", total: null, href: hrefFor({ ...filters, language: null }) },
+    { value: "", name: "Todos", total: null, href: hrefFor({ ...filters, language: null }) },
     ...withSelected(options?.languages ?? [], filters.language).map(({ code, total }) => ({
       value: code,
       name: languageLabels[code],
@@ -86,7 +86,7 @@ export function OportunidadesFilters({ filters, options }: { filters: Filters; o
             <CheckLink
               href={hrefFor({ ...filters, scholarshipOnly: !filters.scholarshipOnly })}
               checked={filters.scholarshipOnly}
-              label="Só com bolsa"
+              label="Com bolsa"
               count={options?.scholarship}
             />
           )}
@@ -94,7 +94,7 @@ export function OportunidadesFilters({ filters, options }: { filters: Filters; o
             <CheckLink
               href={hrefFor({ ...filters, ufscSelectionOnly: !filters.ufscSelectionOnly })}
               checked={filters.ufscSelectionOnly}
-              label="Só seleção da UFSC"
+              label="Seleção UFSC"
               count={options?.ufscSelection}
             />
           )}

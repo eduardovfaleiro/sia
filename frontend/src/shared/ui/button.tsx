@@ -14,8 +14,8 @@ const toneClasses: Record<ButtonTone, string> = {
 
 const sizeClasses: Record<ButtonSize, string> = {
   sm: "min-h-9 px-3 text-caption",
-  md: "min-h-11 px-4 text-body",
-  lg: "min-h-14 px-6 text-lead",
+  md: "min-h-11 w-full px-4 text-body sm:w-auto",
+  lg: "min-h-12 w-full px-4 text-body sm:min-h-14 sm:w-auto sm:px-6 sm:text-lead",
 };
 
 function buttonClasses(tone: ButtonTone, size: ButtonSize) {

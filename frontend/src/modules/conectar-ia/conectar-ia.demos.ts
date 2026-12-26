@@ -9,7 +9,7 @@ export type ChatDemo = { id: string; label: string; steps: ChatStep[] };
 export const chatDemos: ChatDemo[] = [
   {
     id: "quando-abre",
-    label: "Quero ir com bolsa",
+    label: "Com bolsa",
     steps: [
       { kind: "question", text: "Quero fazer um intercâmbio com bolsa, mas nunca sei quando abre 😩 Me ajuda?" },
       {
@@ -61,7 +61,7 @@ export const chatDemos: ChatDemo[] = [
   },
   {
     id: "tenho-chance",
-    label: "Eu teria chance?",
+    label: "Chances",
     steps: [
       {
         kind: "question",
@@ -107,7 +107,7 @@ export const chatDemos: ChatDemo[] = [
   },
   {
     id: "alemanha",
-    label: "Quero ir para a Alemanha",
+    label: "Alemanha",
     steps: [
       { kind: "question", text: "Faço Engenharia Mecânica e quero estudar na Alemanha. Por onde eu começo?" },
       {

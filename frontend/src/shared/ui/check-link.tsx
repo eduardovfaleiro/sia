@@ -15,7 +15,7 @@ export function CheckLink({ href, checked, label, count }: CheckLinkProps) {
       href={href}
       scroll={false}
       className={cx(
-        "flex min-h-11 items-center gap-2 px-3 text-caption font-bold label-case no-underline select-none",
+        "flex min-h-11 items-center gap-2 px-2 text-caption sm:px-3 font-bold label-case no-underline select-none",
         checked ? "bg-accent text-accent-ink edge-strong shadow-raised-sm" : "bg-surface text-ink edge-thin",
       )}
     >
