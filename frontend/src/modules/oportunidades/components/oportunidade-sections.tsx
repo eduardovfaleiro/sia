@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { Box, FieldList, Heading, List, Stack, Text, TextLink, type Field } from "@/shared/ui";
+import { Box, ButtonLink, Cluster, FieldList, Heading, List, Stack, Text, TextLink, type Field } from "@/shared/ui";
 import { factFields } from "../oportunidades.facts";
 import { formatDate } from "../oportunidades.format";
+import { googleEventUrl } from "../oportunidades.google-event";
 import type { OportunidadeDetail, OportunidadeEdition } from "../oportunidades.types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -68,7 +69,8 @@ export function EligibilitySection({ eligibility, eligibleCourses }: Oportunidad
   );
 }
 
-export function ScheduleSection({ id, status, opensAt, deadline, deadlineEvidence }: OportunidadeDetail) {
+export function ScheduleSection(oportunidade: OportunidadeDetail) {
+  const { id, status, opensAt, deadline, deadlineEvidence } = oportunidade;
   const fields = dateFields(opensAt, deadline);
   if (fields.length === 0 && !deadlineEvidence) return null;
 
@@ -76,11 +78,14 @@ export function ScheduleSection({ id, status, opensAt, deadline, deadlineEvidenc
     <Section title="Quando">
       {fields.length > 0 && <FieldList fields={fields} />}
       {status === "aberta" && deadline && (
-        <Text>
+        <Cluster gap="md">
+          <ButtonLink href={googleEventUrl({ ...oportunidade, deadline })} size="sm" external>
+            Salvar no Google Agenda
+          </ButtonLink>
           <TextLink href={`/oportunidades/${id}/agenda.ics`} file>
-            Adicionar prazo à agenda
+            Usar outra agenda
           </TextLink>
-        </Text>
+        </Cluster>
       )}
       {deadlineEvidence && (
         <Box tone="muted" border="thin" padding="sm">
