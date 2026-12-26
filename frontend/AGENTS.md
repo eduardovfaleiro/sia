@@ -52,7 +52,8 @@ Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave":
 - `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do
   segmento; com `cacheComponents` a resposta já começou, então o status é 200 com `noindex`. Links vindos dos dados só
   viram `href` se forem http(s) (`safeHttpUrl`).
-- `/conectar-agenda`: assinar todos os prazos (`?receber=intercambio|bolsa|selecao_ufsc`), só com Google e Apple. Um
+- `/conectar-agenda`: assinar todos os prazos (`?receber=intercambio|bolsa|selecao_ufsc`), só com Google e Apple. O
+  calendário de exemplo (`CalendarDemo`) é animado só com CSS e tem datas fixas. Um
   prazo só se salva na página da oportunidade, pela frase "Adicionar à agenda". `/avisos` é o endereço antigo e redireciona. O domínio público vem do `Host` da requisição. Os route
   handlers `/agenda.ics` e `/oportunidades/[id]/agenda.ics` repassam os da API, para o `API_URL` nunca aparecer. Link
   para arquivo usa `<ButtonLink file>` ou `<TextLink file>` (âncora comum, sem o roteador).

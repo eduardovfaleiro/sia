@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
+  CalendarDemo,
   ConnectCalendarFallback,
   ConnectCalendarIntro,
   ConnectCalendarSubscribe,
@@ -17,6 +18,7 @@ export default function ConectarAgendaPage({ searchParams }: PageProps<"/conecta
     <Container>
       <Stack gap="xl">
         <ConnectCalendarIntro />
+        <CalendarDemo />
         <Suspense fallback={<ConnectCalendarFallback />}>
           <ConnectCalendarSubscribe searchParams={searchParams} />
         </Suspense>

@@ -1,3 +1,4 @@
+export { CalendarDemo } from "./components/calendar-demo";
 export {
   ConnectCalendarFallback,
   ConnectCalendarIntro,
