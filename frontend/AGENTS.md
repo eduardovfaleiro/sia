@@ -57,8 +57,8 @@ três filtros de ruído. `icon.svg` e `apple-icon.png` são a cabeça com as cor
 - `/`: lista paginada (`?pagina=N`, 20 por página) em abas por tipo (`?tipo=`; a inicial é "Tudo"), a partir de `GET ${API_URL}/oportunidades`
   e `/oportunidades/filtros`. Cada aba tem seus filtros (`KIND_FILTERS` em `oportunidades.search-params.ts`); trocar de
   aba descarta da URL os que a aba nova não tem. No celular, abas e filtros viram uma linha fixa abaixo do cabeçalho
-  (`PhoneToolbar`), com os filtros num painel que sobe de baixo (`FilterSheet`). A aba "Não processadas" (publicações sem ficha) não aparece na barra, para os filtros não mudarem de lugar: elas estão em "Tudo", e a aba, aberta pelo endereço, só filtra por situação e
-  some quando está vazia. Página inválida vira 1; fora do intervalo mostra aviso com links para a
+  (`PhoneToolbar`), com os filtros num painel que sobe de baixo (`FilterSheet`). A aba "Não processadas" (publicações sem ficha) não aparece na barra, para os filtros não mudarem de lugar: elas estão em "Tudo", e a aba, aberta pelo endereço, só filtra por situação.
+  Página inválida vira 1; fora do intervalo mostra aviso com links para a
   primeira e a última.
 - `/oportunidades/[id]`: detalhe, de `GET ${API_URL}/oportunidades/:id`. Id inexistente mostra o `not-found.tsx` do
   segmento; com `cacheComponents` a resposta já começou, então o status é 200 com `noindex`. Links vindos dos dados só

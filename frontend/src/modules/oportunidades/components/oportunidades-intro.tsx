@@ -18,15 +18,15 @@ import { fetchOportunidadesPage } from "../oportunidades.api";
 import { countdown } from "../oportunidades.countdown";
 import { NO_FILTERS } from "../oportunidades.open";
 import { loadSafely } from "../oportunidades.safe-load";
-import type { Oportunidade, OportunidadeKindFilter } from "../oportunidades.types";
+import type { Oportunidade } from "../oportunidades.types";
 
-async function closestDeadline(kind: OportunidadeKindFilter): Promise<Oportunidade | null> {
-  const { items } = await fetchOportunidadesPage(1, { ...NO_FILTERS, kind, status: "em_aberto" }, 1);
+async function closestDeadline(): Promise<Oportunidade | null> {
+  const { items } = await fetchOportunidadesPage(1, { ...NO_FILTERS, kind: "tudo", status: "em_aberto" }, 1);
   return items[0]?.deadline ? items[0] : null;
 }
 
 async function NextDeadline() {
-  const result = await loadSafely(async () => (await closestDeadline("intercambio")) ?? closestDeadline("tudo"));
+  const result = await loadSafely(closestDeadline);
   const next = result.ok ? result.data : null;
   if (!next) return <MascotGreeting />;
 
