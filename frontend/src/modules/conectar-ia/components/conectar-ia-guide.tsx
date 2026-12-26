@@ -12,7 +12,7 @@ export function ConectarIaGuide() {
       <Stack gap="md">
         <Heading level={1}>Conectar com IA</Heading>
         <Text size="lead">
-          Conecte o Claude ou o ChatGPT às oportunidades da SINTER e pergunte em português, do seu jeito.
+          Conecte o Claude ou o ChatGPT às oportunidades internacionais da UFSC e pergunte em português, do seu jeito.
         </Text>
         <Text>A IA passa a ler as oportunidades, o texto dos editais e as universidades conveniadas com a UFSC.</Text>
       </Stack>

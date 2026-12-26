@@ -8,14 +8,14 @@ export type ChatDemo = { id: string; label: string; steps: ChatStep[] };
 export const chatDemos: ChatDemo[] = [
   {
     id: "quando-abre",
-    label: "Quando abre de novo?",
+    label: "Quero ir com bolsa",
     steps: [
-      { kind: "question", text: "Perdi o prazo do Escala Grado 😩 Quando abre de novo?" },
+      { kind: "question", text: "Quero fazer um intercâmbio com bolsa, mas nunca sei quando abre 😩 Me ajuda?" },
       {
         kind: "tool",
         name: "listar_oportunidades",
-        label: "Procurando as edições do Escala Grado",
-        result: "5 publicações desde 2025",
+        label: "Procurando intercâmbios com bolsa",
+        result: "inclusive os que já encerraram",
       },
       {
         kind: "tool",
@@ -26,12 +26,11 @@ export const chatDemos: ChatDemo[] = [
       {
         kind: "answer",
         lines: [
-          { text: "Ele tem aberto duas vezes por ano, no fim de abril e no fim de setembro, por cerca de um mês:" },
-          { text: "22/04 a 26/05/2025", item: true },
-          { text: "25/09 a 23/10/2025", item: true },
-          { text: "29/04 a 01/06/2026", item: true },
-          { text: "22/09 a 21/10/2026", item: true },
-          { text: "Se o padrão continuar, o próximo abre no fim de abril. Ainda não há data oficial." },
+          { text: "Um bom para você: um semestre na América do Sul, com ajuda para viagem, moradia e alimentação." },
+          { text: "Ele tem aberto duas vezes por ano, por cerca de um mês:" },
+          { text: "No fim de abril", item: true },
+          { text: "No fim de setembro", item: true },
+          { text: "Se o padrão continuar, a próxima chance é no fim de abril. Ainda não há data oficial." },
         ],
       },
       { kind: "question", text: "O que eu já posso adiantar?" },
@@ -39,7 +38,7 @@ export const chatDemos: ChatDemo[] = [
         kind: "tool",
         name: "ler_edital",
         label: "Lendo o último edital",
-        result: "Edital nº 11/2026/SINTER",
+        result: "PDF do edital",
       },
       {
         kind: "answer",
@@ -59,29 +58,29 @@ export const chatDemos: ChatDemo[] = [
     steps: [
       {
         kind: "question",
-        text: "Faço Design, já fiz metade do curso, meu IAA é 7,8 e meu espanhol é intermediário. Eu poderia tentar o Escala?",
+        text: "Faço Design, já fiz metade do curso, meu IAA é 7,8 e meu espanhol é intermediário. Consigo ir para a América do Sul?",
       },
       {
         kind: "tool",
         name: "ler_oportunidade",
-        label: "Abrindo a última edição",
-        result: "Escala Grado 2027.1 · 11 vagas",
+        label: "Procurando intercâmbios na América do Sul",
+        result: "1 semestre, com bolsa · 11 vagas",
       },
       {
         kind: "tool",
         name: "ler_edital",
         label: "Conferindo os requisitos no PDF",
-        result: "Edital nº 11/2026/SINTER, item 5",
+        result: "PDF do edital, parte de requisitos",
       },
       {
         kind: "answer",
         lines: [
-          { text: "Pelas regras da última edição, quase tudo certo:" },
+          { text: "Pelas regras da última seleção, quase tudo certo:" },
           { text: "✅ Curso: aceita todos os da UFSC", item: true },
           { text: "✅ Metade do curso: o mínimo é 30%", item: true },
           { text: "✅ Espanhol intermediário (B1), sem precisar de certificado", item: true },
           { text: "⚠️ IAA: precisa ser igual ou maior que a média do seu curso. Confira se 7,8 passa.", item: true },
-          { text: "Atenção: quem está com a matrícula trancada ou já fez intercâmbio com bolsa pela SINTER não pode." },
+          { text: "Atenção: quem está com a matrícula trancada ou já fez intercâmbio com bolsa pela UFSC não pode." },
         ],
       },
     ],
@@ -104,10 +103,10 @@ export const chatDemos: ChatDemo[] = [
           { text: "RWTH Aachen: até dezembro de 2030", item: true },
           { text: "TU Berlin: até julho de 2031", item: true },
           { text: "Universität Stuttgart: até abril de 2030", item: true },
-          { text: "Ter convênio não garante vaga: a seleção sai em edital da SINTER." },
+          { text: "Ter convênio não garante vaga: é preciso passar na seleção da UFSC." },
         ],
       },
-      { kind: "question", text: "Escreve um e-mail em inglês para a RWTH perguntando das disciplinas" },
+      { kind: "question", text: "Escreve um e-mail em inglês para a primeira, perguntando das disciplinas" },
       {
         kind: "answer",
         lines: [
