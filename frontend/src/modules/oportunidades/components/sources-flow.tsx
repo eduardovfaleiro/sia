@@ -1,5 +1,5 @@
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/shared/instagram";
-import { Cluster, SourceFlow, Stack, Text, TextLink, type FlowExample, type FlowNode } from "@/shared/ui";
+import { SourceFlow, Stack, Text, TextLink, type FlowExample, type FlowNode } from "@/shared/ui";
 import { readSources } from "../oportunidades.sources";
 
 const EXAMPLE: FlowExample = {
@@ -34,28 +34,13 @@ export function SourcesFlow() {
         example={EXAMPLE}
         destinations={DESTINATIONS}
       />
-      <Stack gap="sm">
-        <Cluster gap="sm" align="baseline">
-          <Text as="span">Fontes:</Text>
-          {readSources.map(
-            ({ name, address, url }) =>
-              url && (
-                <Text as="span" key={name}>
-                  <TextLink href={url} external>
-                    {address}
-                  </TextLink>
-                </Text>
-              ),
-          )}
-        </Cluster>
-        <Text>
-          Siga{" "}
-          <TextLink href={INSTAGRAM_URL} external>
-            {INSTAGRAM_HANDLE}
-          </TextLink>{" "}
-          no Instagram: a Sia posta as oportunidades novas e avisa nos stories quando o prazo está acabando.
-        </Text>
-      </Stack>
+      <Text>
+        Siga{" "}
+        <TextLink href={INSTAGRAM_URL} external>
+          {INSTAGRAM_HANDLE}
+        </TextLink>{" "}
+        no Instagram: a Sia posta as oportunidades novas e avisa nos stories quando o prazo está acabando.
+      </Text>
     </Stack>
   );
 }
