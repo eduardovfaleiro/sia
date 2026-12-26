@@ -44,8 +44,10 @@ export async function ConnectCalendarSubscribe({ searchParams }: { searchParams:
           </ButtonLink>
         </Cluster>
         <Text size="caption">
-          No Google, conecte pelo computador: depois os prazos aparecem também no celular. Novidades podem levar cerca
-          de um dia para chegar.
+          {links.googleNeedsComputer
+            ? "No Google, conecte esta opção pelo computador: depois os prazos aparecem também no celular."
+            : "Se a agenda não aparecer no celular depois de conectar pelo Google, conecte pelo computador."}{" "}
+          Novidades podem levar cerca de um dia para chegar.
         </Text>
       </Stack>
     </Box>
