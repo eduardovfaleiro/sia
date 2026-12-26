@@ -1,8 +1,6 @@
 import { safeHttpUrl } from "./oportunidades.format";
 import type { OportunidadeDetail, OportunidadeSource } from "./oportunidades.types";
 
-const SHOW_INSTAGRAM = false;
-
 const UNKNOWN_SOURCE_NAME = "Publicação oficial";
 const NOTICE_NAME = "Edital em PDF";
 const NOT_A_NOTICE = /formul[aá]rio|anexo|modelo/i;
@@ -18,7 +16,7 @@ export const readSources: { name: string; url: string | null }[] = [
   opportunitiesSite,
   sinterSite,
   { name: "Editais em PDF", url: null },
-  ...(SHOW_INSTAGRAM ? [sinterInstagram] : []),
+  sinterInstagram,
 ];
 
 const namesByHost = new Map([

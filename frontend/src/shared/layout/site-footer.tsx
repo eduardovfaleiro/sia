@@ -35,7 +35,7 @@ export function SiteFooter() {
               </Text>
             )}
             <Text size="caption">
-              <TextLink href="/#sobre">O que é o SIA</TextLink>
+              <TextLink href="/sobre">Sobre</TextLink>
             </Text>
             <Text size="caption">
               <TextLink href="/privacidade">Privacidade</TextLink>

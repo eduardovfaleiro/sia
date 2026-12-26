@@ -6,7 +6,7 @@ export function AboutSia() {
   return (
     <Band edge="top">
       <Container>
-        <Stack as="section" id="sobre" aria-labelledby="sobre-titulo">
+        <Stack as="section" aria-labelledby="sobre-titulo">
           <Grid columns="thirds" gap="lg">
             <Stack gap="sm">
               <Heading level={2} size="subtitle" id="sobre-titulo">

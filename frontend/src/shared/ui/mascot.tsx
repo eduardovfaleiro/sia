@@ -1,8 +1,8 @@
 import { SketchFilter } from "./sketch-filter";
 
-type MascotProps = { crop?: "full" | "head"; size?: "logo" | "hero" };
+type MascotProps = { crop?: "full" | "head"; size?: "logo" | "flow" | "hero" };
 
-const sizeClasses = { logo: "h-10 w-auto sm:h-12", hero: "h-32 w-auto sm:h-48 lg:h-72" };
+const sizeClasses = { logo: "h-10 w-auto sm:h-12", flow: "h-40 w-auto", hero: "h-32 w-auto sm:h-48 lg:h-72" };
 
 const SKETCH_SEEDS = [4, 9, 17];
 

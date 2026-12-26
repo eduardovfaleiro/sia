@@ -28,6 +28,11 @@ export function SiteHeader() {
                   </NavLink>
                 </li>
               )}
+              <li className="hidden sm:block">
+                <NavLink href="/sobre" quiet>
+                  Sobre
+                </NavLink>
+              </li>
             </Cluster>
           </nav>
         </Cluster>

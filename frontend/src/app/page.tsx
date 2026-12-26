@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import {
-  AboutSia,
-  HashScroll,
   OportunidadesIntro,
   OportunidadesList,
   OportunidadesListFallback,
@@ -17,10 +15,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <Container page>
         <Suspense fallback={<OportunidadesListFallback />}>
           <OportunidadesList searchParams={searchParams} />
-          <HashScroll />
         </Suspense>
       </Container>
-      <AboutSia />
     </>
   );
 }

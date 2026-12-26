@@ -75,6 +75,9 @@ três filtros de ruído. `icon.svg` e `apple-icon.png` são a cabeça com as cor
   (`claudeInstallUrl`, formato em https://claude.com/docs/connectors/building/directory-vs-custom). O endereço é lido **na requisição** (`connection()`), não no build. Os
   passos e links de cada IA ficam em `modules/conectar-ia/conectar-ia.content.ts`, com a ajuda oficial de onde vieram:
   confira lá quando os menus mudarem.
+- `/sobre`: a ilustração animada de onde o SIA tira as informações (`SourceFlow`, só CSS, com os nomes de
+  `readSources`, pausada fora da tela e parada no quadro completo com "reduzir movimento") e os textos sobre o SIA. O
+  link fica no rodapé e, no computador, no fim do cabeçalho.
 - `/privacidade`: o que o site e o MCP coletam. Mudou o que o site ou o MCP coleta?
   Atualize o texto e a data.
 - `/llms.txt` (`conectar-ia.llms.ts`), `/robots.txt` e `/sitemap.xml`: como buscadores e IAs descobrem o site e o MCP.
