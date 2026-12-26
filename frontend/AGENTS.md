@@ -54,6 +54,8 @@ três filtros de ruído. `icon.svg` e `apple-icon.png` são a cabeça com as cor
 
 ## Rotas
 
+No celular (abaixo de 640 px) o cabeçalho mostra Agenda, IA e "Mais" (`NavMenu`, popover nativo com Feedback e Sobre); a página inicial e a de cada oportunidade terminam com a `FeedbackStrip`.
+
 - `/`: lista paginada (`?pagina=N`, 20 por página) em abas por tipo (`?tipo=`; a inicial é "Tudo"), a partir de `GET ${API_URL}/oportunidades`
   e `/oportunidades/filtros`. Cada aba tem seus filtros (`KIND_FILTERS` em `oportunidades.search-params.ts`); trocar de
   aba descarta da URL os que a aba nova não tem. No celular, abas e filtros viram uma linha fixa abaixo do cabeçalho

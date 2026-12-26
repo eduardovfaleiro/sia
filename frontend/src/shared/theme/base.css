@@ -50,6 +50,25 @@
   top: var(--header-height);
 }
 
+@utility menu-anchor {
+  anchor-name: --menu-anchor;
+}
+
+@utility below-anchor {
+  position: fixed;
+  inset: var(--header-height) calc(var(--spacing) * 4) auto auto;
+  margin: 0;
+  & :focus-visible {
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+  @supports (position-area: bottom) {
+    position-anchor: --menu-anchor;
+    position-area: bottom span-left;
+    inset: auto;
+    margin-top: calc(var(--spacing) * 2 + var(--border-width-strong));
+  }
+}
+
 @utility heading-case {
   text-transform: var(--heading-transform);
   letter-spacing: var(--tracking-heading);

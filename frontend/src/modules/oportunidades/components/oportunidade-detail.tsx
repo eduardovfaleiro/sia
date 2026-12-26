@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { feedbackHref } from "@/shared/feedback";
+import { FeedbackStrip } from "@/shared/layout";
 import { Heading, Stack, Text, TextLink } from "@/shared/ui";
 import { fetchOportunidade } from "../oportunidades.api";
 import { kindLabels, UNPROCESSED_EXPLANATION, UNPROCESSED_INSTAGRAM_EXPLANATION } from "../oportunidades.labels";
@@ -38,7 +38,6 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
   if (!oportunidade) notFound();
 
   const fromInstagram = isInstagramPost(oportunidade.link);
-  const feedbackUrl = feedbackHref(`${oportunidade.title} (/oportunidades/${id})`);
 
   return (
     <Stack as="section" gap="xl">
@@ -51,20 +50,14 @@ export async function OportunidadeDetailView({ params }: { params: Promise<{ id:
         {oportunidade.summary && <Text size="lead">{oportunidade.summary}</Text>}
       </Stack>
       <FactsSection oportunidade={oportunidade} />
-      <Text size="caption">
-        {reviewWarning(oportunidade.kind, fromInstagram)}{" "}
-        {feedbackUrl && (
-          <TextLink href={feedbackUrl} external>
-            Viu algo errado? Avise
-          </TextLink>
-        )}
-      </Text>
+      <Text size="caption">{reviewWarning(oportunidade.kind, fromInstagram)}</Text>
       <BenefitsSection {...oportunidade} />
       <EligibilitySection {...oportunidade} />
       <ScheduleSection {...oportunidade} />
       <ApplicationSection {...oportunidade} />
       <OportunidadeDocuments oportunidade={oportunidade} />
       <EditionsSection {...oportunidade} />
+      <FeedbackStrip page={`${oportunidade.title} (/oportunidades/${id})`} />
     </Stack>
   );
 }
