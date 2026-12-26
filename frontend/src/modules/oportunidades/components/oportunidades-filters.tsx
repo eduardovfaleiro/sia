@@ -57,8 +57,8 @@ function languageOptions(filters: Filters, options: Options): FilterMenuOption[]
   ];
 }
 
-function visibleKinds(current: Filters["kind"], options: Options) {
-  return KINDS.filter((kind) => kind !== "nao_processadas" || kind === current || options?.kinds[kind] !== 0);
+function visibleKinds(current: Filters["kind"]) {
+  return KINDS.filter((kind) => kind !== "nao_processadas" || kind === current);
 }
 
 function totalOf(options: Options) {
@@ -113,17 +113,13 @@ export function OportunidadesFilters({ filters, options, total }: OportunidadesF
   const available = KIND_FILTERS[filters.kind];
   const toggles = toggleLinks(filters, options);
   const chips = activeChips(filters);
-  const phoneTabs = KINDS.filter((kind) => kind !== "nao_processadas" || kind === filters.kind).map((kind) => ({
-    href: hrefFor(filtersForKind(filters, kind)),
-    label: shortKindLabels[kind],
-    current: kind === filters.kind,
-  }));
-  const tabs = visibleKinds(filters.kind, options).map((kind) => ({
+  const tabs = visibleKinds(filters.kind).map((kind) => ({
     href: hrefFor(filtersForKind(filters, kind)),
     label: shortKindLabels[kind],
     count: kind === "tudo" ? totalOf(options) : options?.kinds[kind],
     current: kind === filters.kind,
   }));
+  const phoneTabs = tabs.map(({ href, label, current }) => ({ href, label, current }));
 
   return (
     <>
