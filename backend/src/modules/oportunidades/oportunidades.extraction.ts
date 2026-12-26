@@ -88,6 +88,26 @@ export const EXTRACTION_EXAMPLES: { publishedAt: string; source: string; ficha: 
     },
   },
   {
+    publishedAt: '2026-03-01',
+    source:
+      'Auxílio Permanência para estudantes-convênio\n\nEstudantes estrangeiros matriculados na graduação da UFSC podem pedir um auxílio de R$ 500 por mês, por até 6 meses. Pedidos até 12 de março de 2026 pelo e-mail auxilio@example.org.',
+    ficha: {
+      ...EMPTY_FICHA,
+      publicationKind: 'abertura',
+      kind: 'auxilios',
+      ufscSelection: true,
+      deadline: '2026-03-12',
+      deadlineEvidence: 'Pedidos até 12 de março de 2026',
+      countries: ['BR'],
+      scholarship: 'sim',
+      audience: ['graduacao'],
+      summary: 'Auxílio mensal para estudantes estrangeiros matriculados na graduação da UFSC.',
+      benefits: ['R$ 500 por mês, por até 6 meses'],
+      steps: ['Enviar o pedido para auxilio@example.org até 12 de março de 2026'],
+      contact: 'auxilio@example.org',
+    },
+  },
+  {
     publishedAt: '2026-06-01',
     source:
       'SINTER recebe delegação da Coreia do Sul\n\nRepresentantes de uma universidade coreana visitaram a UFSC para conversar sobre futuras parcerias.',
@@ -104,7 +124,7 @@ const SYSTEM_PROMPT = [
   '',
   'Campos:',
   `- publicationKind: ${PUBLICATION_KIND_VALUES.join(' | ')}. abertura: anuncia uma oportunidade. retificacao: muda ou prorroga uma oportunidade. resultado: divulga selecionados ou classificação. noticia: não é oportunidade; inclui aviso de funcionamento (sistema fora do ar, atendimento suspenso).`,
-  `- kind: ${KIND_VALUES.join(' | ')} | null. intercambio: semestre fora, summer school presencial, estágio ou graduação no exterior. cursos_descontos: idiomas, cursos online, proficiência, descontos. eventos_premios: congressos, palestras, concursos, chamadas de trabalhos e atividades na UFSC sem viagem, como apadrinhar estudantes estrangeiros. Obrigatório em abertura e retificacao.`,
+  `- kind: ${KIND_VALUES.join(' | ')} | null. intercambio: o estudante vive uma experiência em outro país ou com uma instituição de fora, presencial ou online: semestre fora, summer school, estágio (inclusive virtual) ou graduação no exterior, com ou sem bolsa. auxilios: só paga um valor (bolsa, auxílio, ajuda de custo) a quem já estuda na UFSC e continua nela, sem ida ao exterior nem atividade com instituição de fora. cursos_descontos: idiomas, cursos online, proficiência, descontos. eventos_premios: congressos, palestras, concursos, chamadas de trabalhos e atividades na UFSC sem viagem, como apadrinhar estudantes estrangeiros. Obrigatório em abertura e retificacao.`,
   `- program: ${PROGRAM_VALUES.join(' | ')} | null. Uma bolsa específica vence o programa geral (RWU dentro do Outgoing é rwu). Só na inscrição do próprio programa: atendimento de dúvidas ou bolsa de universidade fora da lista é null.`,
   '- ufscSelection: true se a inscrição ou a seleção passa pela UFSC ou pela SINTER, mesmo que a escolha final seja de fora.',
   '- opensAt: AAAA-MM-DD ou null. Início das inscrições; nunca depois de deadline. "Prazos variam entre A e B" não informa a abertura.',
@@ -164,7 +184,9 @@ export async function extractFicha(client: AiClient, input: ExtractionInput): Pr
     const answer = await client.complete([...messages]);
     addUsage(usage, answer.usage);
     try {
-      return { ficha: parseFicha(parseAnswer(answer.text), sourceText), usage, attempts: attempt };
+      const ficha = parseFicha(parseAnswer(answer.text), sourceText);
+      if (attempt < MAX_ATTEMPTS) questionExchangeAtHome(ficha);
+      return { ficha, usage, attempts: attempt };
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       if (attempt >= MAX_ATTEMPTS) throw new InvalidFichaError(error.message, usage, attempt);
@@ -176,7 +198,18 @@ export async function extractFicha(client: AiClient, input: ExtractionInput): Pr
   }
 }
 
-function parseAnswer(text: string): unknown {
+function questionExchangeAtHome({ kind, countries, online }: Ficha): void {
+  if (kind !== 'intercambio' || online || countries.join() !== 'BR') return;
+  throw new Error(
+    'Confira a definição de kind: intercambio com countries só BR e online false. ' +
+      'Se há instituição de fora envolvida na atividade, mantenha intercambio e devolva o mesmo json. ' +
+      'Se só paga um valor a quem já estuda na UFSC, use auxilios. Se é um curso ou um desconto, use ' +
+      'cursos_descontos. Se é um evento, concurso ou atividade na UFSC, use eventos_premios. Se acontece fora do ' +
+      'Brasil, corrija countries. Se é à distância com uma instituição de fora, countries é o país dela e online é true.',
+  );
+}
+
+export function parseAnswer(text: string): unknown {
   try {
     return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
   } catch {

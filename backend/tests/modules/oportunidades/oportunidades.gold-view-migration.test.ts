@@ -167,7 +167,11 @@ describe('migration que acelera a view do ouro', () => {
     const withoutOpening = (view: typeof viewAfter) => view.map(({ abre_em, ...row }) => row);
     assert.deepEqual(withoutOpening(viewAfter), withoutOpening(viewBefore));
     assert.deepEqual(await notices(), noticesBefore);
-    assert.deepEqual(await metadata(), metadataBefore);
+    const ignoringKindComment = (columns: typeof metadataBefore) =>
+      columns.map((column) =>
+        column.relname === 'oportunidades_ia' && column.attname === 'tipo' ? { ...column, column_comment: null } : column,
+      );
+    assert.deepEqual(ignoringKindComment(await metadata()), ignoringKindComment(metadataBefore));
 
     const openings = await rows('select id, abre_em::text from oportunidades_ia order by id');
     assert.deepEqual(openings, [

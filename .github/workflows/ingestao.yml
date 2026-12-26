@@ -13,6 +13,14 @@ on:
         description: "Postar agora um story de cada oportunidade: ids separados por vírgula (só isso é feito, sem coleta)"
         type: string
         default: ""
+      simular_instagram:
+        description: "Só simular a leitura do Instagram da SINTER: mostra o que entraria, sem gravar (só isso é feito)"
+        type: boolean
+        default: false
+      reler_fichas:
+        description: "Reler com a IA as fichas destas publicações: ids internos separados por vírgula (só isso é feito)"
+        type: string
+        default: ""
 
 concurrency:
   group: ingestao
@@ -47,20 +55,34 @@ jobs:
         run: node src/migrate.ts
 
       - name: Coleta os posts da UFSC
-        if: ${{ !inputs.stories }}
+        if: ${{ !inputs.stories && !inputs.simular_instagram && !inputs.reler_fichas }}
         run: node src/ingest.ts
 
       - name: Carrega as fichas
-        if: ${{ inputs.importar_fichas }}
+        if: ${{ inputs.importar_fichas && !inputs.simular_instagram && !inputs.reler_fichas }}
         run: node src/import-details.ts evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1
 
       - name: Carrega as fichas v2
-        if: ${{ inputs.importar_fichas && hashFiles('backend/evals/oportunidades/fichas-v2.jsonl') != '' }}
+        if: ${{ inputs.importar_fichas && !inputs.simular_instagram && !inputs.reler_fichas && hashFiles('backend/evals/oportunidades/fichas-v2.jsonl') != '' }}
         run: node src/fichas-load.ts evals/oportunidades/fichas-v2.jsonl
 
-      - name: Extrai as fichas das publicações novas
-        if: ${{ !cancelled() && !inputs.stories && steps.migrations.outcome == 'success' }}
+      - name: Lê o Instagram da SINTER
+        if: ${{ !cancelled() && inputs.simular_instagram && !inputs.stories && !inputs.reler_fichas && steps.migrations.outcome == 'success' }}
         env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: "17841423713696060"
+          SINTER_INSTAGRAM_USERNAME: sinterufsc
+          SINTER_INSTAGRAM_DRY_RUN: ${{ inputs.simular_instagram }}
+          AI_BASE_URL: https://api.anthropic.com/v1
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_MODEL: claude-haiku-5-5
+          AI_EXTRA_BODY: '{"temperature":null,"response_format":null}'
+        run: node src/ingest-sinter-instagram.ts
+
+      - name: Extrai as fichas das publicações novas
+        if: ${{ !cancelled() && !inputs.stories && !inputs.simular_instagram && steps.migrations.outcome == 'success' }}
+        env:
+          FICHAS_IDS: ${{ inputs.reler_fichas }}
           AI_BASE_URL: https://api.anthropic.com/v1
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_MODEL: claude-haiku-5-5
@@ -68,7 +90,7 @@ jobs:
         run: node src/extract-fichas.ts
 
       - name: Publica no Instagram
-        if: ${{ !cancelled() && steps.migrations.outcome == 'success' }}
+        if: ${{ !cancelled() && !inputs.simular_instagram && !inputs.reler_fichas && steps.migrations.outcome == 'success' }}
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_STORY_IDS: ${{ inputs.stories }}
@@ -84,6 +106,6 @@ jobs:
         run: node src/publish-instagram.ts
 
       - name: Coleta as universidades conveniadas
-        if: ${{ !cancelled() && !inputs.stories }}
+        if: ${{ !cancelled() && !inputs.stories && !inputs.simular_instagram && !inputs.reler_fichas }}
         continue-on-error: true
         run: node src/ingest-universidades.ts

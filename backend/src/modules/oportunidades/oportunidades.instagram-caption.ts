@@ -22,6 +22,7 @@ const kindHashtags: Record<PostableOportunidade['kind'], string> = {
   intercambio: '#Intercâmbio',
   cursos_descontos: '#Cursos',
   eventos_premios: '#Eventos',
+  auxilios: '#Auxílio',
 };
 
 const INSTRUCTIONS = `Você escreve a abertura das legendas do Instagram do SIA, um site independente que reúne as oportunidades internacionais para estudantes da UFSC.
@@ -48,7 +49,7 @@ export function buildCaption(oportunidade: PostableOportunidade, opening: string
   return [
     opening,
     facts.filter(Boolean).join('\n'),
-    'Os detalhes e a publicação oficial estão no SIA, link na bio.\nInformações completas no Instagram oficial da SINTER: @sinterufsc',
+    'Site oficial das oportunidades: oportunidadesinternacionais.ufsc.br\nInformações completas no Instagram oficial da SINTER: @sinterufsc\nResumo e prazo na agenda pelo SIA, link na bio.',
     'Projeto independente, sem vínculo oficial com a UFSC. Fonte: SINTER/UFSC.',
     hashtags.filter(Boolean).join(' '),
   ].join('\n\n');

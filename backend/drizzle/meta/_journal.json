@@ -106,6 +106,34 @@
       "when": 1798319321745,
       "tag": "0014_adiciona_avisos_instagram",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798320521996,
+      "tag": "0015_adiciona_instagram_sinter",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798320523513,
+      "tag": "0016_recria_view_ouro_instagram",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798321116284,
+      "tag": "0017_adiciona_tipo_auxilios",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798321248870,
+      "tag": "0018_explica_tipo_auxilios",
+      "breakpoints": true
     }
   ]
 }

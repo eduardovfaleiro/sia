@@ -14,7 +14,7 @@ export type AiConfig = { baseUrl: string; apiKey: string; model: string; extraBo
 export type AiMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 export type AiUsage = { inputTokens: number; outputTokens: number; cachedInputTokens: number };
 export type AiResponse = { text: string; usage: AiUsage };
-export type AiClient = { complete: (messages: AiMessage[]) => Promise<AiResponse> };
+export type AiClient = { complete: (messages: AiMessage[], images?: string[]) => Promise<AiResponse> };
 
 class EmptyResponseError extends Error {
   constructor() {
@@ -57,7 +57,7 @@ export function createAiClient({ baseUrl, apiKey, model, extraBody = {} }: AiCon
   const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
 
   return {
-    async complete(messages) {
+    async complete(messages, images = []) {
       const usage: AiUsage = { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 };
       const body = JSON.stringify({
         ...withoutNulls({
@@ -67,7 +67,7 @@ export function createAiClient({ baseUrl, apiKey, model, extraBody = {} }: AiCon
           ...extraBody,
         }),
         model,
-        messages,
+        messages: attachImages(messages, images),
       });
 
       const text = await retry(
@@ -94,6 +94,17 @@ export function addUsage(total: AiUsage, usage: AiUsage): void {
   total.inputTokens += usage.inputTokens;
   total.outputTokens += usage.outputTokens;
   total.cachedInputTokens += usage.cachedInputTokens;
+}
+
+function attachImages(messages: AiMessage[], images: string[]) {
+  if (images.length === 0) return messages;
+  const target = messages.findIndex((message) => message.role === 'user');
+  if (target < 0) throw new Error('Imagens só podem ser enviadas com uma mensagem do usuário');
+  return messages.map((message, index) => {
+    if (index !== target) return message;
+    const parts = images.map((url) => ({ type: 'image_url', image_url: { url } }));
+    return { role: message.role, content: [{ type: 'text', text: message.content }, ...parts] };
+  });
 }
 
 function withoutNulls(fields: Record<string, unknown>): Record<string, unknown> {

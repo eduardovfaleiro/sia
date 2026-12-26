@@ -199,6 +199,15 @@ describe('servidor MCP remoto', () => {
     assert.match(describe('listar_universidades'), /Outgoing/);
   });
 
+  test('a lista apresenta a categoria Auxílios', async (t) => {
+    const { client } = await connect(t, makeData());
+
+    const { tools } = await client.listTools();
+
+    const list = tools.find((tool) => tool.name === 'listar_oportunidades');
+    assert.match(list?.description ?? '', /auxilios \(só paga um valor/);
+  });
+
   test('listar devolve uma tabela compacta, com as abertas antes das demais', async (t) => {
     const { call } = await connect(t, makeData());
 

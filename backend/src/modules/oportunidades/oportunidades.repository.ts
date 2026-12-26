@@ -153,6 +153,7 @@ export async function countOptions(filters: OportunidadesFilters): Promise<Optio
         intercambio: tab('intercambio'),
         cursos_descontos: tab('cursos_descontos'),
         eventos_premios: tab('eventos_premios'),
+        auxilios: tab('auxilios'),
         nao_processadas: tab('nao_processadas'),
       },
       statuses: {

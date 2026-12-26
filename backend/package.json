@@ -21,6 +21,7 @@
     "reprocess": "node --env-file-if-exists=.env src/reprocess.ts",
     "import-details": "node --env-file-if-exists=.env src/import-details.ts",
     "extract-fichas": "node --env-file-if-exists=.env src/extract-fichas.ts",
+    "ingest:sinter-instagram": "node --env-file-if-exists=.env src/ingest-sinter-instagram.ts",
     "publish:instagram": "node --env-file-if-exists=.env src/publish-instagram.ts",
     "fichas:export": "node --env-file-if-exists=.env src/fichas-export.ts",
     "fichas:import": "node --env-file-if-exists=.env src/fichas-import.ts",

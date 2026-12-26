@@ -25,7 +25,7 @@ const MAX_CALENDAR_STEPS = 5;
 const MAX_EMAIL_BODY = 2_000;
 
 const STATUSES = ['aberta', 'encerrada', 'prazo_nao_informado', 'sem_ficha'] as const;
-const KINDS = ['intercambio', 'cursos_descontos', 'eventos_premios', 'nao_processadas'] as const;
+const KINDS = ['intercambio', 'cursos_descontos', 'eventos_premios', 'auxilios', 'nao_processadas'] as const;
 const SCHOLARSHIPS = ['sim', 'nao', 'nao_informado'] as const;
 const PROGRAMS = ['elap', 'outgoing', 'escala_grado', 'uhk', 'rwu', 'offenburg', 'phw'] as const;
 const LIST_COLUMNS = [

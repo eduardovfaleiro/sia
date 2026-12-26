@@ -1,0 +1,1 @@
+COMMENT ON COLUMN "oportunidades_ia"."tipo" IS 'Aba da oportunidade: intercambio (experiência em outro país ou com instituição de fora), cursos_descontos, eventos_premios, auxilios (só paga um valor a quem continua estudando na UFSC) ou nao_processadas (ainda sem a ficha completa: pode ser de qualquer tipo, e até uma notícia).';

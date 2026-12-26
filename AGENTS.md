@@ -64,9 +64,11 @@ npm run dev               # API em http://localhost:3333, com reload
 npm run ingest            # roda o job de ingestão uma vez (grava no banco de dev)
 npm run schedule          # roda a ingestão agora e de novo a cada INGEST_INTERVAL_MINUTES (aceita fração: 0.1 = 6 s)
 npm run ingest:universidades # busca as universidades conveniadas da SINTER e substitui a lista
+npm run ingest:sinter-instagram # lê o Instagram da SINTER com a IA e grava o que for oportunidade nova (SINTER_INSTAGRAM_DRY_RUN=true só mostra)
 npm run reprocess         # reconstrói a camada limpa a partir do bruto, sem acessar a UFSC
 npm run import-details -- evals/oportunidades/fichas-haiku-v1.jsonl --model claude-haiku-5-5 --version v1   # carrega fichas
 npm run extract-fichas    # lê com a IA as publicações sem ficha v2 atual (AI_* no .env; no máximo FICHAS_LIMIT, padrão 50)
+FICHAS_IDS=12,34 npm run extract-fichas  # relê só esses ids internos, mesmo já lidos, sem o FICHAS_LIMIT (no workflow, o campo reler_fichas faz só isso)
 npm run publish:instagram # publica no @sia.ufsc de verdade; só o GitHub Actions deve rodar
 npm run fichas:export -- <pasta>                       # escreve as publicações pendentes em lotes, para uma IA sem API
 npm run fichas:import -- <pasta> --model <modelo>      # valida e grava as respostas dos lotes (--replace regrava as já feitas)
@@ -201,6 +203,16 @@ não percebe nenhum dos dois casos. Grava só o que falta ou mudou (o `atualizad
 preserva `removida_em` (um post sem linha na limpa volta vigente, e a próxima ingestão completa marca a remoção de
 novo) e registra cada execução em `oportunidades_reprocessamentos`, separada das ingestões porque não é uma coleta.
 
+**Instagram da SINTER** (`oportunidades.sinter-instagram.ts`): lê os 30 posts mais recentes do @sinterufsc, e a IA
+decide, por legenda e arte, se cada um é oportunidade e se já está no banco. O novo entra no bruto com a origem
+`instagram`, num payload igual ao do WordPress (`wp_id` é o id em `oportunidades_sinter_instagram`), ligado à última
+ingestão com sucesso; a ficha sai do `extract-fichas`. A ingestão do WordPress só coleta `COLLECTED_SOURCES`, então não
+remove essas publicações. `oportunidades_sinter_instagram` é a memória dos posts analisados, para não pagar a IA duas
+vezes. Se o site publica depois o mesmo, a do Instagram é marcada como removida (`comparada_ate` evita repetir a
+comparação). Por enquanto, o passo do workflow só roda
+como simulação (`simular_instagram`), que não grava nada: ao ligar de vez, tire `inputs.simular_instagram` da condição
+dele e mude `SHOW_INSTAGRAM` em `frontend/.../oportunidades.sources.ts`.
+
 `oportunidades_documentos` guarda o texto dos PDFs, um por `url`: `disponivel` exige texto e hash, `indisponivel` exige
 o `motivo`. `oportunidades_documentos_vinculos` liga publicação e documento, com o texto do link. Quem preenche é a
 ingestão (`oportunidades.documents-ingestion.ts`), com no máximo 6 leituras ao mesmo tempo: lê o que ainda não está
@@ -225,6 +237,12 @@ outro por `fichas:dump` e `fichas:load`, que identificam a publicação por orig
 muda de um banco para outro. As regras de cada campo ficam no prompt (`oportunidades.extraction.ts`) e em
 `evals/oportunidades/README-v2.md`: mude os dois juntos. Esses scripts importam direto dos arquivos internos do módulo,
 outra exceção à regra do `index.ts`.
+
+Para reler publicações já lidas (o prompt mudou, a IA errou), o campo `reler_fichas` do workflow recebe os ids internos
+(`FICHAS_IDS`) e só relê essas fichas. As categorias (`tipo`) são `intercambio` (experiência em outro país ou com
+instituição de fora, também online), `auxilios` (só paga um valor a quem continua estudando na UFSC),
+`cursos_descontos` e `eventos_premios`. `intercambio` com país só `BR` e presencial é questionado uma vez: se a IA mantiver,
+a ficha é aceita (há atividades de instituições de fora no Brasil).
 
 `oportunidades.principal_id` liga uma retificação ou republicação à publicação principal (nulo: é a principal).
 
@@ -268,10 +286,10 @@ distantes demais e links de inscrição que sumiram (404/410). Achou problema, o
 e-mail. A ingestão que falha avisa do mesmo jeito. Erro de conteúdo vem dos leitores: `frontend/src/shared/feedback.ts`
 monta o link do formulário, escondido enquanto `FEEDBACK_FORM_URL` for nulo.
 
-A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): uma linha por oportunidade, das **duas
+A view `oportunidades_ia` é a **camada semântica para a IA** (o ouro): uma linha por oportunidade, das **três
 origens**, com o **id interno** (os posts antigos de `oportunidades` têm id igual ao número do post; os demais, não:
 para o endereço, use `link`). Entram as publicações vigentes sem `principal_id` que sejam abertura ou retificação,
-mais as ainda não processadas que não sejam resultado; da SINTER, fica de fora o que tem `publico` sem `graduacao`.
+mais as ainda não processadas que não sejam resultado; da SINTER (site principal e Instagram), fica de fora o que tem `publico` sem `graduacao`.
 `prazo`, `prazo_trecho` e `abre_em` vêm da publicação do grupo com prazo (a retificação vence; depois, a mais
 recente), `fontes` reúne publicações e editais do grupo, e o resto vem da principal. `tipo` é a aba
 (`nao_processadas` enquanto não há ficha v2). `situacao` (`aberta`, `encerrada`, `prazo_nao_informado`, `sem_ficha`)
@@ -322,7 +340,7 @@ curto `?p=`). Na frente: validação do `Host`
 A API lê só da view `oportunidades_ia`, então em produção conecta como `sia_leitura`. São três rotas de dados e duas de agenda:
 
 - `GET /oportunidades`: os cards, paginados, sem a coluna `texto`. Filtros: `tipo` (`intercambio`, o padrão,
-  `cursos_descontos`, `eventos_premios`, `nao_processadas`, ou `tudo`, a aba inicial do site), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
+  `cursos_descontos`, `eventos_premios`, `auxilios`, `nao_processadas`, ou `tudo`, a aba inicial do site), `situacao` (`em_aberto`; `todas`, o padrão da API), `pais`
   (ISO, `FR`), `bolsa=sim`, `selecao_ufsc=sim`, `idioma` (`ingles`...) e `online=sim`.
 - `GET /oportunidades/filtros`: conta cada opção. Cada contagem respeita os **outros** filtros, não o próprio; a das
   abas (`kinds`) respeita só a situação, porque trocar de aba descarta os filtros dela. Todas as chaves vêm sempre,

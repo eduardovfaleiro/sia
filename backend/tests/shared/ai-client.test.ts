@@ -55,6 +55,31 @@ describe('createAiClient', () => {
     assert.ok(init.signal);
   });
 
+  test('põe as imagens na primeira mensagem do usuário', async (t) => {
+    const fetch = mockFetch(t, completion('{}'));
+    const conversation = [
+      { role: 'system' as const, content: 'Regras' },
+      { role: 'user' as const, content: 'Leia' },
+      { role: 'assistant' as const, content: 'x' },
+      { role: 'user' as const, content: 'Corrija' },
+    ];
+    await createAiClient(config).complete(conversation, ['data:image/png;base64,YQ==', 'data:image/png;base64,Yg==']);
+    const init = fetch.mock.calls[0]!.arguments[1] as RequestInit;
+    assert.deepEqual(JSON.parse(init.body as string).messages, [
+      conversation[0],
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Leia' },
+          { type: 'image_url', image_url: { url: 'data:image/png;base64,YQ==' } },
+          { type: 'image_url', image_url: { url: 'data:image/png;base64,Yg==' } },
+        ],
+      },
+      conversation[2],
+      conversation[3],
+    ]);
+  });
+
   test('soma o corpo extra do fornecedor ao pedido', async (t) => {
     const fetch = mockFetch(t, completion('{}'));
     await complete(t, { extraBody: { thinking: { type: 'disabled' } } });

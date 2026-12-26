@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test, type TestContext } from 'node:test';
-import { relinkPublications, runExtraction } from '../../../src/modules/oportunidades/oportunidades.fichas-job.ts';
+import { parseFichaIds, relinkPublications, runExtraction } from '../../../src/modules/oportunidades/oportunidades.fichas-job.ts';
 import { findPendingFichas, saveFicha } from '../../../src/modules/oportunidades/oportunidades.fichas-store.ts';
 import { oportunidades, oportunidadesDetails } from '../../../src/modules/oportunidades/oportunidades.schema.ts';
 import type { AiClient, AiMessage } from '../../../src/shared/ai-client.ts';
@@ -106,6 +106,37 @@ describe('runExtraction', () => {
 
     assert.deepEqual([summary.saved, summary.failed, summary.pending], [1, 2, 2]);
     assert.equal(summary.usage.inputTokens, 30);
+  });
+
+  test('com ids, relê só essas, mesmo já feitas e acima do limite', async (t) => {
+    await seed(t);
+    await run(fakeClient(answerByTitle).client);
+    const ids = [await idOf(1), await idOf(3)];
+    const { client, calls } = fakeClient(() => JSON.stringify(makeFicha({ kind: 'auxilios' })));
+
+    const summary = await runExtraction({ client, model: 'modelo-novo', limit: 1, concurrency: 3, ids });
+
+    assert.deepEqual([calls.length, summary.saved, summary.failed, summary.pending], [2, 2, 0, 0]);
+    const rows = await db.select().from(oportunidadesDetails).orderBy(oportunidadesDetails.opportunityId);
+    assert.deepEqual(rows.map((row) => row.kind), ['auxilios', 'intercambio', 'auxilios']);
+  });
+
+  test('com um id que não existe, não chama a IA', async (t) => {
+    await seed(t);
+    const { client, calls } = fakeClient(answerByTitle);
+
+    await assert.rejects(
+      runExtraction({ client, model: 'm', limit: 10, concurrency: 1, ids: [await idOf(1), 999_999] }),
+      /999999/,
+    );
+    assert.equal(calls.length, 0);
+  });
+
+  test('lê os ids separados por vírgula e recusa o que não for id', () => {
+    assert.deepEqual(parseFichaIds(' 10001, 10003,10001 '), [10001, 10003]);
+    for (const invalid of ['abc', '1,,2', '0', '-1', '1.5', '1;2', ',', '99999999999']) {
+      assert.throws(() => parseFichaIds(invalid), /FICHAS_IDS/, invalid);
+    }
   });
 
   for (const status of [401, 402, 403]) {

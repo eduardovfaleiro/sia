@@ -10,7 +10,7 @@ const TIMEOUT_MS = 20_000;
 const MAX_UNPROCESSED = 10;
 const MAX_DAYS_AHEAD = 500;
 const DAY_MS = 86_400_000;
-const LISTED_KINDS = ['intercambio', 'cursos_descontos', 'eventos_premios'];
+const LISTED_KINDS = ['intercambio', 'cursos_descontos', 'eventos_premios', 'auxilios'];
 const GONE_STATUSES = [404, 410];
 
 class ServerError extends Error {}

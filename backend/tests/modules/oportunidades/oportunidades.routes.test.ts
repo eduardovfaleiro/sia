@@ -343,7 +343,7 @@ describe('GET /oportunidades/filtros', () => {
 
   test('traz todas as chaves com zero quando não há nada', async () => {
     assert.deepEqual(await getOptions(), {
-      kinds: { intercambio: 0, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      kinds: { intercambio: 0, cursos_descontos: 0, eventos_premios: 0, auxilios: 0, nao_processadas: 0 },
       statuses: { em_aberto: 0, todas: 0 },
       countries: [],
       languages: [],
@@ -357,7 +357,7 @@ describe('GET /oportunidades/filtros', () => {
     await seedExchanges(t);
 
     assert.deepEqual(await getOptions(), {
-      kinds: { intercambio: 6, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      kinds: { intercambio: 6, cursos_descontos: 0, eventos_premios: 0, auxilios: 0, nao_processadas: 0 },
       statuses: { em_aberto: 3, todas: 6 },
       countries: [
         { code: 'DE', total: 3 },
@@ -375,7 +375,7 @@ describe('GET /oportunidades/filtros', () => {
     await seedExchanges(t);
 
     assert.deepEqual(await getOptions('?situacao=em_aberto&pais=DE&bolsa=sim'), {
-      kinds: { intercambio: 3, cursos_descontos: 0, eventos_premios: 0, nao_processadas: 0 },
+      kinds: { intercambio: 3, cursos_descontos: 0, eventos_premios: 0, auxilios: 0, nao_processadas: 0 },
       statuses: { em_aberto: 0, todas: 1 },
       countries: [{ code: 'FR', total: 1 }],
       languages: [],
@@ -394,7 +394,7 @@ describe('GET /oportunidades/filtros', () => {
 
     const body = await getOptions('?tipo=cursos_descontos&idioma=frances');
 
-    assert.deepEqual(body.kinds, { intercambio: 0, cursos_descontos: 2, eventos_premios: 1, nao_processadas: 0 });
+    assert.deepEqual(body.kinds, { intercambio: 0, cursos_descontos: 2, eventos_premios: 1, auxilios: 0, nao_processadas: 0 });
     assert.deepEqual(body.statuses, { em_aberto: 0, todas: 1 });
     assert.deepEqual(body.languages, [
       { code: 'ingles', total: 2 },
@@ -632,5 +632,32 @@ describe('GET /oportunidades/agenda.ics', () => {
       assert.equal(typeof (await res.json()).error, 'string');
       assert.doesNotMatch(res.headers.get('cache-control') ?? '', /s-maxage/);
     }
+  });
+});
+
+describe('categoria Auxílios', () => {
+  const entries: Seed[] = [
+    { publishedOn: '2026-01-01', ficha: { kind: 'auxilios', countries: ['BR'], scholarship: 'sim' } },
+    { publishedOn: '2026-02-01', ficha: { kind: 'intercambio', countries: ['PT'] } },
+  ];
+
+  test('filtra por tipo e devolve o tipo no card e na ficha', async (t) => {
+    await seed(t, entries);
+
+    const body = await getPage('?tipo=auxilios');
+
+    assert.deepEqual(ids(body), [10]);
+    assert.equal(body.items[0].kind, 'auxilios');
+    const detail = await (await fetch(`${baseUrl}/oportunidades/${body.items[0].id}`)).json();
+    assert.equal(detail.kind, 'auxilios');
+  });
+
+  test('conta a aba, também quando está vazia', async (t) => {
+    const countOf = async () => (await (await fetch(`${baseUrl}/oportunidades/filtros`)).json()).kinds.auxilios;
+    assert.equal(await countOf(), 0);
+
+    await seed(t, entries);
+
+    assert.equal(await countOf(), 1);
   });
 });

@@ -224,6 +224,24 @@ export const instagramNotices = pgTable(
   (t) => [primaryKey({ columns: [t.deadline, t.daysBefore] })],
 );
 
+export const sinterInstagramStatus = pgEnum('situacao_post_instagram', ['adicionada', 'repetida', 'irrelevante']);
+
+export const sinterInstagramPosts = pgTable(
+  'oportunidades_sinter_instagram',
+  {
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
+    mediaId: text('midia_id').notNull().unique(),
+    link: text('link').notNull(),
+    caption: text('legenda').notNull(),
+    publishedAt: timestamptz('publicado_em').notNull(),
+    analyzedAt: timestamptz('analisado_em').notNull().defaultNow(),
+    status: sinterInstagramStatus('situacao').notNull(),
+    opportunityId: integer('oportunidade_id').references(() => oportunidadesRaw.id, { onDelete: 'cascade' }),
+    comparedUntil: timestamptz('comparada_ate'),
+  },
+  (t) => [check('oportunidade_exceto_irrelevante', sql`(${t.status} = 'irrelevante') = (${t.opportunityId} is null)`)],
+);
+
 export type OpportunitySource = {
   tipo: 'publicacao' | 'edital' | 'retificacao';
   titulo: string;

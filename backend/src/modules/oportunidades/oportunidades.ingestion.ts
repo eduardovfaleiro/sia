@@ -10,9 +10,10 @@ import {
 import { isResultPost, type DocumentLink } from './oportunidades.documents.ts';
 import { oportunidades, oportunidadesIngestions, oportunidadesRaw } from './oportunidades.schema.ts';
 import {
+  COLLECTED_SOURCES,
   fetchSinterPosts,
   fetchTagPosts,
-  PUBLICATION_SOURCES,
+  type CollectedSource,
   type PublicationSource,
   type TagPosts,
   type WordPressPost,
@@ -21,7 +22,7 @@ import { decodeHtmlEntities, toCleanOportunidade, type CleanOportunidade } from 
 
 export type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-const FETCH_BY_SOURCE: Record<PublicationSource, () => Promise<TagPosts>> = {
+const FETCH_BY_SOURCE: Record<CollectedSource, () => Promise<TagPosts>> = {
   oportunidades: fetchTagPosts,
   sinter: fetchSinterPosts,
 };
@@ -98,7 +99,7 @@ export async function runIngestion(): Promise<IngestionSummary> {
 
 async function collectSources(): Promise<Collection[]> {
   const collections: Collection[] = [];
-  for (const source of PUBLICATION_SOURCES) {
+  for (const source of COLLECTED_SOURCES) {
     const { posts, reportedTotal } = await FETCH_BY_SOURCE[source]();
     collections.push({ source, posts: uniqueById(posts), received: posts.length, reportedTotal });
   }
@@ -261,6 +262,6 @@ function uniqueById(posts: WordPressPost[]): WordPressPost[] {
   return [...new Map(posts.map((post) => [post.id, post])).values()];
 }
 
-function hashPost(post: WordPressPost): string {
+export function hashPost(post: WordPressPost): string {
   return createHash('sha256').update(JSON.stringify(post)).digest('hex');
 }

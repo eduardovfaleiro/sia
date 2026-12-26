@@ -83,6 +83,17 @@ describe('findProblems', () => {
     assert.match(problems.join('\n'), /Bolsa \(7\).*inscrição.*404/);
   });
 
+  test('confere também os auxílios em aberto', async (t) => {
+    const problems = await problemsWith(t, {
+      'https://api.teste/oportunidades?situacao=em_aberto&tipo=auxilios&pageSize=50': json({
+        items: [{ id: 8, title: 'Auxílio', deadline: '2029-01-10' }],
+      }),
+      'https://api.teste/oportunidades/8': json({ applyUrl: null }),
+    });
+
+    assert.match(problems.join('\n'), /Auxílio \(8\).*2029-01-10/);
+  });
+
   test('site de fora que recusa robôs ou não responde não é problema nosso', async (t) => {
     const problems = await problemsWith(t, {
       'https://inscricao.teste/': () => {

@@ -43,6 +43,11 @@ describe('buildCaption', () => {
     assert.match(caption, /sem vínculo oficial com a UFSC/);
     assert.match(caption, /#UFSC.*#Bolsa/);
     assert.match(caption, /Instagram oficial da SINTER: @sinterufsc\n/);
+    assert.match(caption, /Site oficial das oportunidades: oportunidadesinternacionais\.ufsc\.br\n/);
+  });
+
+  test('a categoria Auxílios tem a própria hashtag', () => {
+    assert.match(buildCaption({ ...bolsa, kind: 'auxilios' }, 'Texto.'), /#UFSC #Auxílio /);
   });
 
   test('sem prazo, diz que ele não foi informado', () => {

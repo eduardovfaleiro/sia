@@ -138,6 +138,15 @@ describe('servidor MCP', () => {
     assert.match(tools[0]?.description ?? '', /há mais de 6 meses quase sempre já passou/);
   });
 
+  test('a descrição apresenta a categoria Auxílios', async (t) => {
+    const { client, close } = await connectClient();
+    t.after(close);
+
+    const { tools } = await client.listTools();
+
+    assert.match(tools[0]?.description ?? '', /auxilios \(só paga um valor/);
+  });
+
   test('consultar devolve o resultado em JSON, com a data de hoje', async (t) => {
     await ingestWith(t, { pages: [[makeWordPressPost({ id: 1 })]] });
     const { client, close } = await connectClient();

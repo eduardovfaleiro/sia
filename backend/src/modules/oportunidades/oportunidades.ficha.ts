@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { AUDIENCE_VALUES, SCHOLARSHIP_VALUES } from './oportunidades.details.ts';
 
 export const PUBLICATION_KIND_VALUES = ['abertura', 'retificacao', 'resultado', 'noticia'] as const;
-export const KIND_VALUES = ['intercambio', 'cursos_descontos', 'eventos_premios'] as const;
+export const KIND_VALUES = ['intercambio', 'cursos_descontos', 'eventos_premios', 'auxilios'] as const;
 export const PROGRAM_VALUES = ['elap', 'outgoing', 'escala_grado', 'uhk', 'rwu', 'offenburg', 'phw'] as const;
 export const LANGUAGE_VALUES = ['ingles', 'espanhol', 'frances', 'alemao', 'italiano', 'mandarim', 'portugues', 'outro'] as const;
 

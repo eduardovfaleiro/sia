@@ -163,6 +163,52 @@ describe('extractFicha', () => {
   });
 });
 
+describe('intercâmbio sem sair do Brasil', () => {
+  const atHome = { ...news, publicationKind: 'abertura', kind: 'intercambio', countries: ['BR'] };
+  const allowance = { ...atHome, kind: 'auxilios' };
+
+  test('é recusado uma vez com as opções, e a IA pode corrigir', async () => {
+    const { client, calls } = fakeClient(JSON.stringify(atHome), JSON.stringify(allowance));
+
+    const result = await extractFicha(client, input);
+
+    assert.equal(result.ficha.kind, 'auxilios');
+    assert.equal(result.attempts, 2);
+    assert.match(calls[1]![3]!.content, /kind: [\s\S]*auxilios[\s\S]*cursos_descontos[\s\S]*eventos_premios/);
+    assert.match(calls[1]![3]!.content, /instituição de fora[^.]*mantenha intercambio/);
+  });
+
+  test('se a IA mantiver intercambio na segunda resposta, é aceito', async () => {
+    const { client } = fakeClient(JSON.stringify(atHome), JSON.stringify(atHome));
+
+    const result = await extractFicha(client, input);
+
+    assert.equal(result.ficha.kind, 'intercambio');
+    assert.equal(result.attempts, 2);
+  });
+
+  test('a confirmação não livra uma segunda resposta inválida', async () => {
+    const { client } = fakeClient(JSON.stringify(atHome), JSON.stringify({ ...atHome, summary: '' }));
+    await assert.rejects(extractFicha(client, input), InvalidFichaError);
+  });
+
+  const accepted = {
+    'online com instituição do Brasil': { online: true },
+    'com outro país além do Brasil': { countries: ['AR', 'BR'] },
+    'sem país informado': { countries: [] },
+  };
+  for (const [name, changes] of Object.entries(accepted)) {
+    test(`é aceito ${name}`, async () => {
+      const { client } = fakeClient(JSON.stringify({ ...atHome, ...changes }));
+      assert.equal((await extractFicha(client, input)).attempts, 1);
+    });
+  }
+
+  test('a validação das fichas já gravadas não recusa', () => {
+    assert.equal(parseFicha(atHome, '').kind, 'intercambio');
+  });
+});
+
 describe('exemplos do prompt', () => {
   test('passam na mesma validação das respostas', () => {
     assert.ok(EXTRACTION_EXAMPLES.length >= 1);

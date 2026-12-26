@@ -8,8 +8,10 @@ const SINTER_PAGE_IDS = [12370, 9717, 24956, 7139, 37930, 37938];
 const JSON_LIST_START = '[{"id":';
 const PER_PAGE = 100;
 
-export const PUBLICATION_SOURCES = ['oportunidades', 'sinter'] as const;
+export const COLLECTED_SOURCES = ['oportunidades', 'sinter'] as const;
+export const PUBLICATION_SOURCES = [...COLLECTED_SOURCES, 'instagram'] as const;
 
+export type CollectedSource = (typeof COLLECTED_SOURCES)[number];
 export type PublicationSource = (typeof PUBLICATION_SOURCES)[number];
 
 type WordPressTag = { id: number; slug: string };

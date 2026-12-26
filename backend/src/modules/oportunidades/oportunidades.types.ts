@@ -1,4 +1,4 @@
-export type OportunidadeKind = 'intercambio' | 'cursos_descontos' | 'eventos_premios' | 'nao_processadas';
+export type OportunidadeKind = 'intercambio' | 'cursos_descontos' | 'eventos_premios' | 'auxilios' | 'nao_processadas';
 
 export type OportunidadeLanguage =
   | 'ingles'
