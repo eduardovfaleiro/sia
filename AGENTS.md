@@ -228,7 +228,8 @@ outra exceção à regra do `index.ts`.
 
 `oportunidades.principal_id` liga uma retificação ou republicação à publicação principal (nulo: é a principal).
 
-**Instagram (@sia.ufsc):** depois de ler as fichas, o workflow roda `src/publish-instagram.ts`, que publica até
+**Instagram (@sia.ufsc):** depois de ler as fichas (os dois passos rodam mesmo se a coleta da UFSC falhar, com o que já
+está no banco), o workflow roda `src/publish-instagram.ts`, que publica até
 `INSTAGRAM_DAILY_LIMIT` oportunidades por dia: as do ouro com ficha, ainda em aberto, publicadas desde `INSTAGRAM_SINCE`
 e que ainda não saíram, primeiro as de prazo mais próximo. Os primeiros `INSTAGRAM_INITIAL_POSTS` posts do perfil
 aceitam publicações de qualquer data, para ele não começar vazio. A imagem é a do site

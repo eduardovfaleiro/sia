@@ -39,6 +39,7 @@ jobs:
       - run: npm ci --omit=dev
 
       - name: Aplica as migrations
+        id: migrations
         run: node src/migrate.ts
 
       - name: Coleta os posts da UFSC
@@ -53,6 +54,7 @@ jobs:
         run: node src/fichas-load.ts evals/oportunidades/fichas-v2.jsonl
 
       - name: Extrai as fichas das publicações novas
+        if: ${{ !cancelled() && steps.migrations.outcome == 'success' }}
         env:
           AI_BASE_URL: https://api.anthropic.com/v1
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
@@ -61,6 +63,7 @@ jobs:
         run: node src/extract-fichas.ts
 
       - name: Publica as oportunidades novas no Instagram
+        if: ${{ !cancelled() && steps.migrations.outcome == 'success' }}
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_ACCOUNT_ID: "17841423713696060"
