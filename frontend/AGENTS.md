@@ -39,7 +39,7 @@ na maior parte, editar um arquivo.
   necessidade nova de estilo vira variante (prop) numa primitiva ou token novo, não classe solta no módulo.
 
 As ações são botões comuns: o dono testou etiquetas de mala e achou que pareciam enfeite. O rabisco fica no mascote, no balão torto dele (`--radius-bubble`), no risco vermelho do título (`Scribble`) e na letra de mão
-(`--font-display`), que é só do título grande da página e do nome SIA. Botão, subtítulo e texto usam a fonte normal. O resto
+(`--font-display`), que é só do título grande da página e do nome SIA. Nos textos, ela é feminina: "a Sia", nunca "o SIA". Botão, subtítulo e texto usam a fonte normal. O resto
 das linhas e cantos é reto: o dono recusou os tortos.
 
 Como trocar o tema: edite os valores em `theme.css`. Exemplo, um visual "suave": `--radius-box: 0.75rem`,

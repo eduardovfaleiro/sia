@@ -10,7 +10,7 @@ export async function llmsText(): Promise<string> {
 
 > Intercâmbios, bolsas, cursos, descontos, eventos internacionais e auxílios para estudantes de graduação da Universidade Federal de Santa Catarina (UFSC), reunidos das publicações da SINTER, com prazo, requisitos, bolsa e texto dos editais. Gratuito e atualizado todo dia.
 
-O SIA é um projeto independente, sem vínculo oficial com a UFSC. Os dados são organizados por IA e podem ter erros: confirme na publicação original, que tem link em cada oportunidade.
+A Sia é um projeto independente, sem vínculo oficial com a UFSC. Os dados são organizados por IA e podem ter erros: confirme na publicação original, que tem link em cada oportunidade.
 
 ## Leitura rápida
 
@@ -18,7 +18,7 @@ O SIA é um projeto independente, sem vínculo oficial com a UFSC. Os dados são
 
 ## Servidor MCP
 
-Quem usa um assistente de IA com suporte a MCP pode conectar o SIA e perguntar direto na conversa.
+Quem usa um assistente de IA com suporte a MCP pode conectar a Sia e perguntar direto na conversa.
 
 - Endereço: ${mcpUrl}
 - Transporte: Streamable HTTP, só leitura, sem login e sem custo

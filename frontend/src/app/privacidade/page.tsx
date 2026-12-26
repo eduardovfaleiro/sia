@@ -5,7 +5,7 @@ const CONTACT_EMAIL = "eduardoviniciusfaleiro@gmail.com";
 
 export const metadata: Metadata = {
   title: "Privacidade",
-  description: "O que o SIA coleta, para que usa e com quem compartilha.",
+  description: "O que a Sia coleta, para que usa e com quem compartilha.",
 };
 
 export default function PrivacidadePage() {
@@ -13,7 +13,7 @@ export default function PrivacidadePage() {
     <Container page reading>
       <Stack gap="lg">
         <Heading level={1}>Privacidade</Heading>
-        <Text>O SIA não tem cadastro, não pede seus dados e não vende nada a ninguém.</Text>
+        <Text>A Sia não tem cadastro, não pede seus dados e não vende nada a ninguém.</Text>
         <Stack gap="sm">
           <Heading level={2} size="subtitle">
             No site
@@ -28,7 +28,7 @@ export default function PrivacidadePage() {
             Na conversa com a IA
           </Heading>
           <Text>
-            Quando você conecta o SIA ao Claude, ao ChatGPT ou a outra IA, ela nos envia só o que precisa para a
+            Quando você conecta a Sia ao Claude, ao ChatGPT ou a outra IA, essa IA nos envia só o que precisa para a
             consulta, como o país, a busca e, se você pedir um e-mail, o assunto e o texto dele. Usamos isso para
             responder na hora e não guardamos. A sua conversa fica com a empresa da IA, pelas regras dela.
           </Text>

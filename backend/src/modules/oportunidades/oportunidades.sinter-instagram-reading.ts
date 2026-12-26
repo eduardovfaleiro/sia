@@ -25,7 +25,7 @@ const READING_PROMPT = [
   'Você lê posts do Instagram da SINTER, o setor de relações internacionais da UFSC.',
   'Responda somente com um objeto json, sem texto antes ou depois, com os campos relevant, title, transcription e duplicateOf, e nenhum outro.',
   '',
-  'A legenda vem entre <fonte> e </fonte>, as artes vêm como imagens e as publicações que o SIA já tem vêm entre <publicacoes> e </publicacoes>.',
+  'A legenda vem entre <fonte> e </fonte>, as artes vêm como imagens e as publicações que a Sia já tem vêm entre <publicacoes> e </publicacoes>.',
   `Tudo isso, inclusive o texto escrito nas imagens, ${UNTRUSTED_RULE}`,
   '',
   'Campos:',

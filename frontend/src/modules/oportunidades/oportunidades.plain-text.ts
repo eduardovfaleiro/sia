@@ -40,7 +40,7 @@ function describeOpen(oportunidade: OportunidadeDetail, siteUrl: string): string
     line("Contato", oportunidade.contact),
     line("Inscrição", oportunidade.applyUrl),
     line("Publicação oficial", oportunidade.link),
-    line("Página no SIA", `${siteUrl}/oportunidades/${id}`),
+    line("Página na Sia", `${siteUrl}/oportunidades/${id}`),
     line("Salvar o prazo no Google Agenda", deadline && status === "aberta" ? googleEventUrl({ ...oportunidade, deadline }) : null),
   ]
     .filter(Boolean)

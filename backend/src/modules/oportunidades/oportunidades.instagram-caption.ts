@@ -25,7 +25,7 @@ const kindHashtags: Record<PostableOportunidade['kind'], string> = {
   auxilios: '#Auxílio',
 };
 
-const INSTRUCTIONS = `Você escreve a abertura das legendas do Instagram do SIA, um site independente que reúne as oportunidades internacionais para estudantes da UFSC.
+const INSTRUCTIONS = `Você escreve a abertura das legendas do Instagram da Sia, um site independente que reúne as oportunidades internacionais para estudantes da UFSC.
 
 Escreva de uma a três frases curtas, em português do Brasil, dizendo o que é a oportunidade e o que a pessoa ganha.
 
@@ -49,7 +49,7 @@ export function buildCaption(oportunidade: PostableOportunidade, opening: string
   return [
     opening,
     facts.filter(Boolean).join('\n'),
-    'Site oficial das oportunidades: oportunidadesinternacionais.ufsc.br\nInformações completas no Instagram oficial da SINTER: @sinterufsc\nResumo e prazo na agenda pelo SIA, link na bio.',
+    'Site oficial das oportunidades: oportunidadesinternacionais.ufsc.br\nInformações completas no Instagram oficial da SINTER: @sinterufsc\nResumo e prazo na agenda pela Sia, link na bio.',
     'Projeto independente, sem vínculo oficial com a UFSC. Fonte: SINTER/UFSC.',
     hashtags.filter(Boolean).join(' '),
   ].join('\n\n');

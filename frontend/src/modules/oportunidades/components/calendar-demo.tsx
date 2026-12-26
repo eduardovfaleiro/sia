@@ -10,7 +10,7 @@ const MARKS: CalendarMark[] = [
 export function CalendarDemo() {
   return (
     <CalendarPreview
-      label="Exemplo de calendário de janeiro de 2027 com prazos do SIA: um aviso uma semana antes e outro no último dia."
+      label="Exemplo de calendário de janeiro de 2027 com prazos da Sia: um aviso uma semana antes e outro no último dia."
       title="Janeiro de 2027"
       firstDay={3}
       lastDay={23}

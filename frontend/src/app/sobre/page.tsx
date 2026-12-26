@@ -3,8 +3,8 @@ import { AboutSia, SourcesFlow } from "@/modules/oportunidades";
 import { Container, Heading, Stack } from "@/shared/ui";
 
 export const metadata: Metadata = {
-  title: "Sobre o SIA",
-  description: "De onde o SIA tira as oportunidades internacionais da UFSC, por que foi criado e o que ele não é.",
+  title: "Sobre a Sia",
+  description: "De onde a Sia tira as oportunidades internacionais da UFSC, por que foi criada e o que ela não é.",
 };
 
 export default function SobrePage() {
@@ -12,7 +12,7 @@ export default function SobrePage() {
     <>
       <Container page>
         <Stack gap="xl">
-          <Heading level={1}>Sobre o SIA</Heading>
+          <Heading level={1}>Sobre a Sia</Heading>
           <SourcesFlow />
         </Stack>
       </Container>
